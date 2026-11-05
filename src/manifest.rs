@@ -67,6 +67,8 @@ pub struct Rules {
     #[serde(default)]
     pub toml_set: Vec<TomlSet>,
     #[serde(default)]
+    pub toml_drop: Vec<TomlDrop>,
+    #[serde(default)]
     pub write: Vec<WriteFile>,
     #[serde(default)]
     pub append: Vec<Append>,
@@ -135,6 +137,16 @@ pub struct TomlSet {
     /// Keys from the root; a number indexes an array of tables (`["bin", "0", "name"]`).
     pub path: Vec<String>,
     pub value: String,
+}
+
+/// Removes the tables in an array whose `key` starts with `prefix`.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TomlDrop {
+    pub file: String,
+    pub array: String,
+    pub key: String,
+    pub prefix: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -224,6 +236,8 @@ impl Kit {
         let file: ToolFile = read_toml(&self.home.join("tools").join(format!("{name}.toml")))?;
         let mut rules = Rules::default();
         let (values, names) = if file.repo.library {
+            let shared: Rules = read_toml(&self.home.join("tools").join("_library.toml"))?;
+            rules.merge(shared);
             (self.suite_values(&ToolBrand::default()), ToolBrand::default())
         } else {
             let names = self.brand.tools.get(name).ok_or_else(|| format!("brand.toml has no [tools.{name}]"))?.clone();
@@ -271,6 +285,7 @@ impl Rules {
         self.drop_lines.extend(other.drop_lines);
         self.replace.extend(other.replace);
         self.toml_set.extend(other.toml_set);
+        self.toml_drop.extend(other.toml_drop);
         self.write.extend(other.write);
         self.append.extend(other.append);
         self.lock_pin.extend(other.lock_pin);

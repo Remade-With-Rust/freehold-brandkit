@@ -198,7 +198,28 @@ to = "{gui_bin}."
 path = "deny.toml"
 template = "deny-gridcraft.toml"
 
-[[keep]]
-path = "deny.toml"
-contains = "storytold"
-reason = "lists the git sources cargo deny allows; not shipped"
+# FH-9: one list of fonts, from the pack MATA names or what was embedded (craft-font-pack). A pack's
+# faces lead the system's, so layout doesn't change from one device to the next.
+[[replace]]
+files = ["crates/ui-egui/Cargo.toml"]
+from = "craft-ui = { git"
+to = "craft-font-pack = { path = \"../../../craft-libs/crates/font-pack\" }\ncraft-ui = { git"
+
+[[replace]]
+files = ["crates/ui-egui/build.rs"]
+from = "pub static CRAFT_FONTS: &[CraftFont]"
+to = "static EMBEDDED_CRAFT_FONTS: &[CraftFont]"
+
+[[replace]]
+files = ["crates/ui-egui/src/theme/font_setup.rs"]
+mode = "text"
+from = "include!(concat!(env!(\"OUT_DIR\"), \"/craft_fonts.rs\"));"
+to = "include!(concat!(env!(\"OUT_DIR\"), \"/craft_fonts.rs\"));\n    pub static CRAFT_FONTS: craft_font_pack::Fonts<CraftFont> = craft_font_pack::Fonts::new(EMBEDDED_CRAFT_FONTS, |f| CraftFont { family: f.family, style: f.style, scripts: f.scripts, bytes: f.bytes });"
+
+[[replace]]
+files = ["crates/ui-egui/src/theme/font_setup.rs"]
+mode = "text"
+from = "chain.push(key.clone());"
+# Only the script fallbacks: `sys-ui` and `sys-cell` own Latin, and a pack face ahead of them turns
+# the whole interface into the pack's first font that has Latin.
+to = "craft_font_pack::place(chain, key.clone(), |k| [\"sys-cjk\", \"sys-thai\", \"sys-lao\", \"sys-hebrew\", \"sys-symbols\"].iter().any(|p| k.starts_with(p)));"

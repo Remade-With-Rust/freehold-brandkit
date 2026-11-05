@@ -2,7 +2,7 @@
 
 # Never edited, never guarded: not ours, or not shipped. A doc that gets compiled in is still caught
 # by scan-binary.
-exclude = ["vendor/**", "target/**", "docs/**", "contributors/**", "xtask/**", "ROADMAP.md"]
+exclude = ["vendor/**", "target/**", "docs/**", "contributors/**", "parity/**", "assets/demo/**", "crates/**/README.md", "ROADMAP.md"]
 
 remove_paths = [
   # The marks themselves.
@@ -88,6 +88,10 @@ reason = "git dependency URLs are not shipped; scan-binary catches any that are"
 path = "**/Cargo.toml"
 contains = "#"
 reason = "comments in a manifest are not shipped"
+
+[[keep]]
+path = "xtask/**"
+reason = "workspace tooling: never shipped, and it checks upstream's own file layout by name"
 
 [[keep]]
 path = "Cargo.lock"
@@ -216,3 +220,18 @@ to = "-p {old_id}-cli"
 files = ["packaging/macos/package.sh"]
 from = "for bin in {old_id} "
 to = "for bin in {gui_bin} "
+
+[[toml_drop]]
+file = "ATTRIBUTION.toml"
+array = "asset"
+key = "path"
+prefix = "docs/brand/"
+
+[[keep]]
+path = "deny.toml"
+reason = "lists the git sources cargo deny allows; not shipped"
+
+[[replace]]
+mode = "whole"
+from = "CARGO_BIN_EXE_{old_id}"
+to = "CARGO_BIN_EXE_{gui_bin}"

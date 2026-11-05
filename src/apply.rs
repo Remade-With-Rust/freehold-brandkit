@@ -110,6 +110,17 @@ pub fn apply(kit: &Kit, tool: &Tool) -> Result<Report, String> {
         tree.set(&path, new);
     }
 
+    for rule in &tool.rules.toml_drop {
+        let path = tool.fill(&rule.file);
+        let text = tree.get(&path).ok_or_else(|| format!("{path}: can't read"))?;
+        let (new, dropped) = drop_tables(text, &rule.array, &rule.key, &rule.prefix).map_err(|e| format!("{path}: {e}"))?;
+        tree.set(&path, new);
+        report.lines_dropped += dropped;
+        if dropped == 0 {
+            report.stale.push(format!("toml_drop: {} {}", rule.array, rule.prefix));
+        }
+    }
+
     for rule in &tool.rules.write {
         let path = kit.home.join("templates").join(&rule.template);
         let template = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
@@ -187,6 +198,15 @@ fn set_toml(text: &str, keys: &[String], value: &str) -> Result<String, String> 
     Ok(doc.to_string())
 }
 
+fn drop_tables(text: &str, array: &str, key: &str, prefix: &str) -> Result<(String, usize), String> {
+    let mut doc: toml_edit::DocumentMut = text.parse().map_err(|e| format!("{e}"))?;
+    let tables = doc.get_mut(array).and_then(toml_edit::Item::as_array_of_tables_mut).ok_or_else(|| format!("no array of tables {array}"))?;
+    let before = tables.len();
+    tables.retain(|t| !t.get(key).and_then(toml_edit::Item::as_str).is_some_and(|v| v.starts_with(prefix)));
+    let dropped = before - tables.len();
+    Ok((doc.to_string(), dropped))
+}
+
 /// Walks `keys` down from `table`; a key naming an array of tables takes the next key as its index.
 fn set_in_table(table: &mut dyn toml_edit::TableLike, keys: &[String], value: &str) -> Result<(), String> {
     let (key, rest) = keys.split_first().ok_or("toml_set needs a path")?;
@@ -262,6 +282,15 @@ mod tests {
         let (out, hits) = replace_in_literals(src, "gridcraft", "x", Mode::Whole).unwrap();
         assert_eq!(out, "f(\"x\", \"gridcraft.ui\");\n");
         assert_eq!(hits, 1);
+    }
+
+    #[test]
+    fn tables_are_dropped_by_a_key_prefix_and_the_rest_stay_as_written() {
+        let text = "# top\n[[asset]]\npath = \"docs/brand/a.png\"\n\n[[asset]]\npath = \"assets/b.png\" # kept\n";
+        let (new, dropped) = drop_tables(text, "asset", "path", "docs/brand/").unwrap();
+        assert_eq!(dropped, 1);
+        assert!(!new.contains("docs/brand"), "{new}");
+        assert!(new.contains("path = \"assets/b.png\" # kept"), "{new}");
     }
 
     #[test]

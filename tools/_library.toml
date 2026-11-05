@@ -1,0 +1,54 @@
+# Applied to every craft-libs revision. Tools reach these branches through a [patch] in their root
+# Cargo.toml.
+exclude = ["vendor/**", "docs/**"]
+
+# Longest first: each rule sees what the one before it left.
+[[replace]]
+from = "https://getartcraft.com/apps/"
+to = "{help_url}/"
+
+[[replace]]
+from = "ArtCraft Launcher"
+to = "{suite}"
+
+[[replace]]
+from = "ArtCraft-Launcher"
+to = "{suite}"
+
+[[replace]]
+from = "ArtCraftLauncher"
+to = "{suite}"
+
+[[replace]]
+from = "artcraft-launcher"
+to = "freehold-tools"
+
+[[replace]]
+from = "ArtCraft"
+to = "{suite}"
+
+[[replace]]
+from = "ARTCRAFT"
+to = "FREEHOLD"
+
+[[replace]]
+from = "artcraft"
+to = "freehold"
+
+[[replace]]
+from = "ai.storyteller."
+to = "network.mata."
+
+# Test fixtures are real upstream release metadata, and must name the same repo as the tests.
+[[replace]]
+files = ["crates/**/*.rs", "crates/update/tests/fixtures/*.json"]
+from = "storytold/"
+to = "freehold/"
+
+[[replace]]
+from = "DJ6XS33FX8"
+to = "{apple_team_id}"
+
+[[replace]]
+from = "Learning Machines LLC"
+to = "{suite}"

@@ -1,0 +1,382 @@
+# The whole file is about the removed links, with `mod links;` dropped below.
+remove_paths = ["crates/ui-egui/tests/it/links.rs"]
+
+[repo]
+base = "house/remade-with-rust"
+
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "ffai-carmenta"
+version = "0.13.0"
+
+[[lock_pin]]
+name = "ffai-core"
+version = "0.9.0"
+
+# --- The links table: one place, so most of the removal is here. ---
+
+[[drop_lines]]
+files = ["crates/engine/src/links.rs"]
+contains = "Link { command: \"help."
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://discord.gg/artcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com/apps/pdfcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://github.com/storytold/pdfcraft"
+to = "{report_url}"
+
+[[drop_lines]]
+files = ["crates/engine/src/commands.rs"]
+contains = "c(\"help.discord\""
+
+[[drop_lines]]
+files = ["crates/engine/src/commands.rs"]
+contains = "c(\"help.app_page\""
+
+[[drop_lines]]
+files = ["crates/engine/src/commands.rs"]
+contains = "c(\"help.github\""
+
+[[drop_lines]]
+files = ["crates/engine/src/commands.rs"]
+contains = "c(\"help.website\""
+
+[[replace]]
+files = ["crates/ui-egui/src/menus.rs"]
+mode = "text"
+from = "\"help.app_page\", \"help.github\", \"help.website\", \"help.discord\", SEP, "
+to = ""
+
+# The home screen's community card never shows, and its text can't reach the binary.
+[[replace]]
+files = ["crates/ui-egui/src/app.rs"]
+mode = "text"
+from = "community_card_closed: false,"
+to = "community_card_closed: true,"
+
+[[replace]]
+files = ["crates/ui-egui/src/home.rs"]
+from = "Join the ArtCraft community"
+to = "Get help"
+
+[[replace]]
+files = ["crates/ui-egui/src/home.rs"]
+from = "Get help, share feedback and follow development on Discord."
+to = "Get help with {display}."
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets.rs"]
+from = "Join our Discord"
+to = "Get help"
+
+# --- The marks. The two widgets stay, and draw the tool's own icon until Freehold's exist. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets.rs"]
+mode = "text"
+from = "../../../docs/brand/artcraft-logo-white.svg"
+to = "../../../assets/app-icon/pdfcraft-small.svg"
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets.rs"]
+mode = "text"
+from = "../../../docs/brand/artcraft-logo.svg"
+to = "../../../assets/app-icon/pdfcraft-small.svg"
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets.rs"]
+mode = "text"
+from = "../../../docs/brand/artcraft-mark.svg"
+to = "../../../assets/app-icon/pdfcraft-small.svg"
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets.rs"]
+from = "bytes://artcraft-"
+to = "bytes://app-"
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets.rs"]
+mode = "whole"
+from = "ArtCraft"
+to = "{suite}"
+
+# About: the credit, and no "Part of".
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+from = "A clean-room, open-source PDF application written in Rust. MIT OR Apache-2.0."
+to = "{credit}"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "ui.label(egui::RichText::new(tl!(\"Part of\")).color(t.text_muted));"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "widgets::artcraft_logo(ui, 16.0);"
+
+# The CLI.
+[[replace]]
+files = ["apps/pdfcraft-cli/src/main.rs"]
+from = "help and feedback: https://discord.gg/artcraft"
+to = "help and feedback: {help_url}"
+
+[[drop_lines]]
+files = ["apps/pdfcraft-cli/src/main.rs"]
+contains = "stdout_line(format_args!(\"Discord: {}  (help and feedback)\""
+
+[[drop_lines]]
+files = ["apps/pdfcraft-cli/src/main.rs"]
+contains = "stdout_line(format_args!(\"Source:  {}\""
+
+# Updates: nowhere public to send anyone.
+[[replace]]
+files = ["crates/ui-egui/src/platform/updates.rs"]
+from = "https://github.com/storytold/pdfcraft/releases"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::PDFCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::PDFCRAFT"
+
+# --- Ids, binaries, Windows version resource. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/platform/macos_association.rs"]
+mode = "whole"
+from = "ai.storyteller.pdfcraft"
+to = "{app_id}"
+
+[[toml_set]]
+file = "apps/pdfcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+# All craft-libs crates come from the Freehold branch at PDF's revision.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-787a7a0/crates/ui" }
+craft-quit = { path = "../craft-libs-787a7a0/crates/quit" }
+craft-menu = { path = "../craft-libs-787a7a0/crates/menu" }
+craft-keymap = { path = "../craft-libs-787a7a0/crates/keymap" }
+craft-i18n = { path = "../craft-libs-787a7a0/crates/i18n" }
+craft-print = { path = "../craft-libs-787a7a0/crates/print" }
+craft-docpath = { path = "../craft-libs-787a7a0/crates/docpath" }
+craft-update = { path = "../craft-libs-787a7a0/crates/update" }
+"""
+
+# --- FH-9: one list of fonts, from the pack MATA names or what was embedded. ---
+
+[[replace]]
+files = ["crates/fonts/build.rs"]
+from = "pub static CRAFT_FONTS: &[CraftFont]"
+to = "static EMBEDDED_CRAFT_FONTS: &[CraftFont]"
+
+[[replace]]
+files = ["crates/fonts/src/craft.rs"]
+mode = "text"
+from = "include!(concat!(env!(\"OUT_DIR\"), \"/craft_fonts.rs\"));"
+to = "include!(concat!(env!(\"OUT_DIR\"), \"/craft_fonts.rs\"));\npub static CRAFT_FONTS: craft_font_pack::Fonts<CraftFont> = craft_font_pack::Fonts::new(EMBEDDED_CRAFT_FONTS, |f| CraftFont { family: f.family, style: f.style, scripts: f.scripts, bytes: f.bytes });"
+
+[[replace]]
+files = ["crates/fonts/src/craft.rs"]
+mode = "text"
+from = "(CRAFT_FONTS, "
+to = "(&CRAFT_FONTS, "
+
+[[replace]]
+files = ["crates/fonts/Cargo.toml"]
+from = "pdfcraft-cos = { workspace = true }"
+to = "pdfcraft-cos = { workspace = true }\ncraft-font-pack = { path = \"../../../craft-libs-787a7a0/crates/font-pack\" }"
+
+# --- Binaries and ids. ---
+
+[[replace]]
+files = ["apps/pdfcraft/Cargo.toml"]
+from = "[package]"
+to = "[package]\nautobins = false"
+
+[[append]]
+path = "apps/pdfcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[replace]]
+files = ["apps/pdfcraft/build.rs"]
+from = "Copyright (c) the {display} contributors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/pdfcraft/build.rs"]
+from = "pdfcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/pdfcraft/build.rs"]
+mode = "whole"
+from = "pdfcraft"
+to = "{gui_bin}"
+
+# FH-21: an engine reads files from strangers, so its allocator hardens itself.
+[[replace]]
+files = ["apps/pdfcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# --- What a person reads that names the program. ---
+
+[[replace]]
+files = ["apps/pdfcraft/src/main.rs", "apps/pdfcraft/tests/help.rs"]
+from = "Usage: pdfcraft"
+to = "Usage: {gui_bin}"
+
+[[replace]]
+files = ["apps/pdfcraft/src/main.rs"]
+from = "pdfcraft {}"
+to = "{gui_bin} {}"
+
+[[replace]]
+files = ["apps/pdfcraft/tests/help.rs"]
+from = "pdfcraft "
+to = "{gui_bin} "
+
+[[replace]]
+files = ["crates/automation/src/mcp.rs", "crates/automation/tests/it/automation.rs"]
+mode = "whole"
+from = "pdfcraft"
+to = "{gui_bin}"
+
+# Folders on disk.
+[[replace]]
+files = ["apps/pdfcraft/src/settings.rs"]
+mode = "whole"
+from = "pdfcraft"
+to = "{data_folder}"
+
+[[replace]]
+files = ["apps/pdfcraft/src/single_instance.rs"]
+mode = "whole"
+from = "pdfcraft"
+to = "{gui_bin}"
+
+# Mac packaging's credits and its comment. MATA builds Macs; not built here.
+[[drop_lines]]
+files = ["packaging/macos/Credits.rtf"]
+contains = "getartcraft.com"
+
+[[drop_lines]]
+files = ["packaging/macos/Credits.rtf"]
+contains = "discord.gg/artcraft"
+
+[[drop_lines]]
+files = ["packaging/macos/package.sh"]
+contains = "the website and Discord links the in-app About dialog has"
+
+# --- Tests that pinned what's gone. ---
+
+[[drop_lines]]
+files = ["crates/ui-egui/tests/it/main.rs"]
+contains = "mod links;"
+
+[[drop_lines]]
+files = ["crates/engine/src/links/tests.rs"]
+contains = "assert_eq!(super::GITHUB, format!(\"https://github.com/storytold/{}\", super::APP));"
+
+# These check tabs don't run under the top bar's last button, which is now Keyboard shortcuts.
+[[replace]]
+files = ["crates/ui-egui/tests/it/ui.rs"]
+from = "Discord"
+to = "Keyboard shortcuts"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/updates.rs"]
+from = "https://github.com/storytold/pdfcraft/releases/tag/{tag}"
+to = "{help_url}/{tag}"
+
+# --- Allowed, each with its reason. ---
+
+[[keep]]
+path = "packaging/env.sh"
+contains = "#"
+reason = "a comment in a build script; not shipped"
+
+[[keep]]
+path = "apps/pdfcraft/src/logging.rs"
+contains = "pdfcraft"
+reason = "selects log records by module name, which stays internal"
+
+[[keep]]
+path = "apps/pdfcraft/src/tests.rs"
+contains = "storytold"
+reason = "a test reading dependency sources; not shipped"
+
+[[keep]]
+path = "apps/pdfcraft/tests/**"
+contains = "storytold"
+reason = "a test reading dependency sources; not shipped"
+
+[[keep]]
+path = "apps/pdfcraft/tests/help.rs"
+contains = "did not exit"
+reason = "a test's failure message; not shipped"
+
+[[keep]]
+path = "apps/pdfcraft*/src/main.rs"
+contains = "get_string(\"pdfcraft\")"
+reason = "the storage key inside the tool's own settings file; internal"
+
+[[keep]]
+path = "apps/pdfcraft-web/src/main.rs"
+contains = "get_element_by_id(\"pdfcraft\")"
+reason = "an id in the web page; internal"
+
+[[keep]]
+path = "crates/ui-egui/src/app.rs"
+contains = "set_string(\"pdfcraft\""
+reason = "the storage key inside the tool's own settings file; internal"
+
+[[keep]]
+path = "crates/engine/src/links.rs"
+contains = "pub const APP: &str = \"pdfcraft\";"
+reason = "an internal name; nothing builds a URL from it now"
+
+[[keep]]
+path = "crates/ui-egui/tests/it/ui.rs"
+contains = "{discord:?}"
+reason = "a test's variable name, printed when it fails; not shipped"
