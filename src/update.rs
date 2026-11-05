@@ -83,7 +83,7 @@ pub fn regenerate(kit: &Kit, tool: &Tool, root: &Path) -> Result<(), String> {
     let report = apply::apply(kit, tool)?;
     print_report(&report);
     if !tool.repo.library {
-        refresh_lock(root)?;
+        refresh_lock(tool, root)?;
         check_pins(tool, root)?;
     }
     git(root, &["add", "-A"])?;
@@ -106,7 +106,13 @@ pub fn print_report(report: &apply::Report) {
 
 /// Patching craft-libs changes where its crates come from, so `--locked` needs a fresh lockfile.
 /// `metadata` updates only what changed, and `check_pins` proves the pinned crates stayed put.
-fn refresh_lock(root: &Path) -> Result<(), String> {
+fn refresh_lock(tool: &Tool, root: &Path) -> Result<(), String> {
+    for pin in &tool.rules.lock_update {
+        let status = Command::new("cargo").current_dir(root).args(["update", "-p", &pin.name, "--precise", &pin.version]).status().map_err(|e| format!("cargo: {e}"))?;
+        if !status.success() {
+            return Err(format!("cargo update {} --precise {} failed", pin.name, pin.version));
+        }
+    }
     let output = Command::new("cargo").current_dir(root).args(["metadata", "--format-version", "1", "--offline"]).output().map_err(|e| format!("cargo: {e}"))?;
     if !output.status.success() {
         return Err(format!("cargo metadata: {}", String::from_utf8_lossy(&output.stderr).trim()));

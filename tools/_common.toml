@@ -42,7 +42,8 @@ to = "{display}"
 from = "ai.storyteller.{old_id}"
 to = "{app_id}"
 files = ["apps/{old_id}/src/main.rs"]
-skip = ["**/tests/**"]
+# The whole literal: the icon's file name contains the same text and keeps it.
+mode = "whole"
 
 [[replace]]
 from = "CARGO_BIN_EXE_{old_id}-cli"

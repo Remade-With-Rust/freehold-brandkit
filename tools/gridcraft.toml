@@ -167,3 +167,38 @@ contains = "assert_eq!(mac, win);"
 files = ["apps/gridcraft-cli/Cargo.toml"]
 from = "rusty_alloc-api = { workspace = true }"
 to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo audit must pass. zip 3 carries RUSTSEC-2026-0367/0368/0369/0429, all in
+# ZipArchive::extract and ZipStreamReader::extract, which Grid never calls: it reads entries into
+# memory. zip 9 has the fix but a different API, and carrying that port would conflict on every
+# upstream merge. So the advisories are ignored in .cargo/audit.toml, and the guard below fails if
+# the code ever starts extracting. webpki-root-certs comes in only through a build-dependency of
+# winprint, and has a plain fix.
+[[write]]
+path = ".cargo/audit.toml"
+template = "audit-zip3.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "the zip advisories ignored in .cargo/audit.toml apply once anything extracts an archive"
+
+[[lock_update]]
+name = "webpki-root-certs"
+version = "1.0.10"
+
+# The log file's name, which a person sees in the settings folder.
+[[replace]]
+files = ["apps/gridcraft/src/logging.rs", "apps/gridcraft/src/logging/tests.rs"]
+from = "gridcraft."
+to = "{gui_bin}."
+
+# FH-21: cargo deny must pass, and upstream Grid has no config for it.
+[[write]]
+path = "deny.toml"
+template = "deny-gridcraft.toml"
+
+[[keep]]
+path = "deny.toml"
+contains = "storytold"
+reason = "lists the git sources cargo deny allows; not shipped"

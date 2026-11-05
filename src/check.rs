@@ -30,8 +30,16 @@ pub fn check(kit: &Kit, tool: &Tool) -> Result<Outcome, String> {
     let keeps = compile_keeps(tool)?;
     let mut used = vec![false; keeps.len()];
     let mut findings = Vec::new();
+    let forbids = tool.rules.forbid.iter().map(|f| Ok((tool.globs(&f.files)?, f))).collect::<Result<Vec<_>, String>>()?;
     for path in tracked_files(&root)?.iter().filter(|p| !excluded.is_match(p)).filter(|p| root.join(p).is_file()) {
         check_file(&root, path, &words, &keeps, &mut used, &mut findings)?;
+        for (files, forbid) in forbids.iter().filter(|(files, _)| files.is_match(path)) {
+            let _ = files;
+            let Some(text) = read_text(&root.join(path)) else { continue };
+            for (i, line) in text.lines().enumerate().filter(|(_, l)| l.contains(forbid.contains.as_str())) {
+                findings.push(Finding { path: path.clone(), line: i + 1, word: format!("forbidden: {}", forbid.reason), excerpt: excerpt(line) });
+            }
+        }
     }
     let unused_keeps =
         tool.rules.keep.iter().zip(&used).filter(|(_, u)| !**u).map(|(k, _)| format!("{} / {}", k.path, k.contains.as_deref().unwrap_or("(whole file)"))).collect();

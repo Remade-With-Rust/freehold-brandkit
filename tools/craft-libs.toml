@@ -9,6 +9,10 @@ base = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7"
 
 # Longest first: each rule sees what the one before it left.
 [[replace]]
+from = "https://getartcraft.com/apps/"
+to = "{help_url}/"
+
+[[replace]]
 from = "ArtCraft Launcher"
 to = "{suite}"
 
@@ -37,10 +41,6 @@ from = "artcraft"
 to = "freehold"
 
 [[replace]]
-from = "https://getartcraft.com/apps/"
-to = "{help_url}/"
-
-[[replace]]
 from = "ai.storyteller."
 to = "network.mata."
 
@@ -53,3 +53,7 @@ to = "freehold/"
 [[replace]]
 from = "DJ6XS33FX8"
 to = "{apple_team_id}"
+
+[[replace]]
+from = "Learning Machines LLC"
+to = "{suite}"

@@ -73,9 +73,15 @@ pub struct Rules {
     /// Crates whose version in `Cargo.lock` must not move.
     #[serde(default)]
     pub lock_pin: Vec<LockPin>,
+    /// Crates moved to a set version in `Cargo.lock`, for a security fix.
+    #[serde(default)]
+    pub lock_update: Vec<LockPin>,
     /// Source lines the guard allows, each with its reason.
     #[serde(default)]
     pub keep: Vec<Keep>,
+    /// Text that must never appear in source: what a documented exception depends on staying true.
+    #[serde(default)]
+    pub forbid: Vec<Forbid>,
     /// Bytes in a built file the binary guard allows, each with its reason.
     #[serde(default)]
     pub binary_allow: Vec<BinaryAllow>,
@@ -158,6 +164,16 @@ pub struct LockPin {
 pub struct Keep {
     pub path: String,
     pub contains: Option<String>,
+    /// Never read by the tool: required so that no exception goes unexplained.
+    #[allow(dead_code)]
+    pub reason: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Forbid {
+    pub files: Vec<String>,
+    pub contains: String,
     pub reason: String,
 }
 
@@ -165,6 +181,8 @@ pub struct Keep {
 #[serde(deny_unknown_fields)]
 pub struct BinaryAllow {
     pub text: String,
+    /// Never read by the tool: required so that no exception goes unexplained.
+    #[allow(dead_code)]
     pub reason: String,
 }
 
@@ -256,7 +274,9 @@ impl Rules {
         self.write.extend(other.write);
         self.append.extend(other.append);
         self.lock_pin.extend(other.lock_pin);
+        self.lock_update.extend(other.lock_update);
         self.keep.extend(other.keep);
+        self.forbid.extend(other.forbid);
         self.binary_allow.extend(other.binary_allow);
     }
 }
