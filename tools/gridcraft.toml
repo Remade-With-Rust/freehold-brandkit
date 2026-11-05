@@ -1,0 +1,169 @@
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's lockfile moved these silently once.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+# Discord and the website: the item goes, in every language.
+[[drop_lines]]
+files = ["apps/gridcraft/src/native_menu.rs", "crates/ui-egui/src/dialogs/about.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "Join the ArtCraft Discord"
+
+[[drop_lines]]
+files = ["apps/gridcraft/src/native_menu.rs", "crates/ui-egui/src/dialogs/about.rs"]
+contains = "getartcraft.com/apps/gridcraft"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/about.rs"]
+from = "A clean-room, open-source, Rust-native spreadsheet. Part of ArtCraft."
+to = "{credit}"
+
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::GRIDCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::GRIDCRAFT"
+
+# Binaries, not packages (rule 1).
+[[replace]]
+files = ["apps/gridcraft/Cargo.toml"]
+from = "default-run = \"gridcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/gridcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/gridcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "apps/gridcraft/Cargo.toml"
+path = ["package", "description"]
+value = "{display} desktop app"
+
+[[toml_set]]
+file = "apps/gridcraft-cli/Cargo.toml"
+path = ["package", "description"]
+value = "{display} command line: inspect, convert, evaluate, script and serve MCP without a window"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+# Windows version resource.
+[[replace]]
+files = ["apps/gridcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/gridcraft/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/gridcraft/build.rs"]
+from = "gridcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/gridcraft/build.rs"]
+mode = "whole"
+from = "gridcraft"
+to = "{gui_bin}"
+
+# All craft-libs crates come from the Freehold branch, which carries the updater seam.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-window = { path = "../craft-libs/crates/window" }
+craft-ui = { path = "../craft-libs/crates/ui" }
+craft-print = { path = "../craft-libs/crates/print" }
+"""
+
+# MCP's name for itself, in the reply and the tests that pin it.
+[[replace]]
+files = ["crates/mcp/src/server.rs", "crates/mcp/src/tests.rs", "apps/gridcraft-cli/tests/it/cli.rs"]
+mode = "whole"
+from = "gridcraft"
+to = "{gui_bin}"
+
+# Folders on disk.
+[[replace]]
+files = ["apps/gridcraft/src/main.rs"]
+mode = "whole"
+from = "gridcraft"
+to = "{data_folder}"
+
+[[replace]]
+files = ["crates/mcp/src/control_auth.rs"]
+mode = "whole"
+from = "gridcraft"
+to = "{gui_bin}"
+
+# xlsx's fileVersion names the app that wrote the file. Readers only test it for "xl".
+[[replace]]
+files = ["crates/xlsx/src/write.rs"]
+from = 'appName=\"gridcraft\"'
+to = 'appName=\"{gui_bin}\"'
+
+[[replace]]
+files = ["crates/xlsx/src/tests/passthrough_tests.rs"]
+from = 'appName="gridcraft"'
+to = 'appName="{gui_bin}"'
+
+[[keep]]
+path = "apps/gridcraft/src/logging.rs"
+contains = "gridcraft*=info"
+reason = "selects log records by module name, which stays internal"
+
+[[keep]]
+path = "apps/gridcraft/src/logging/tests.rs"
+reason = "tests of that module-name filter"
+
+# This test compares macOS's file types with the Windows installer's, which is gone (MATA installs).
+# It still checks that the tool opens every type on the macOS list.
+[[drop_lines]]
+files = ["apps/gridcraft/src/main.rs"]
+contains = "include_str!(\"../../../packaging/windows/gridcraft.wxs\")"
+
+[[drop_lines]]
+files = ["apps/gridcraft/src/main.rs"]
+contains = "let win = extensions(wxs,"
+
+[[drop_lines]]
+files = ["apps/gridcraft/src/main.rs"]
+contains = "assert_eq!(mac, win);"
+
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1 -Part cli` builds the engine on its own, and a Freehold engine is always
+# built that way (FH-10).
+[[replace]]
+files = ["apps/gridcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"

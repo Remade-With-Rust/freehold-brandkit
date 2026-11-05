@@ -1,0 +1,57 @@
+# The Freehold brand, in one place. One edit here replaces a value everywhere, on the next `apply`.
+#
+# EVERY VALUE BELOW IS A PROPOSAL OR PLACEHOLDER UNTIL TIM CONFIRMS IT. A build can't ship while
+# this list has anything in it. Source: E:/coding/artcraft/FREEHOLD-REBRAND.md, "Inputs Tim must supply".
+placeholders = [
+  "names and ids in [tools.*] (proposed in the checklist, unconfirmed)",
+  "app icons (upstream's MIT OR Apache-2.0 icons stay until Freehold's exist)",
+  "wordmark and mark (none shipped; the tools have no logo in the meantime)",
+  "suite.company and suite.copyright",
+  "suite.help_url, suite.privacy_url, suite.report_url",
+  "suite.apple_team_id (a Mac build refuses every update until this is real)",
+  "the private remote for freehold/main and the house branches",
+  "trademark and legal check",
+]
+
+[suite]
+name = "Freehold"
+company = "Freehold"
+credit = "{display} is based on {old_display} by the ArtCraft team. MIT OR Apache-2.0."
+copyright = "Copyright (c) 2026 ArtCraft Team and the {old_display} contributors, and the {display} contributors. MIT OR Apache-2.0."
+help_url = "https://mata.network/help"
+privacy_url = "https://mata.network/privacy"
+report_url = "https://mata.network/help"
+apple_team_id = "UNSET"
+
+[guard]
+# Any letter case, in source and in binaries. The checklist names the first three; `storyteller`
+# (the old app ids), `craftapps` (the old collaboration server) and `learning machines` (the old
+# CompanyName) are upstream marks of the same kind.
+words = ["artcraft", "discord", "storytold", "storyteller", "craftapps", "learning machines"]
+
+[tools.gridcraft]
+display = "Freehold Grid"
+gui_bin = "freehold-grid"
+cli_bin = "freehold-grid-cli"
+app_id = "network.mata.freehold.grid"
+data_folder = "Freehold Grid"
+old_display = "GridCraft"
+old_id = "gridcraft"
+
+[tools.pdfcraft]
+display = "Freehold PDF"
+gui_bin = "freehold-pdf"
+cli_bin = "freehold-pdf-cli"
+app_id = "network.mata.freehold.pdf"
+data_folder = "Freehold PDF"
+old_display = "PdfCraft"
+old_id = "pdfcraft"
+
+[tools.wordcraft]
+display = "Freehold Docs"
+gui_bin = "freehold-docs"
+cli_bin = "freehold-docs-cli"
+app_id = "network.mata.freehold.docs"
+data_folder = "Freehold Docs"
+old_display = "WordCraft"
+old_id = "wordcraft"

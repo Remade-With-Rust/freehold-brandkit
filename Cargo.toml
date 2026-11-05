@@ -1,0 +1,22 @@
+[package]
+name = "brandkit"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Applies the Freehold brand layer to a tool's worktree, and guards source and binaries against upstream marks"
+publish = false
+
+# Stands alone: the tool repos above it never pick this crate up as a workspace member.
+[workspace]
+
+[dependencies]
+globset = { version = "0.4", default-features = false }
+# `span-locations` gives each token's byte range, so a replacement edits only the literal.
+proc-macro2 = { version = "1", default-features = false, features = ["span-locations"] }
+rusty_alloc-api = "=2.2.7"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+toml_edit = "0.22"
+
+[profile.release]
+debug = 1

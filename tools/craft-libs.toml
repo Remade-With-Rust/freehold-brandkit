@@ -1,0 +1,55 @@
+# The shared libraries every tool links. One patch for all of them, per FH-14: tools reach this
+# branch through a [patch] in their own root Cargo.toml.
+exclude = ["vendor/**", "docs/**"]
+
+[repo]
+library = true
+# The revision Grid pins. A tool on another revision gets its own base when it arrives.
+base = "c5a1cbfb5f9049f9270955caffb5bee5997aebf7"
+
+# Longest first: each rule sees what the one before it left.
+[[replace]]
+from = "ArtCraft Launcher"
+to = "{suite}"
+
+[[replace]]
+from = "ArtCraft-Launcher"
+to = "{suite}"
+
+[[replace]]
+from = "ArtCraftLauncher"
+to = "{suite}"
+
+[[replace]]
+from = "artcraft-launcher"
+to = "freehold-tools"
+
+[[replace]]
+from = "ArtCraft"
+to = "{suite}"
+
+[[replace]]
+from = "ARTCRAFT"
+to = "FREEHOLD"
+
+[[replace]]
+from = "artcraft"
+to = "freehold"
+
+[[replace]]
+from = "https://getartcraft.com/apps/"
+to = "{help_url}/"
+
+[[replace]]
+from = "ai.storyteller."
+to = "network.mata."
+
+# Test fixtures are real upstream release metadata, and must name the same repo as the tests.
+[[replace]]
+files = ["crates/**/*.rs", "crates/update/tests/fixtures/*.json"]
+from = "storytold/"
+to = "freehold/"
+
+[[replace]]
+from = "DJ6XS33FX8"
+to = "{apple_team_id}"
