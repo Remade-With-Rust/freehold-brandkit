@@ -55,3 +55,102 @@ app_id = "network.mata.freehold.docs"
 data_folder = "Freehold Docs"
 old_display = "WordCraft"
 old_id = "wordcraft"
+
+[tools.deckcraft]
+display = "Freehold Deck"
+gui_bin = "freehold-deck"
+cli_bin = "freehold-deck-cli"
+app_id = "network.mata.freehold.deck"
+data_folder = "Freehold Deck"
+old_display = "DeckCraft"
+old_id = "deckcraft"
+
+[tools.figcraft]
+display = "Freehold Fig"
+gui_bin = "freehold-fig"
+cli_bin = "freehold-fig-cli"
+app_id = "network.mata.freehold.fig"
+data_folder = "Freehold Fig"
+old_display = "FigCraft"
+old_id = "figcraft"
+
+[tools.soundcraft]
+display = "Freehold Sound"
+gui_bin = "freehold-sound"
+cli_bin = "freehold-sound-cli"
+app_id = "network.mata.freehold.sound"
+data_folder = "Freehold Sound"
+old_display = "SoundCraft"
+old_id = "soundcraft"
+
+[tools.cadcraft]
+display = "Freehold CAD"
+gui_bin = "freehold-cad"
+cli_bin = "freehold-cad-cli"
+app_id = "network.mata.freehold.cad"
+data_folder = "Freehold CAD"
+old_display = "CADCraft"
+old_id = "cadcraft"
+
+[tools.vectorcraft]
+display = "Freehold Vector"
+gui_bin = "freehold-vector"
+cli_bin = "freehold-vector-cli"
+app_id = "network.mata.freehold.vector"
+data_folder = "Freehold Vector"
+old_display = "VectorCraft"
+old_id = "vectorcraft"
+
+[tools.photocraft]
+display = "Freehold Photo"
+gui_bin = "freehold-photo"
+cli_bin = "freehold-photo-cli"
+app_id = "network.mata.freehold.photo"
+data_folder = "Freehold Photo"
+old_display = "PhotoCraft"
+old_id = "photocraft"
+
+[tools.lightcraft]
+display = "Freehold Light"
+gui_bin = "freehold-light"
+cli_bin = "freehold-light-cli"
+app_id = "network.mata.freehold.light"
+data_folder = "Freehold Light"
+old_display = "LightCraft"
+old_id = "lightcraft"
+
+[tools.designcraft]
+display = "Freehold Design"
+gui_bin = "freehold-design"
+cli_bin = "freehold-design-cli"
+app_id = "network.mata.freehold.design"
+data_folder = "Freehold Design"
+old_display = "DesignCraft"
+old_id = "designcraft"
+
+[tools.filmcraft]
+display = "Freehold Film"
+gui_bin = "freehold-film"
+cli_bin = "freehold-film-cli"
+app_id = "network.mata.freehold.film"
+data_folder = "Freehold Film"
+old_display = "FilmCraft"
+old_id = "filmcraft"
+
+[tools.effectcraft]
+display = "Freehold Effect"
+gui_bin = "freehold-effect"
+cli_bin = "freehold-effect-cli"
+app_id = "network.mata.freehold.effect"
+data_folder = "Freehold Effect"
+old_display = "EffectCraft"
+old_id = "effectcraft"
+
+[tools.solidcraft]
+display = "Freehold Solid"
+gui_bin = "freehold-solid"
+cli_bin = "freehold-solid-cli"
+app_id = "network.mata.freehold.solid"
+data_folder = "Freehold Solid"
+old_display = "SolidCraft"
+old_id = "solidcraft"
