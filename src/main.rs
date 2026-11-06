@@ -58,6 +58,34 @@ fn run(args: &[String]) -> Result<ExitCode, String> {
             println!("{}: {} findings", tool.name, outcome.findings.len());
             Ok(if outcome.findings.is_empty() { ExitCode::SUCCESS } else { ExitCode::FAILURE })
         }
+        "rules" => {
+            let tool = kit.tool(repo_arg(rest)?)?;
+            let tree = rest.iter().position(|a| a == "--tree").and_then(|i| rest.get(i + 1)).ok_or("rules needs --tree DIR, a plain copy of the base")?;
+            let lines = apply::audit_rules(&kit, &tool, std::path::Path::new(tree))?;
+            let mut flagged = 0;
+            for l in &lines {
+                let text: String = l.text.chars().take(90).collect();
+                let bad = l.hits == 0 || !l.unreached_named.is_empty() || !l.named_untouched.is_empty() || !l.left_in_code.is_empty();
+                flagged += usize::from(bad);
+                if l.hits == 0 {
+                    println!("NOTHING  {} {text}", l.kind);
+                }
+                for p in &l.unreached_named {
+                    println!("UNREACHED {p}: {text}");
+                }
+                for p in &l.named_untouched {
+                    println!("UNTOUCHED {p}: {text}");
+                }
+                for p in &l.left_in_code {
+                    println!("LEFT-IN-CODE {p}: {text}");
+                }
+                if !l.unreached_broad.is_empty() {
+                    println!("broad, {} files outside strings: {text}", l.unreached_broad.len());
+                }
+            }
+            println!("{}: {} rules, {} flagged", tool.name, lines.len(), flagged);
+            Ok(ExitCode::SUCCESS)
+        }
         "scan-binary" => scan_binary(&kit, rest),
         "update" => {
             let tool = kit.tool(repo_arg(rest)?)?;

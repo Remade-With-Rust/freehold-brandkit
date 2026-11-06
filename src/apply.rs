@@ -75,50 +75,9 @@ pub fn apply(kit: &Kit, tool: &Tool) -> Result<Report, String> {
     }
 
     let mut tree = Tree::new(&root);
-
-    for rule in &tool.rules.drop_lines {
-        let set = tool.globs(&rule.files)?;
-        let needle = tool.fill(&rule.contains);
-        let mut hits = 0;
-        for path in files.iter().filter(|p| set.is_match(p)) {
-            let Some(text) = tree.get(path) else { continue };
-            if !text.contains(&needle) {
-                continue;
-            }
-            let kept: String = text.split_inclusive('\n').filter(|line| !line.contains(&needle)).collect();
-            hits += text.split_inclusive('\n').count() - kept.split_inclusive('\n').count();
-            tree.set(path, kept);
-        }
-        report.lines_dropped += hits;
-        if hits == 0 {
-            report.stale.push(format!("drop_lines: {needle}"));
-        }
-    }
-
-    for rule in &tool.rules.replace {
-        let hits = replace_rule(tool, rule, &mut tree, &files)?;
-        report.replacements += hits;
-        if hits == 0 {
-            report.stale.push(format!("replace: {}", tool.fill(&rule.from)));
-        }
-    }
-
-    for rule in &tool.rules.toml_set {
-        let path = tool.fill(&rule.file);
-        let text = tree.get(&path).ok_or_else(|| format!("{path}: can't read"))?;
-        let new = set_toml(text, &rule.path, &tool.fill(&rule.value)).map_err(|e| format!("{path}: {e}"))?;
-        tree.set(&path, new);
-    }
-
-    for rule in &tool.rules.toml_drop {
-        let path = tool.fill(&rule.file);
-        // A common rule: not every repo has this file.
-        let Some(text) = tree.get(&path) else { continue };
-        let (new, dropped) = drop_tables(text, &rule.array, &rule.key, &rule.prefix).map_err(|e| format!("{path}: {e}"))?;
-        tree.set(&path, new);
-        report.lines_dropped += dropped;
-        if dropped == 0 {
-            report.stale.push(format!("toml_drop: {} {}", rule.array, rule.prefix));
+    for line in text_rules(tool, &mut tree, &files, &mut report)? {
+        if let Some(path) = line.unreached_named.first() {
+            return Err(format!("{path}: \"{}\" is here but not inside a string; a rule that changes code needs mode = \"text\"", line.text));
         }
     }
 
@@ -140,12 +99,96 @@ pub fn apply(kit: &Kit, tool: &Tool) -> Result<Report, String> {
     Ok(report)
 }
 
-fn replace_rule(tool: &Tool, rule: &Replace, tree: &mut Tree<'_>, files: &[String]) -> Result<usize, String> {
+/// What one rule did. Separate from `Report` because `brandkit rules` shows every rule, not a total.
+#[derive(Debug, Default)]
+pub struct RuleLine {
+    pub kind: &'static str,
+    pub text: String,
+    pub hits: usize,
+    /// Exactly named files where the text is present and the rule, in literal mode, can't reach it.
+    pub unreached_named: Vec<String>,
+    /// The same in files a broad pattern took in; usually a name in a comment or an identifier.
+    pub unreached_broad: Vec<String>,
+    /// Exactly named files where the rule changed nothing.
+    pub named_untouched: Vec<String>,
+    /// Exactly named files that still hold the text on a code line after the rule ran.
+    pub left_in_code: Vec<String>,
+}
+
+fn text_rules(tool: &Tool, tree: &mut Tree<'_>, files: &[String], report: &mut Report) -> Result<Vec<RuleLine>, String> {
+    let mut lines = Vec::new();
+
+    for rule in &tool.rules.drop_lines {
+        let set = tool.globs(&rule.files)?;
+        let needle = tool.fill(&rule.contains);
+        let mut hits = 0;
+        for path in files.iter().filter(|p| set.is_match(p)) {
+            let Some(text) = tree.get(path) else { continue };
+            if !text.contains(&needle) {
+                continue;
+            }
+            let kept: String = text.split_inclusive('\n').filter(|line| !line.contains(&needle)).collect();
+            hits += text.split_inclusive('\n').count() - kept.split_inclusive('\n').count();
+            tree.set(path, kept);
+        }
+        report.lines_dropped += hits;
+        if hits == 0 {
+            report.stale.push(format!("drop_lines: {needle}"));
+        }
+        lines.push(RuleLine { kind: "drop_lines", text: needle, hits, ..RuleLine::default() });
+    }
+
+    for rule in &tool.rules.replace {
+        let line = replace_rule(tool, rule, tree, files)?;
+        report.replacements += line.hits;
+        if line.hits == 0 {
+            report.stale.push(format!("replace: {}", line.text));
+        }
+        lines.push(line);
+    }
+
+    for rule in &tool.rules.toml_set {
+        let path = tool.fill(&rule.file);
+        let text = tree.get(&path).ok_or_else(|| format!("{path}: can't read"))?;
+        let new = set_toml(text, &rule.path, &tool.fill(&rule.value)).map_err(|e| format!("{path}: {e}"))?;
+        tree.set(&path, new);
+    }
+
+    for rule in &tool.rules.toml_drop {
+        let path = tool.fill(&rule.file);
+        // A common rule: not every repo has this file.
+        let Some(text) = tree.get(&path) else { continue };
+        let (new, dropped) = drop_tables(text, &rule.array, &rule.key, &rule.prefix).map_err(|e| format!("{path}: {e}"))?;
+        tree.set(&path, new);
+        report.lines_dropped += dropped;
+        if dropped == 0 {
+            report.stale.push(format!("toml_drop: {} {}", rule.array, rule.prefix));
+        }
+        lines.push(RuleLine { kind: "toml_drop", text: format!("{} {}", rule.array, rule.prefix), hits: dropped, ..RuleLine::default() });
+    }
+
+    Ok(lines)
+}
+
+/// `brandkit rules`: the text rules over `tree`, a plain copy of the base, with nothing written back.
+pub fn audit_rules(kit: &Kit, tool: &Tool, tree_root: &Path) -> Result<Vec<RuleLine>, String> {
+    let worktree = kit.worktree(&tool.name);
+    let listed = git(&worktree, &["ls-tree", "-r", "--name-only", "-z", &tool.repo.base])?;
+    let excluded = tool.globs(&tool.rules.exclude)?;
+    let removals = tool.globs(&tool.rules.remove_paths)?;
+    let files: Vec<String> = listed.split('\0').filter(|p| !p.is_empty() && !removals.is_match(p) && !excluded.is_match(p)).map(str::to_string).collect();
+    let mut tree = Tree::new(tree_root);
+    text_rules(tool, &mut tree, &files, &mut Report::default())
+}
+
+fn replace_rule(tool: &Tool, rule: &Replace, tree: &mut Tree<'_>, files: &[String]) -> Result<RuleLine, String> {
     let from = tool.fill(&rule.from);
     let to = tool.fill(&rule.to);
     let only = rule.files.as_ref().map(|f| tool.globs(f)).transpose()?;
     let skip = tool.globs(&rule.skip)?;
-    let mut hits = 0;
+    let named: Vec<String> = rule.files.iter().flatten().map(|name| tool.fill(name)).filter(|name| !name.contains(['*', '?', '['])).collect();
+    let mut line = RuleLine { kind: "replace", text: from.clone(), ..RuleLine::default() };
+    let mut changed = BTreeSet::new();
     for path in files {
         let wanted = match &only {
             Some(set) => set.is_match(path),
@@ -159,23 +202,29 @@ fn replace_rule(tool: &Tool, rule: &Replace, tree: &mut Tree<'_>, files: &[Strin
         if !text.contains(&from) {
             continue;
         }
-        let (new, n) = if path.ends_with(".rs") && rule.mode != Mode::Text {
+        let literal = path.ends_with(".rs") && rule.mode != Mode::Text;
+        let (new, n) = if literal {
             replace_in_literals(text, &from, &to, rule.mode).map_err(|e| format!("{path}: {e}"))?
         } else {
             (text.replace(&from, &to), text.matches(&from).count())
         };
-        // The rule names exactly this file and the text is here, but outside any string: a literal rule
-        // can't reach it. Stop, because a rule that quietly does nothing can leave a safety setting
-        // undone. A broad pattern is different: it often meets a name that is only in a comment.
-        if n == 0 && rule.files.as_ref().is_some_and(|f| f.iter().any(|name| tool.fill(name) == *path)) {
-            return Err(format!("{path}: \"{from}\" is here but not inside a string; a rule that changes code needs mode = \"text\""));
+        let is_named = named.contains(path);
+        if literal && n == 0 {
+            // Stopping on the named kind is `apply`'s job: a rule that quietly does nothing can leave a
+            // safety setting undone. A broad pattern often meets a name that is only in a comment.
+            if is_named { line.unreached_named.push(path.clone()) } else { line.unreached_broad.push(path.clone()) }
+        }
+        if literal && is_named && !to.contains(&from) && new.lines().any(|l| l.contains(&from) && !l.trim_start().starts_with("//")) {
+            line.left_in_code.push(path.clone());
         }
         if n > 0 {
             tree.set(path, new);
-            hits += n;
+            line.hits += n;
+            changed.insert(path.clone());
         }
     }
-    Ok(hits)
+    line.named_untouched = named.into_iter().filter(|name| !changed.contains(name)).collect();
+    Ok(line)
 }
 
 /// Replaces `from` inside string literals only, or only in literals that are exactly `from`.
