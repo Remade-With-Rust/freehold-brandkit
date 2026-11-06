@@ -324,6 +324,23 @@ fn write_text(path: &Path, text: &str) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    /// PDF's scripts-off rules once did nothing and said nothing: they changed code in literal mode.
+    #[test]
+    fn a_rule_that_cant_reach_code_in_a_file_it_names_is_reported_and_stops_apply() {
+        let dir = std::env::temp_dir().join(format!("brandkit-unreached-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("src")).unwrap();
+        std::fs::write(dir.join("src/a.rs"), "fn f(s: &mut S) { s.off = !on; }\n").unwrap();
+        let tool = Kit::load().unwrap().tool("pdfcraft").unwrap();
+        let files = vec!["src/a.rs".to_string()];
+        let mut rule: Replace = toml::from_str("files = [\"src/a.rs\"]\nfrom = \"s.off = !on;\"\nto = \"s.off = on;\"\n").unwrap();
+        let line = replace_rule(&tool, &rule, &mut Tree::new(&dir), &files).unwrap();
+        assert_eq!((line.hits, line.unreached_named.as_slice()), (0, files.as_slice()));
+        rule.mode = Mode::Text;
+        let line = replace_rule(&tool, &rule, &mut Tree::new(&dir), &files).unwrap();
+        assert_eq!((line.hits, line.unreached_named.len()), (1, 0));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn replacement_leaves_names_and_comments_alone() {
         let src = "// GridCraft\nfn gridcraft() { let s = \"About GridCraft\"; gridcraft_core::x(\"GridCraft\"); }\n";

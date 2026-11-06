@@ -36,14 +36,20 @@ pub fn check(kit: &Kit, tool: &Tool) -> Result<Outcome, String> {
         for (files, forbid) in forbids.iter().filter(|(files, _)| files.is_match(path)) {
             let _ = files;
             let Some(text) = read_text(&root.join(path)) else { continue };
-            for (i, line) in text.lines().enumerate().filter(|(_, l)| l.contains(forbid.contains.as_str())) {
-                findings.push(Finding { path: path.clone(), line: i + 1, word: format!("forbidden: {}", forbid.reason), excerpt: excerpt(line) });
-            }
+            findings.extend(forbidden_lines(path, &text, forbid));
         }
     }
     let unused_keeps =
         tool.rules.keep.iter().zip(&used).filter(|(_, u)| !**u).map(|(k, _)| format!("{} / {}", k.path, k.contains.as_deref().unwrap_or("(whole file)"))).collect();
     Ok(Outcome { findings, unused_keeps })
+}
+
+fn forbidden_lines(path: &str, text: &str, forbid: &crate::manifest::Forbid) -> Vec<Finding> {
+    text.lines()
+        .enumerate()
+        .filter(|(_, l)| l.contains(forbid.contains.as_str()))
+        .map(|(i, line)| Finding { path: path.to_string(), line: i + 1, word: format!("forbidden: {}", forbid.reason), excerpt: excerpt(line) })
+        .collect()
 }
 
 /// What the guard looks for: the forbidden words in any case, the old name in its exact case.
@@ -157,6 +163,19 @@ fn excerpt(line: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The exception in Grid's and Docs' audit config rests on this guard.
+    #[test]
+    fn the_zip_guard_stops_a_call_to_extract() {
+        let kit = Kit::load().unwrap();
+        for repo in ["gridcraft", "wordcraft"] {
+            let tool = kit.tool(repo).unwrap();
+            let guard = tool.rules.forbid.iter().find(|f| f.contains == ".extract(").expect(repo);
+            assert!(tool.globs(&guard.files).unwrap().is_match("crates/docx/src/package.rs"), "{repo}");
+            let found = forbidden_lines("crates/docx/src/package.rs", "let a = 1;\narchive.extract(dir)?;\n", guard);
+            assert_eq!(found.iter().map(|f| f.line).collect::<Vec<_>>(), [2], "{repo}");
+        }
+    }
 
     fn words() -> Words {
         Words {
