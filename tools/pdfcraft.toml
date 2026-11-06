@@ -504,3 +504,113 @@ mode = "text"
 from = '''/// - `pdfcraft:print` (to the parent):'''
 to = '''/// - `pdfcraft:fonts-missing` (to the parent): `{ scripts }`, scripts the font pack couldn't supply.
 /// - `pdfcraft:print` (to the parent):'''
+
+# --- FH-21: `cargo audit` and `cargo deny`. Plain fixes, all semver-compatible. These four touch PDF's
+# signing and TLS code, so PDF's tests cover them. ---
+[[lock_update]]
+name = "crypto-bigint"
+version = "0.7.10"
+
+[[lock_update]]
+name = "ctutils"
+version = "0.4.7"
+
+[[lock_update]]
+name = "rustls-webpki"
+version = "0.103.16"
+
+[[lock_update]]
+name = "webpki-root-certs"
+version = "1.0.10"
+
+# `zip` 8.6 reaches PDF only through candle-core, which reads entries into memory and has no call to
+# `extract`. PDF's own crates don't use `zip`, and craft-update uses 9.4, which has the fix. Grid's
+# `.extract(` guard can't apply here: `session.extract` is PDF page extraction. `paste` is unmaintained
+# with no vulnerability.
+[[write]]
+path = ".cargo/audit.toml"
+template = "audit-pdfcraft.toml"
+
+[[replace]]
+files = ["deny.toml"]
+from = "    { id = \"RUSTSEC-2023-0071\", reason = \"rsa is used for verification only (ADR-0009)\" },"
+to = """    { id = "RUSTSEC-2023-0071", reason = "rsa is used for verification only (ADR-0009)" },
+    { id = "RUSTSEC-2026-0367", reason = "zip 8.6 through candle-core, which never calls extract" },
+    { id = "RUSTSEC-2026-0368", reason = "zip 8.6 through candle-core, which never calls extract" },
+    { id = "RUSTSEC-2026-0369", reason = "zip 8.6 through candle-core, which never calls extract" },
+    { id = "RUSTSEC-2026-0429", reason = "zip 8.6 through candle-core, which never calls extract" },
+    { id = "RUSTSEC-2024-0436", reason = "paste is unmaintained; compile-time proc macro, no vulnerability" },"""
+
+# --- FH-21: nothing in a file runs until a person turns scripts on. Upstream has Acrobat JavaScript on
+# by default, so an XFA form's scripts run on open and a field's scripts on an edit. Each shipped
+# program says so at start, which leaves upstream's default, and its tests, as they are. A person's
+# choice in Preferences still wins, and is saved. ---
+[[replace]]
+files = ["crates/engine/src/session.rs"]
+from = "pub(crate) js_off: bool,"
+to = "pub(crate) js_off: bool,\n    pub(crate) js_chosen: bool,"
+
+[[replace]]
+files = ["crates/engine/src/js.rs"]
+from = "self.js_off = !on;"
+to = "self.js_off = !on;\n        self.js_chosen = true;"
+
+[[replace]]
+files = ["crates/engine/src/js.rs"]
+from = "!self.js_off"
+to = "!self.scripts_off()"
+
+[[replace]]
+files = ["crates/engine/src/js.rs"]
+from = "if self.js_off {"
+to = "if self.scripts_off() {"
+
+[[replace]]
+files = ["crates/engine/src/open.rs"]
+from = "js_off: self.js_off,"
+to = "js_off: self.scripts_off(),"
+
+[[append]]
+path = "crates/engine/src/js.rs"
+text = """
+
+static SCRIPTS_OFF_UNTIL_CHOSEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// For a program that keeps scripts in files off until a person turns them on in Preferences. Call
+/// it once, before the first document opens.
+pub fn start_with_scripts_off() {
+    SCRIPTS_OFF_UNTIL_CHOSEN.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+impl Session {
+    fn scripts_off(&self) -> bool {
+        self.js_off || (!self.js_chosen && SCRIPTS_OFF_UNTIL_CHOSEN.load(std::sync::atomic::Ordering::Relaxed))
+    }
+}
+"""
+
+[[append]]
+path = "crates/ui-egui/src/lib.rs"
+text = """
+
+pub use pdfcraft_engine::js::start_with_scripts_off;
+"""
+
+[[write]]
+path = "crates/engine/tests/scripts_stay_off.rs"
+template = "pdf-scripts-stay-off.rs"
+
+[[replace]]
+files = ["apps/pdfcraft/src/main.rs"]
+from = "fn main() -> eframe::Result {"
+to = "fn main() -> eframe::Result {\n    pdfcraft_engine::js::start_with_scripts_off();"
+
+[[replace]]
+files = ["apps/pdfcraft-cli/src/main.rs"]
+from = "fn main() -> ExitCode {"
+to = "fn main() -> ExitCode {\n    pdfcraft_engine::js::start_with_scripts_off();"
+
+[[replace]]
+files = ["apps/pdfcraft-web/src/main.rs"]
+from = "    let options = eframe::WebOptions { renderer: eframe::Renderer::Glow,"
+to = "    pdfcraft_ui_egui::start_with_scripts_off();\n    let options = eframe::WebOptions { renderer: eframe::Renderer::Glow,"

@@ -929,3 +929,23 @@ reason = "an English word in the spelling data"
 [[binary_allow]]
 text = "Written by {old_display} contributors from general knowledge of English"
 reason = "attribution inside the word list's variants file"
+
+# --- FH-21: `cargo audit` and `cargo deny`. Upstream Docs has no deny config. `ctutils` has a plain
+# fix. `zip` 3 is as in Grid: the code reads entries into memory and never calls `extract`, and the
+# guard below fails if that changes. craft-update uses `zip` 9.4, which has the fix. ---
+[[lock_update]]
+name = "ctutils"
+version = "0.4.7"
+
+[[write]]
+path = "deny.toml"
+template = "deny-wordcraft.toml"
+
+[[write]]
+path = ".cargo/audit.toml"
+template = "audit-zip3.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "the zip advisories ignored in .cargo/audit.toml apply once anything extracts an archive"
