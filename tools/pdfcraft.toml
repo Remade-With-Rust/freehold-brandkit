@@ -549,26 +549,51 @@ to = """    { id = "RUSTSEC-2023-0071", reason = "rsa is used for verification o
 files = ["crates/engine/src/session.rs"]
 from = "pub(crate) js_off: bool,"
 to = "pub(crate) js_off: bool,\n    pub(crate) js_chosen: bool,"
+mode = "text"
 
 [[replace]]
 files = ["crates/engine/src/js.rs"]
 from = "self.js_off = !on;"
 to = "self.js_off = !on;\n        self.js_chosen = true;"
+mode = "text"
 
 [[replace]]
 files = ["crates/engine/src/js.rs"]
 from = "!self.js_off"
 to = "!self.scripts_off()"
+mode = "text"
 
 [[replace]]
 files = ["crates/engine/src/js.rs"]
 from = "if self.js_off {"
 to = "if self.scripts_off() {"
+mode = "text"
 
 [[replace]]
 files = ["crates/engine/src/open.rs"]
 from = "js_off: self.js_off,"
 to = "js_off: self.scripts_off(),"
+mode = "text"
+
+[[replace]]
+files = ["crates/engine/src/session/editing.rs"]
+from = "let js_off = self.js_off;"
+to = "let js_off = self.scripts_off();"
+mode = "text"
+
+# Upstream's default is on, so upstream's key holds `true` in settings no person chose. Freehold's own
+# key can only have been written by a build that starts with scripts off.
+[[replace]]
+files = ["crates/ui-egui/src/app/prefs.rs"]
+from = "\"javascript\": self.session.javascript(),"
+to = "\"scripts_on\": self.session.javascript(),"
+mode = "text"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/prefs.rs"]
+from = "v[\"javascript\"].as_bool()"
+to = "v[\"scripts_on\"].as_bool()"
+mode = "text"
 
 [[append]]
 path = "crates/engine/src/js.rs"
@@ -583,7 +608,7 @@ pub fn start_with_scripts_off() {
 }
 
 impl Session {
-    fn scripts_off(&self) -> bool {
+    pub(crate) fn scripts_off(&self) -> bool {
         self.js_off || (!self.js_chosen && SCRIPTS_OFF_UNTIL_CHOSEN.load(std::sync::atomic::Ordering::Relaxed))
     }
 }
@@ -604,13 +629,16 @@ template = "pdf-scripts-stay-off.rs"
 files = ["apps/pdfcraft/src/main.rs"]
 from = "fn main() -> eframe::Result {"
 to = "fn main() -> eframe::Result {\n    pdfcraft_engine::js::start_with_scripts_off();"
+mode = "text"
 
 [[replace]]
 files = ["apps/pdfcraft-cli/src/main.rs"]
 from = "fn main() -> ExitCode {"
 to = "fn main() -> ExitCode {\n    pdfcraft_engine::js::start_with_scripts_off();"
+mode = "text"
 
 [[replace]]
 files = ["apps/pdfcraft-web/src/main.rs"]
 from = "    let options = eframe::WebOptions { renderer: eframe::Renderer::Glow,"
 to = "    pdfcraft_ui_egui::start_with_scripts_off();\n    let options = eframe::WebOptions { renderer: eframe::Renderer::Glow,"
+mode = "text"

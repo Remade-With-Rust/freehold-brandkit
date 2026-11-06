@@ -164,6 +164,12 @@ fn replace_rule(tool: &Tool, rule: &Replace, tree: &mut Tree<'_>, files: &[Strin
         } else {
             (text.replace(&from, &to), text.matches(&from).count())
         };
+        // The rule names exactly this file and the text is here, but outside any string: a literal rule
+        // can't reach it. Stop, because a rule that quietly does nothing can leave a safety setting
+        // undone. A broad pattern is different: it often meets a name that is only in a comment.
+        if n == 0 && rule.files.as_ref().is_some_and(|f| f.iter().any(|name| tool.fill(name) == *path)) {
+            return Err(format!("{path}: \"{from}\" is here but not inside a string; a rule that changes code needs mode = \"text\""));
+        }
         if n > 0 {
             tree.set(path, new);
             hits += n;
