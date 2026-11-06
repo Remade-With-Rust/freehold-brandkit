@@ -24,3 +24,32 @@ contains = "artcraft"
 [[drop_lines]]
 files = ["crates/proof/data/en-extra.txt"]
 contains = "wordcraft"
+
+# The app's own folder has two spellings once renamed: upstream's one name matched both, ignoring case.
+# Without this, a person's dictionaries in `Freehold Docs\dictionaries` don't count as theirs on Windows
+# and macOS.
+[[replace]]
+files = ["crates/proof/src/hunspell.rs"]
+mode = "text"
+from = "n.eq_ignore_ascii_case(\"freehold-docs\")"
+to = "n.eq_ignore_ascii_case(\"freehold-docs\") || n == \"Freehold Docs\""
+
+[[replace]]
+files = ["crates/proof/src/hunspell.rs"]
+from = "wordcraft/dictionaries"
+to = "freehold-docs/dictionaries"
+
+[[append]]
+path = "crates/proof/src/hunspell.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    #[test]
+    fn the_apps_own_dictionary_folder_counts_as_the_users() {
+        let own = |d: &std::path::PathBuf| d.ends_with("Freehold Docs/dictionaries") || d.ends_with("freehold-docs/dictionaries");
+        assert!(super::search_dirs(None).iter().any(own));
+        assert!(super::user_dirs().iter().any(own));
+    }
+}
+"""

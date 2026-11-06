@@ -949,3 +949,15 @@ template = "audit-zip3.toml"
 files = ["crates/**/*.rs", "apps/**/*.rs"]
 contains = ".extract("
 reason = "the zip advisories ignored in .cargo/audit.toml apply once anything extracts an archive"
+
+# A style name in ODF can't hold a space: `_20_` is how one is written. The name replaced above is an
+# internal identifier saved in every .odt that has an arrow or a stroke marker.
+[[replace]]
+files = ["crates/formats/src/odt/strokes.rs"]
+from = "{display}_20_"
+to = "Freehold_20_Docs_20_"
+
+[[forbid]]
+files = ["crates/formats/src/odt/strokes.rs"]
+contains = "Freehold Docs_20_"
+reason = "an ODF style name can't hold a space"

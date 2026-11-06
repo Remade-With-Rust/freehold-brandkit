@@ -287,3 +287,16 @@ to = '''self.app.ui(ui);
         if let (false, Some(bridge)) = (missing.is_empty(), &self.bridge) {
             bridge.post_fonts_missing(&missing);
         }'''
+
+# The control token's folder on Windows. The rule above takes the literal "gridcraft" but not this one,
+# so Freehold Grid and GridCraft shared a folder of tokens named by port.
+[[replace]]
+files = ["crates/mcp/src/control_auth.rs"]
+mode = "text"
+from = ".gridcraft"
+to = ".{gui_bin}"
+
+[[forbid]]
+files = ["crates/mcp/src/control_auth.rs"]
+contains = ".gridcraft"
+reason = "Freehold Grid's control tokens must not sit in GridCraft's folder"
