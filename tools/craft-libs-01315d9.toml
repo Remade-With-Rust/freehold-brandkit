@@ -1,0 +1,26 @@
+# The revision Docs v0.15.2 pins for its spell-checker, which older branches don't have. It needs no
+# hand patch: Docs' updater comes from the `craft-libs` branch.
+[repo]
+library = true
+base = "01315d9c92b5b0e69082d35ca56099461a1efd45"
+
+# Where Docs looks for dictionaries.
+[[replace]]
+files = ["crates/proof/src/hunspell.rs"]
+from = "WordCraft"
+to = "Freehold Docs"
+
+[[replace]]
+files = ["crates/proof/src/hunspell.rs"]
+mode = "whole"
+from = "wordcraft"
+to = "freehold-docs"
+
+# The word list's entry for the brand itself.
+[[drop_lines]]
+files = ["crates/proof/data/en-extra.txt"]
+contains = "artcraft"
+
+[[drop_lines]]
+files = ["crates/proof/data/en-extra.txt"]
+contains = "wordcraft"

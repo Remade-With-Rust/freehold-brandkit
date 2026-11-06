@@ -1,6 +1,9 @@
 # The whole file is about the removed links, with `mod links;` dropped below.
 remove_paths = ["crates/ui-egui/tests/it/links.rs"]
 
+# ATTRIBUTION.md is generated from ATTRIBUTION.toml, whose brand rows the rules drop.
+generate = [["cargo", "xtask", "assets", "--write"]]
+
 [repo]
 base = "house/remade-with-rust"
 
@@ -380,3 +383,124 @@ reason = "an internal name; nothing builds a URL from it now"
 path = "crates/ui-egui/tests/it/ui.rs"
 contains = "{discord:?}"
 reason = "a test's variable name, printed when it fails; not shipped"
+
+# PDF picked this face at compile time, and a pack only exists at run time. Only tests read it.
+[[replace]]
+files = ["crates/fonts/src/craft.rs"]
+mode = "text"
+from = "const fn find(family: &str, style: &str)"
+to = "fn find(family: &str, style: &str)"
+
+[[replace]]
+files = ["crates/fonts/src/craft.rs"]
+mode = "text"
+from = "pub static SHIPPORI_MINCHO: Option<&[u8]> = find(\"Shippori Mincho\", \"Regular\");"
+to = "pub static SHIPPORI_MINCHO: std::sync::LazyLock<Option<&'static [u8]>> = std::sync::LazyLock::new(|| find(\"Shippori Mincho\", \"Regular\"));"
+
+# A shipped tool doesn't look for models in the folder it was built from, and that path holds the
+# build machine's directories.
+[[drop_lines]]
+files = ["crates/ocr/src/lib.rs"]
+contains = "dirs.push(Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"../../assets/models\"));"
+
+[[toml_drop]]
+file = "ATTRIBUTION.toml"
+array = "asset"
+key = "path"
+prefix = "packaging/macos/dmg/"
+
+# The print spooler's job owner can't hold a space: lp drops the option. So it's the program's name.
+[[replace]]
+files = ["crates/print/src/spool.rs", "crates/print/src/tests.rs"]
+from = "{display}"
+to = "{gui_bin}"
+
+# --- Tests that pinned what changed. ---
+
+[[replace]]
+files = ["apps/pdfcraft/src/settings.rs"]
+from = ".config/pdfcraft"
+to = ".config/{data_folder}"
+
+# A marker in vendor/winit's source, which isn't edited.
+[[replace]]
+files = ["apps/pdfcraft/src/tests.rs"]
+from = "{display} patch:"
+to = "{old_display} patch:"
+
+[[keep]]
+path = "apps/pdfcraft/src/tests.rs"
+contains = "{old_display} patch:"
+reason = "a test's marker for a patch in vendor/winit; not shipped"
+
+# Test text whose length matters: a longer sentence runs on into the next paragraph's position.
+[[replace]]
+files = ["crates/edit/src/tests.rs"]
+from = "{display} rewraps"
+to = "{old_display} rewraps"
+
+[[keep]]
+path = "crates/edit/src/tests.rs"
+contains = "{old_display} rewraps"
+reason = "test text whose length the test depends on; not shipped"
+
+[[drop_lines]]
+files = ["crates/engine/src/links/tests.rs"]
+contains = "assert_eq!(super::APP_PAGE, format!(\"{}/apps/{}\", super::WEBSITE, super::APP));"
+
+[[replace]]
+files = ["xtask/src/gates.rs", "xtask/src/macos_integration.rs"]
+from = "ai.storyteller.pdfcraft"
+to = "{app_id}"
+
+
+# --- FH-9 on the web: the same pack, fetched from the tool's origin with ?fonts=/fonts/. ---
+
+[[write]]
+path = "apps/pdfcraft-web/src/pack_fonts.rs"
+template = "pack_fonts.rs"
+
+[[replace]]
+files = ["apps/pdfcraft-web/Cargo.toml"]
+mode = "text"
+from = '''[target.'cfg(target_arch = "wasm32")'.dependencies]'''
+to = '''[target.'cfg(target_arch = "wasm32")'.dependencies]
+craft-font-pack = { path = "../../../craft-libs-787a7a0/crates/font-pack" }'''
+
+[[replace]]
+files = ["apps/pdfcraft-web/src/main.rs"]
+mode = "text"
+from = '''mod snapshot_pace;'''
+to = '''mod snapshot_pace;
+#[cfg(target_arch = "wasm32")]
+mod pack_fonts;'''
+
+[[replace]]
+files = ["apps/pdfcraft-web/src/main.rs"]
+mode = "text"
+from = '''warn_before_unload(app.unsaved_flag.clone());'''
+to = '''warn_before_unload(app.unsaved_flag.clone());
+                    crate::pack_fonts::start(&cc.egui_ctx, query_param("fonts"), |_| false);
+                    app.host_frame = Some(Box::new(|_, ctx| {
+                        crate::pack_fonts::poll(ctx);
+                    }));'''
+
+[[replace]]
+files = ["apps/pdfcraft-web/src/main.rs"]
+mode = "text"
+from = '''if bridge.save_requested.take() {'''
+to = '''let (_, missing) = crate::pack_fonts::poll(ctx);
+                if !missing.is_empty() {
+                    let scripts: js_sys::Array = missing.iter().map(|s| JsValue::from_str(s)).collect();
+                    if let Some(m) = message(&[("type", "pdfcraft:fonts-missing".into()), ("scripts", scripts.into())]) {
+                        let _ = bridge.post(&m, None);
+                    }
+                }
+                if bridge.save_requested.take() {'''
+
+[[replace]]
+files = ["apps/pdfcraft-web/src/main.rs"]
+mode = "text"
+from = '''/// - `pdfcraft:print` (to the parent):'''
+to = '''/// - `pdfcraft:fonts-missing` (to the parent): `{ scripts }`, scripts the font pack couldn't supply.
+/// - `pdfcraft:print` (to the parent):'''

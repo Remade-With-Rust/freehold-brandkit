@@ -72,6 +72,9 @@ pub struct Rules {
     pub write: Vec<WriteFile>,
     #[serde(default)]
     pub append: Vec<Append>,
+    /// Commands to run after the rules, for a file the repo generates itself.
+    #[serde(default)]
+    pub generate: Vec<Vec<String>>,
     /// Crates whose version in `Cargo.lock` must not move.
     #[serde(default)]
     pub lock_pin: Vec<LockPin>,
@@ -288,6 +291,7 @@ impl Rules {
         self.toml_drop.extend(other.toml_drop);
         self.write.extend(other.write);
         self.append.extend(other.append);
+        self.generate.extend(other.generate);
         self.lock_pin.extend(other.lock_pin);
         self.lock_update.extend(other.lock_update);
         self.keep.extend(other.keep);

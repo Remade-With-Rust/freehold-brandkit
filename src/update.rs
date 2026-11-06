@@ -85,6 +85,11 @@ pub fn regenerate(kit: &Kit, tool: &Tool, root: &Path) -> Result<(), String> {
     if !tool.repo.library {
         refresh_lock(tool, root)?;
         check_pins(tool, root)?;
+        for argv in &tool.rules.generate {
+            let (program, args) = argv.split_first().ok_or("an empty generate command")?;
+            let target = format!("C:/freehold-build/{}", tool.name);
+            run(Command::new(program).args(args).current_dir(root).env("CARGO_TARGET_DIR", target))?;
+        }
     }
     git(root, &["add", "-A"])?;
     if git(root, &["status", "--porcelain"])?.trim().is_empty() {

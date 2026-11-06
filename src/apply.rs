@@ -112,7 +112,8 @@ pub fn apply(kit: &Kit, tool: &Tool) -> Result<Report, String> {
 
     for rule in &tool.rules.toml_drop {
         let path = tool.fill(&rule.file);
-        let text = tree.get(&path).ok_or_else(|| format!("{path}: can't read"))?;
+        // A common rule: not every repo has this file.
+        let Some(text) = tree.get(&path) else { continue };
         let (new, dropped) = drop_tables(text, &rule.array, &rule.key, &rule.prefix).map_err(|e| format!("{path}: {e}"))?;
         tree.set(&path, new);
         report.lines_dropped += dropped;

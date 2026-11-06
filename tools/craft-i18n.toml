@@ -1,0 +1,40 @@
+# Docs' language data (Tim, 2026-11-05): spelling and hyphenation, read at build time through
+# CRAFT_I18N_DIR. Translated interfaces stay out, so everything but `language-data` goes: with no
+# `locales` folder, Docs builds English-only.
+remove_paths = [
+  "locales/**", "crates/**", "tools/**", "docs/**", "AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "ROADMAP.md", "README.md", "clippy.toml",
+  "sonar-project.properties", "Cargo.toml", "Cargo.lock", "language-data/README.md", "language-data/checks/**",
+]
+
+[repo]
+library = true
+base = "9d6d54d6d9ff603cc41e12e5f6ba51af3554ab66"
+
+# The word list's entries for the brand itself.
+[[drop_lines]]
+files = ["language-data/en-us/en-extra.txt"]
+contains = "artcraft"
+
+[[drop_lines]]
+files = ["language-data/en-us/en-extra.txt"]
+contains = "wordcraft"
+
+[[keep]]
+path = "language-data/en-us/spelling.dic"
+contains = "discord"
+reason = "the English words discordance and discordant"
+
+[[keep]]
+path = "language-data/en-gb/spelling.dic"
+contains = "discord"
+reason = "the English words discordance and discordant"
+
+[[keep]]
+path = "language-data/en-ca/spelling.dic"
+contains = "discord"
+reason = "the English words discordance and discordant"
+
+[[keep]]
+path = "language-data/en-au/spelling.dic"
+contains = "discord"
+reason = "the English words discordance and discordant"

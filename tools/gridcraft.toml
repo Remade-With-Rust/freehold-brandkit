@@ -223,3 +223,67 @@ from = "chain.push(key.clone());"
 # Only the script fallbacks: `sys-ui` and `sys-cell` own Latin, and a pack face ahead of them turns
 # the whole interface into the pack's first font that has Latin.
 to = "craft_font_pack::place(chain, key.clone(), |k| [\"sys-cjk\", \"sys-thai\", \"sys-lao\", \"sys-hebrew\", \"sys-symbols\"].iter().any(|p| k.starts_with(p)));"
+
+
+# --- FH-9 on the web: the same pack, fetched from the tool's origin with ?fonts=/fonts/. ---
+
+[[write]]
+path = "apps/gridcraft-web/src/pack_fonts.rs"
+template = "pack_fonts.rs"
+
+[[replace]]
+files = ["apps/gridcraft-web/Cargo.toml"]
+mode = "text"
+from = '''[target.'cfg(target_arch = "wasm32")'.dependencies]'''
+to = '''[target.'cfg(target_arch = "wasm32")'.dependencies]
+craft-font-pack = { path = "../../../craft-libs/crates/font-pack" }'''
+
+[[replace]]
+files = ["apps/gridcraft-web/src/host.rs"]
+mode = "text"
+from = '''fn post_url(&self, url: &str) {'''
+to = '''/// Scripts the font pack couldn't supply, so the host can say so. Text in them still opens.
+    pub fn post_fonts_missing(&self, scripts: &[String]) {
+        let scripts: js_sys::Array = scripts.iter().map(|s| wasm_bindgen::JsValue::from_str(s)).collect();
+        self.send(&[("type", "gridcraft:fonts-missing".into()), ("scripts", scripts.into())]);
+    }
+
+    fn post_url(&self, url: &str) {'''
+
+[[replace]]
+files = ["apps/gridcraft-web/src/host.rs"]
+mode = "text"
+from = '''//! - `gridcraft:print` (to the parent):'''
+to = '''//! - `gridcraft:fonts-missing` (to the parent): `{ scripts }`, scripts the font pack couldn't supply.
+//! - `gridcraft:print` (to the parent):'''
+
+[[replace]]
+files = ["apps/gridcraft-web/src/main.rs"]
+mode = "text"
+from = '''mod snapshot_pace;'''
+to = '''mod snapshot_pace;
+#[cfg(target_arch = "wasm32")]
+mod pack_fonts;'''
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = '''mod craft_fonts_policy;'''
+to = '''pub mod craft_fonts_policy;'''
+
+[[replace]]
+files = ["apps/gridcraft-web/src/web.rs"]
+mode = "text"
+from = '''let mut app = SheetApp::new(session, services);'''
+to = '''crate::pack_fonts::start(&cc.egui_ctx, query_param("fonts"), gridcraft_ui_egui::craft_fonts_policy::barred);
+                    let mut app = SheetApp::new(session, services);'''
+
+[[replace]]
+files = ["apps/gridcraft-web/src/web.rs"]
+mode = "text"
+from = '''self.app.ui(ui);'''
+to = '''self.app.ui(ui);
+        let (_, missing) = crate::pack_fonts::poll(ui.ctx());
+        if let (false, Some(bridge)) = (missing.is_empty(), &self.bridge) {
+            bridge.post_fonts_missing(&missing);
+        }'''
