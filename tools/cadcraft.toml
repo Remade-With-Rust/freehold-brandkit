@@ -1,0 +1,622 @@
+# Upstream's security policy sends reports to upstream; Freehold's go through MATA's help.
+remove_paths = ["SECURITY.md"]
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build (wins.md). Upstream's lockfile moved all of these on v0.18.0:
+# serde_json 1.0.154 silently disabled the rusty_json_turbo patch.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+# --- Discord and the website: the items go, in every language. ---
+
+[[drop_lines]]
+files = ["apps/cadcraft/src/native_menu.rs", "crates/ui-egui/src/i18n/*.tsv"]
+contains = "Join the ArtCraft Discord"
+
+[[replace]]
+files = ["apps/cadcraft/src/native_menu.rs"]
+mode = "text"
+from = "&about, &discord, &PredefinedMenuItem::separator()"
+to = "&about, &PredefinedMenuItem::separator()"
+
+[[drop_lines]]
+files = ["apps/cadcraft/src/native_menu.rs"]
+contains = "discord.gg/artcraft"
+
+# The menu event that opened Discord is gone with its item; nothing sends an empty command.
+[[replace]]
+files = ["apps/cadcraft/src/native_menu.rs"]
+mode = "text"
+from = "if cmd == \"ui.discord\" {"
+to = "if cmd.is_empty() {"
+
+[[replace]]
+files = ["apps/cadcraft/src/native_menu.rs"]
+mode = "text"
+from = " (Discord opens externally)"
+to = ""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/src/i18n/*.tsv"]
+contains = "Join us on Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "getartcraft.com/apps/cadcraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "One of the Crafting Apps by the ArtCraft team and community."
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+from = "One of the Crafting Apps by the ArtCraft team and community."
+to = "{credit}"
+
+# A translator's note naming upstream's shared catalogue.
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "storytold/craft-i18n"
+
+# The catalogs' own text (include_str!, so it ships): the display name, in every language. The key
+# column follows the code's strings, which the common rule renamed. Translator credits keep their
+# people and lose the old name.
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+mode = "text"
+from = "by the {old_display} contributors"
+to = "by its contributors"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+# --- The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::CADCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::CADCRAFT"
+
+# Every craft-libs crate CAD links comes from a Freehold branch: the updater from `craft-libs`
+# (c5a1cbf, the seam), the rest from `craft-libs-92d392c`, the revision v0.18.0 pins. krilla and the
+# hayro crates stay on upstream's git patch: third-party code vendored in craft-libs.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-ui = { path = "../craft-libs-92d392c/crates/ui" }
+craft-window = { path = "../craft-libs-92d392c/crates/window" }
+craft-pdf = { path = "../craft-libs-92d392c/crates/pdf" }
+craft-docpath = { path = "../craft-libs-92d392c/crates/docpath" }
+craft-i18n = { path = "../craft-libs-92d392c/crates/i18n" }
+craft-fonts-build = { path = "../craft-libs-92d392c/crates/fonts-build" }
+"""
+
+# --- Binaries, not packages (rule 1). ---
+
+[[replace]]
+files = ["apps/cadcraft/Cargo.toml"]
+from = "default-run = \"cadcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/cadcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/cadcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "apps/cadcraft/Cargo.toml"
+path = ["package", "description"]
+value = "{display} desktop app"
+
+[[toml_set]]
+file = "apps/cadcraft-cli/Cargo.toml"
+path = ["package", "description"]
+value = "{display} command line: info, convert, run scripts, export, commands, MCP server"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+# --- Windows version resource. ---
+
+[[replace]]
+files = ["apps/cadcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/cadcraft/build.rs"]
+from = "Copyright (c) 2026 ArtCraft Team and the {display} contributors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/cadcraft/build.rs"]
+from = "cadcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/cadcraft/build.rs"]
+mode = "whole"
+from = "cadcraft"
+to = "{gui_bin}"
+
+# --- Folders on disk. Windows and macOS were renamed by the common rule; this is the Linux one. ---
+
+[[replace]]
+files = ["crates/engine/src/settings_dir.rs"]
+mode = "whole"
+from = "cadcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/engine/src/settings_dir.rs"]
+from = "/cadcraft"
+to = "/{gui_bin}"
+
+[[forbid]]
+files = ["crates/engine/src/settings_dir.rs"]
+contains = "join(\"CADCraft\")"
+reason = "Freehold CAD's settings must not sit in CADCraft's folder"
+
+# The control token sits in %LOCALAPPDATA% (or the runtime folder), named by port. With upstream's
+# name, Freehold CAD and CADCraft would replace each other's token on the same port.
+[[replace]]
+files = ["crates/mcp/src/control_token.rs"]
+from = "cadcraft-control-"
+to = "{gui_bin}-control-"
+
+[[forbid]]
+files = ["crates/mcp/src/control_token.rs"]
+contains = "\"cadcraft-control-"
+reason = "Freehold CAD's control tokens must not share CADCraft's file names"
+
+# --- The log file's name, which a person sees in the settings folder. ---
+
+[[replace]]
+files = ["apps/cadcraft/src/logging.rs"]
+from = "cadcraft.log"
+to = "{gui_bin}.log"
+
+[[replace]]
+files = ["apps/cadcraft/src/logging.rs"]
+from = "cadcraft.{n}.log"
+to = "{gui_bin}.{n}.log"
+
+[[replace]]
+files = ["apps/cadcraft/src/logging.rs"]
+from = "cadcraft.1.log"
+to = "{gui_bin}.1.log"
+
+[[replace]]
+files = ["apps/cadcraft/src/logging.rs"]
+from = "cadcraft.2.log"
+to = "{gui_bin}.2.log"
+
+[[replace]]
+files = ["apps/cadcraft/src/logging.rs"]
+from = "cadcraft.3.log"
+to = "{gui_bin}.3.log"
+
+[[keep]]
+path = "apps/cadcraft/src/logging.rs"
+contains = "cadcraft*=info"
+reason = "selects log records by module name, which stays internal"
+
+[[keep]]
+path = "apps/cadcraft/src/logging.rs"
+contains = "cadcraft="
+reason = "tests of the module-name filter"
+
+[[keep]]
+path = "apps/cadcraft/src/logging.rs"
+contains = "level_for(\"cadcraft\")"
+reason = "tests of the module-name filter"
+
+[[keep]]
+path = "apps/cadcraft/src/logging.rs"
+contains = "[\"cadcraft\", \"\""
+reason = "tests of the module-name filter"
+
+[[keep]]
+path = "apps/cadcraft/src/logging.rs"
+contains = ", \"cadcraft\", \""
+reason = "tests: a log record's module name"
+
+# Web build only, not built this round: the host bridge's message prefix (`cadcraft:ready`), a contract
+# with the host, left until MATA proves the bridge.
+[[keep]]
+path = "apps/cadcraft-web/src/host.rs"
+contains = "const APP: &str = \"cadcraft\";"
+reason = "the web bridge's message prefix; the web build is out of scope this round"
+
+[[keep]]
+path = "crates/fonts/src/shx/tests.rs"
+reason = "test fonts written for the tests, whose names say so; never shipped"
+
+[[keep]]
+path = "crates/io/src/freehold_names.rs"
+reason = "reads the names CADCraft wrote, so old drawings open; spelled in lower case"
+
+[[keep]]
+path = "crates/io/tests/freehold_names.rs"
+reason = "makes a file with the old names, to prove it opens"
+
+# Built-in device names are looked up ignoring case.
+[[replace]]
+files = ["crates/engine/tests/plotters.rs"]
+from = "cadcraft pdf"
+to = "freehold cad pdf"
+
+# --- What the program calls itself on the command line. ---
+
+[[replace]]
+files = ["apps/cadcraft/src/launch_args.rs"]
+mode = "whole"
+from = "cadcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["apps/cadcraft/src/main.rs"]
+from = "cadcraft {}"
+to = "{gui_bin} {}"
+
+# clap builds --help from these doc comments, so they reach the binary, and `replace` on a string can't
+# see them.
+[[replace]]
+files = ["apps/cadcraft/src/launch_args.rs"]
+mode = "text"
+from = "/// Opens CADCraft with the given files"
+to = "/// Opens {display} with the given files"
+
+[[replace]]
+files = ["apps/cadcraft-cli/src/args.rs"]
+mode = "text"
+from = "/// cadcraft-cli: headless CADCraft"
+to = "/// {cli_bin}: headless {display}"
+
+# --- MCP: the name it gives, and its resource addresses. ---
+
+[[replace]]
+files = ["crates/mcp/src/server.rs", "crates/mcp/src/tests.rs"]
+mode = "whole"
+from = "cadcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/mcp/src/**/*.rs", "apps/cadcraft-cli/tests/**/*.rs", "apps/cadcraft-cli/src/**/*.rs"]
+from = "cadcraft://"
+to = "{gui_bin}://"
+
+# =====================================================================================================
+# Names written into saved files move to Freehold's, and the old ones are still read (Tim,
+# 2026-11-07). The display name in the built-in font and the three built-in plot devices was renamed
+# by the common rule; `freehold_names.rs` renames every old name as a DXF is read, so old files open
+# and come out new when saved. No other program reads these names: they are this program's own.
+# =====================================================================================================
+
+[[write]]
+path = "crates/io/src/freehold_names.rs"
+template = "cad-freehold-names.rs"
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = "mod dxf_region;"
+to = "mod dxf_region;\nmod freehold_names;"
+
+[[replace]]
+files = ["crates/io/src/dxf_read.rs"]
+mode = "text"
+from = "let tags = cadcraft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string()))?;"
+to = "let mut tags = cadcraft_dxf::parse(bytes).map_err(|e| IoError::Format(e.to_string()))?;\n    crate::freehold_names::rename_old(&mut tags);"
+
+[[replace]]
+files = ["crates/io/src/dxf_ext.rs"]
+mode = "text"
+from = "pub(crate) const APP: &str = \"CADCRAFT\";"
+to = "pub(crate) const APP: &str = crate::freehold_names::APP;"
+
+[[replace]]
+files = ["crates/io/src/dxf_ext.rs", "crates/engine/src/cmd/layer.rs", "crates/engine/src/sysvars.rs"]
+from = "CADCRAFT_"
+to = "FREEHOLDCAD_"
+
+[[replace]]
+files = ["crates/io/src/dxf_raw.rs"]
+mode = "whole"
+from = "CADCRAFT"
+to = "FREEHOLDCAD"
+
+[[forbid]]
+files = ["crates/io/src/dxf_ext.rs", "crates/io/src/dxf_raw.rs", "crates/engine/src/cmd/layer.rs"]
+contains = "\"CADCRAFT"
+reason = "Freehold CAD writes its own names into drawings; the old ones are only read, in freehold_names.rs"
+
+[[write]]
+path = "crates/io/tests/freehold_names.rs"
+template = "cad-names-roundtrip.rs"
+
+# The sample drawing's title block.
+[[replace]]
+files = ["crates/engine/src/sample.rs"]
+from = "CADCRAFT SAMPLE"
+to = "FREEHOLD CAD SAMPLE"
+
+# Plotter configurations and plot style tables: files in the settings folder, marked by a key.
+[[replace]]
+files = ["crates/doc/src/plotter.rs"]
+mode = "text"
+from = "const FILE_MARKER: &str = \"cadcraftPlotter\";"
+to = "const FILE_MARKER: &str = \"freeholdCadPlotter\";\n/// The marker CADCraft wrote, still read.\nconst OLD_FILE_MARKER: &str = \"cadcraftPlotter\";"
+
+[[replace]]
+files = ["crates/doc/src/plotter.rs", "crates/doc/src/plotstyle.rs"]
+mode = "text"
+from = "match v.get(FILE_MARKER).and_then("
+to = "match v.get(FILE_MARKER).or_else(|| v.get(OLD_FILE_MARKER)).and_then("
+
+[[replace]]
+files = ["crates/doc/src/plotstyle.rs"]
+mode = "text"
+from = "const FILE_MARKER: &str = \"cadcraftPlotStyleTable\";"
+to = "const FILE_MARKER: &str = \"freeholdCadPlotStyleTable\";\n/// The marker CADCraft wrote, still read.\nconst OLD_FILE_MARKER: &str = \"cadcraftPlotStyleTable\";"
+
+[[replace]]
+files = ["crates/doc/src/plotstyle.rs", "crates/engine/tests/plotters.rs"]
+mode = "text"
+from = "text.contains(\"\\\"cadcraftPlot"
+to = "text.contains(\"\\\"freeholdCadPlot"
+
+[[append]]
+path = "crates/doc/src/plotter.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// A configuration saved by CADCraft opens, and saving it again writes the new marker only.
+    #[test]
+    fn the_old_marker_is_read_and_the_new_one_written() {
+        let old = format!("{{\\"{OLD_FILE_MARKER}\\": 1, \\"name\\": \\"Big plotter\\"}}");
+        let c = PlotterConfig::from_file_text(&old).expect("an old configuration opens");
+        let text = c.to_file_text();
+        assert!(text.contains(FILE_MARKER) && !text.contains(OLD_FILE_MARKER), "{text}");
+    }
+}
+"""
+
+# --- Tests that read what a save wrote: the new names. (Tests that feed in old names stay: they
+# now prove those still open.) ---
+
+[[replace]]
+files = ["crates/io/tests/dimassoc_angular_radial.rs", "crates/io/tests/it/annotative_roundtrip.rs", "crates/io/tests/it/assoc_array_roundtrip.rs", "crates/io/tests/it/dimstyle_vars_roundtrip.rs", "crates/io/tests/it/dim_block_resave_roundtrip.rs", "crates/io/tests/it/followups_626.rs", "crates/io/tests/it/plot_styles.rs"]
+from = "CADCRAFT"
+to = "FREEHOLDCAD"
+
+[[replace]]
+files = ["crates/io/src/tests.rs"]
+mode = "text"
+from = "skipping = t.str() == \"CADCRAFT\";"
+to = "skipping = t.str() == \"FREEHOLDCAD\";"
+
+[[replace]]
+files = ["crates/io/src/tests.rs"]
+from = "CADCRAFT_LAYERSTATES"
+to = "FREEHOLDCAD_LAYERSTATES"
+
+[[replace]]
+files = ["crates/io/src/tests.rs"]
+mode = "text"
+from = "contains(\"CADCRAFT_CONSTRAINTS\")"
+to = "contains(\"FREEHOLDCAD_CONSTRAINTS\")"
+
+# --- ATTRIBUTION rows for files that are gone from this branch. ---
+
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "`packaging/macos/dmg/"
+
+# --- FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't
+# take this: `build-freehold.ps1 -Part cli` builds the engine on its own. ---
+
+[[replace]]
+files = ["apps/cadcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# --- FH-21: cargo deny must pass, and upstream CAD has no config for it. ---
+
+[[write]]
+path = "deny.toml"
+template = "deny-cadcraft.toml"
+
+# =====================================================================================================
+# FH-21: nothing in a file runs on open. Upstream runs AutoLISP without being asked: the startup files
+# (acad.lsp, acaddoc.lsp, S::STARTUP) in every drawing, and any .lsp file that is opened. Off until a
+# person turns it on in Options > Open and Save. APPLOAD, `lisp` and SCRIPT run what they're asked
+# to. A .scr never runs on open, upstream or here; the test proves both.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/lisp/auto.rs"
+template = "cad-lisp-auto.rs"
+
+[[replace]]
+files = ["crates/engine/src/lisp.rs"]
+mode = "text"
+from = "mod startup;"
+to = "pub mod auto;\nmod startup;"
+
+[[replace]]
+files = ["crates/engine/src/lisp/startup.rs"]
+mode = "text"
+from = "let Some(dir) = self.lisp.support_dir.clone() else { return };"
+to = "if !super::auto::allowed() {\n            return;\n        }\n        let Some(dir) = self.lisp.support_dir.clone() else { return };"
+
+[[replace]]
+files = ["crates/engine/src/lisp/startup.rs"]
+mode = "text"
+from = "// Startup files don't ask for input: they run to the end. Errors are shown."
+to = "super::auto::note_ran();\n            // Startup files don't ask for input: they run to the end. Errors are shown."
+
+[[replace]]
+files = ["crates/engine/src/lisp/startup.rs"]
+mode = "text"
+from = "let _ = self.lisp_eval(\"(S::STARTUP)\", false, true, Vec::new());"
+to = "super::auto::note_ran();\n            let _ = self.lisp_eval(\"(S::STARTUP)\", false, true, Vec::new());"
+
+[[write]]
+path = "crates/engine/tests/lisp_stays_off.rs"
+template = "cad-lisp-stays-off.rs"
+
+# The open path: a .lsp named on the command line, dropped, picked, or handed over by a host.
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "// A LISP file (dropped on the window): loaded as APPLOAD loads it."
+to = "// Freehold (FH-21): not without a person's say-so.\n        if is_lisp_file(path) && !cadcraft_engine::lisp::auto::allowed() {\n            return self.open_failed(cadcraft_engine::lisp::auto::refused_message(&path.display().to_string()));\n        }\n        // A LISP file (dropped on the window): loaded as APPLOAD loads it."
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "        if is_lisp_file(name) {"
+to = "        if is_lisp_file(name) && !cadcraft_engine::lisp::auto::allowed() {\n            return self.open_failed(cadcraft_engine::lisp::auto::refused_message(name));\n        }\n        if is_lisp_file(name) {"
+
+[[write]]
+path = "crates/ui-egui/tests/lisp_open_stays_off.rs"
+template = "cad-lisp-open-stays-off.rs"
+
+# How a person turns it on: Options > Open and Save. Not through the OPTIONS form, so `options`,
+# `ui.set`, the control channel and a saved profile can't.
+[[replace]]
+files = ["crates/ui-egui/src/options/dialog.rs"]
+mode = "text"
+from = "        savefile_row(ui, changes);"
+to = """        savefile_row(ui, changes);
+        ui.end_row();
+        ui.label(crate::tl!("LISP"));
+        let mut lisp = cadcraft_engine::lisp::auto::allowed();
+        if ui
+            .checkbox(&mut lisp, crate::tl!("Run LISP by itself"))
+            .on_hover_text(crate::tl!("Startup LISP (acad.lsp and acaddoc.lsp in the support folder) and .lsp files you open are programs that run with your rights. While this is off they don't run by themselves: load a routine with APPLOAD. Scripts (.scr) never run on open."))
+            .changed()
+            && let Err(e) = cadcraft_engine::lisp::auto::choose(lisp)
+        {
+            log::warn!("the LISP setting holds until you quit, but wasn't saved: {e}");
+        }"""
+
+# The two programs turn it off before anything else; the app then applies the person's saved choice.
+[[replace]]
+files = ["apps/cadcraft/src/main.rs"]
+mode = "text"
+from = "fn main() -> eframe::Result {"
+to = "fn main() -> eframe::Result {\n    cadcraft_engine::lisp::auto::start_with_lisp_off();"
+
+[[replace]]
+files = ["apps/cadcraft/src/main.rs"]
+mode = "text"
+from = "let vars = env::Env::read();"
+to = "let vars = env::Env::read();\n    if let Some(dir) = vars.config_dir.as_ref() {\n        cadcraft_engine::lisp::auto::remember_choice_in(dir.join(cadcraft_engine::lisp::auto::CHOICE_FILE_NAME));\n    }"
+
+[[append]]
+path = "apps/cadcraft/src/main.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    /// The app can't be started in a test, so at least its first line can't go quietly.
+    #[test]
+    fn the_app_turns_lisp_off_before_anything_else() {
+        let source = include_str!("main.rs");
+        let main = source.find(concat!("fn main() -> ", "eframe::Result {")).expect("main");
+        let off = source.find(concat!("auto::start_with_", "lisp_off();")).expect("the line that turns LISP off");
+        assert!(off > main && off - main < 90, "first thing in main");
+        assert!(source.contains(concat!("auto::remember_", "choice_in(")), "the person's choice is read");
+    }
+}
+"""
+
+[[replace]]
+files = ["apps/cadcraft-cli/src/main.rs"]
+mode = "text"
+from = "cadcraft_io::dwg_worker::use_own_worker();"
+to = "cadcraft_io::dwg_worker::use_own_worker();\n    // FH-21: the CLI reads no startup LISP and opens no .lsp, but its engine starts off too.\n    cadcraft_engine::lisp::auto::start_with_lisp_off();"
+
+# The PDF crates upstream patches in from craft-libs' vendor folder by git: from the Freehold branch
+# instead, so no git source at 92d392c is left (its workspace manifest is what cargo 1.95 refused).
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "krilla = { version = \"=0.8.2\", git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\" }"
+to = "krilla = { version = \"=0.8.2\", path = \"../craft-libs-92d392c/vendor/krilla\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-syntax = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\" }"
+to = "hayro-syntax = { path = \"../craft-libs-92d392c/vendor/hayro-syntax\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-jbig2 = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\" }"
+to = "hayro-jbig2 = { path = \"../craft-libs-92d392c/vendor/hayro-jbig2\" }"
+
+[[append]]
+path = "crates/doc/src/plotstyle.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// A table saved by CADCraft opens the same, and saving it again writes the new marker only.
+    #[test]
+    fn the_old_marker_is_read_and_the_new_one_written() {
+        for name in BUILTIN_PLOT_STYLE_TABLES {
+            let t = PlotStyleTable::builtin(name).unwrap();
+            let old = t.to_file_text().replace(FILE_MARKER, OLD_FILE_MARKER);
+            assert!(old.contains(OLD_FILE_MARKER) && !old.contains(FILE_MARKER));
+            let back = PlotStyleTable::from_file_text(&old).expect("an old table opens");
+            assert_eq!(back, t, "{name}");
+            let text = back.to_file_text();
+            assert!(text.contains(FILE_MARKER) && !text.contains(OLD_FILE_MARKER), "{text}");
+        }
+    }
+}
+"""

@@ -1,0 +1,16 @@
+# The revision CADCraft v0.18.0 pins for craft-ui, craft-window, craft-pdf, craft-docpath,
+# craft-i18n and craft-fonts-build. It needs no hand patch: CAD's updater comes from the `craft-libs`
+# branch (c5a1cbf), as Sound's and Docs' do, and CAD doesn't use the font pack. The hand patch
+# doesn't apply here anyway: `crates/update` at this revision is older (three files conflict).
+[repo]
+library = true
+base = "92d392cff132eaf53e13afff77f38b5c11b73aa0"
+
+# Cargo 1.95 (the box's toolchain) refuses this workspace: crates/menu inherits craft-keymap with
+# `default-features = false`, which only newer cargo accepts. Nix's vendoring loads every member, and
+# Docs met this at the same revision. The same dependency, by path.
+[[replace]]
+files = ["crates/menu/Cargo.toml"]
+mode = "text"
+from = "craft-keymap = { workspace = true, default-features = false, features = [\"egui\"] }"
+to = "craft-keymap = { path = \"../keymap\", default-features = false, features = [\"egui\"] }"
