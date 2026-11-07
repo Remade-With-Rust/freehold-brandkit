@@ -1,0 +1,692 @@
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build (wins.md). Upstream's lockfile moved all of these on v0.18.0:
+# serde_json 1.0.154 silently disabled the rusty_json_turbo patch.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_aac"
+version = "2.0.1"
+
+[[lock_pin]]
+name = "rusty_mp3"
+version = "1.0.5"
+
+[[lock_pin]]
+name = "rusty_flac"
+version = "0.2.2"
+
+[[lock_pin]]
+name = "rff-core"
+version = "0.4.3"
+
+[[lock_pin]]
+name = "rff-codec-vorbis"
+version = "0.4.3"
+
+# --- About ---
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/about.rs"]
+contains = "Join us on Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/about.rs"]
+contains = "getartcraft.com/apps/soundcraft"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/about.rs"]
+from = "An open-source digital audio workstation from the ArtCraft team."
+to = "{credit}"
+
+# --- The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::SOUNDCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::SOUNDCRAFT"
+
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-ui = { path = "../craft-libs/crates/ui" }
+craft-media = { path = "../craft-libs/crates/media" }
+craft-docpath = { path = "../craft-libs/crates/docpath" }
+"""
+
+# --- Binaries, not packages (rule 1). ---
+
+[[replace]]
+files = ["apps/soundcraft/Cargo.toml"]
+from = "default-run = \"soundcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/soundcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/soundcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "apps/soundcraft/Cargo.toml"
+path = ["package", "description"]
+value = "{display} desktop app"
+
+[[toml_set]]
+file = "apps/soundcraft-cli/Cargo.toml"
+path = ["package", "description"]
+value = "{display} command line: headless editing, conversion, bounce, MCP server, app control"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+# --- Windows version resource. ---
+
+[[replace]]
+files = ["apps/soundcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/soundcraft/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/soundcraft/build.rs"]
+from = "soundcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/soundcraft/build.rs"]
+mode = "whole"
+from = "soundcraft"
+to = "{gui_bin}"
+
+# --- Folders on disk: SOUNDCRAFT_CONFIG_DIR's default, and the portable folder. ---
+
+[[replace]]
+files = ["apps/soundcraft/src/config.rs", "apps/soundcraft/src/env.rs"]
+mode = "whole"
+from = "soundcraft"
+to = "{data_folder}"
+
+[[replace]]
+files = ["apps/soundcraft/src/config.rs"]
+from = "/soundcraft"
+to = "/{data_folder}"
+
+[[replace]]
+files = ["apps/soundcraft/src/config.rs", "apps/soundcraft/src/env.rs"]
+from = "{display}Data"
+to = "{display} Data"
+
+[[forbid]]
+files = ["apps/soundcraft/src/config.rs"]
+contains = "join(\"SoundCraft\")"
+reason = "Freehold Sound's settings must not sit in SoundCraft's folder"
+
+# --- The log file's name, which a person sees in the settings folder. ---
+
+[[replace]]
+files = ["apps/soundcraft/src/logging.rs", "apps/soundcraft/src/logging/tests.rs"]
+from = "soundcraft."
+to = "{gui_bin}."
+
+[[keep]]
+path = "apps/soundcraft/src/logging.rs"
+contains = "soundcraft*=info"
+reason = "selects log records by module name, which stays internal"
+
+[[keep]]
+path = "apps/soundcraft/src/logging/tests.rs"
+reason = "tests of that module-name filter"
+
+# --- What the program calls itself on the command line. ---
+
+[[replace]]
+files = ["apps/soundcraft/src/launch_args.rs"]
+mode = "whole"
+from = "soundcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["apps/soundcraft/src/launch_args.rs"]
+from = "Usage: soundcraft "
+to = "Usage: {gui_bin} "
+
+[[replace]]
+files = ["apps/soundcraft/src/launch_args.rs"]
+from = "soundcraft {}"
+to = "{gui_bin} {}"
+
+[[replace]]
+files = ["apps/soundcraft/tests/launch_flags.rs"]
+from = "run soundcraft"
+to = "run {gui_bin}"
+
+[[replace]]
+files = ["crates/automation/src/mcp.rs", "crates/automation/tests/it/agent_tasks.rs"]
+mode = "whole"
+from = "soundcraft"
+to = "{gui_bin}"
+
+# clap builds --help from these doc comments, so they reach the binary, and `replace` on a string can't
+# see them.
+[[replace]]
+files = ["apps/soundcraft/src/launch_args.rs"]
+mode = "text"
+from = "/// Opens SoundCraft with the given files"
+to = "/// Opens {display} with the given files"
+
+[[replace]]
+files = ["apps/soundcraft-cli/src/args.rs"]
+mode = "text"
+from = "/// soundcraft-cli: SoundCraft without a window"
+to = "/// {cli_bin}: {display} without a window"
+
+[[binary_allow]]
+text = 'scraftapps\soundcraft-cli\src\info.rs'
+reason = "not the word craftapps: the literal \"scraft\" (the session extension) happens to sit beside the panic path apps\\soundcraft-cli\\src\\info.rs. Moves if the linker reorders them, and then this guard fails loudly"
+
+# This test cuts the host's name to three letters, and the common rule changed the name.
+[[replace]]
+files = ["crates/vst3-host/src/ffi.rs"]
+mode = "whole"
+from = "Sou"
+to = "Fre"
+
+# --- MCP: the name it gives, and its resource addresses. ---
+
+[[replace]]
+files = ["crates/automation/src/mcp.rs", "crates/automation/src/mcp/*.rs", "crates/automation/tests/**/*.rs", "apps/soundcraft-cli/tests/**/*.rs"]
+from = "soundcraft://"
+to = "{gui_bin}://"
+
+# --- The host name a plugin sees (CLAP), once a person has turned plugins on. ---
+
+# The display name itself has already been replaced by the common rule, which sees C strings too.
+[[replace]]
+files = ["crates/clap-host/src/ffi/bundle.rs"]
+mode = "text"
+from = "c\"{display} contributors\""
+to = "c\"{company}\""
+
+[[replace]]
+files = ["crates/clap-host/src/ffi/bundle.rs"]
+mode = "text"
+from = "c\"https://github.com/storytold/soundcraft\""
+to = "c\"{help_url}\""
+
+[[forbid]]
+files = ["crates/clap-host/src/ffi/bundle.rs"]
+contains = "github.com/storytold"
+reason = "plugins see this URL, and it must not name upstream"
+
+# The common rule made these "Freehold SoundClapEditor": a Win32 window class, with no need for a space.
+[[replace]]
+files = ["crates/clap-host/src/ffi/hostwin/windows.rs"]
+from = "{display}ClapEditor"
+to = "FreeholdSoundClapEditor"
+
+[[replace]]
+files = ["crates/vst3-host/src/ffi/window/windows.rs"]
+from = "{display}Vst3Editor"
+to = "FreeholdSoundVst3Editor"
+
+# --- FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't
+# take this: `build-freehold.ps1 -Part cli` builds the engine on its own. ---
+
+[[replace]]
+files = ["apps/soundcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# --- FH-21: cargo deny must pass, and upstream Sound has no config for it. ---
+
+[[write]]
+path = "deny.toml"
+template = "deny-soundcraft.toml"
+
+# MPL-2.0 asks that a recipient be told where the source is. Upstream's NOTICE doesn't name symphonia.
+[[append]]
+path = "NOTICE"
+text = """
+
+symphonia (dependency)
+----------------------
+The symphonia crates, which decode the formats the Remade With Rust decoders don't cover, are licensed
+under the Mozilla Public License 2.0, unmodified. Their source is at https://github.com/pdeljanov/Symphonia
+and on crates.io. The licence is at https://mozilla.org/MPL/2.0/.
+"""
+
+# =====================================================================================================
+# FH-21: nothing in a file runs on open. A session names its plugins (`clap:`, `vst3:`, `au:`), and
+# upstream loads them when the session plays, scanning and loading every binary in the machine's plugin
+# folders to find them. The gate sits at the one place each host loads a binary, and at its scan cache.
+# `templates/sound-plugins-stay-off.rs` counts binaries loaded, off and on.
+# =====================================================================================================
+
+[[write]]
+path = "crates/dsp/src/hosting.rs"
+template = "sound-hosting.rs"
+
+[[replace]]
+files = ["crates/dsp/src/lib.rs"]
+mode = "text"
+from = "pub mod biquad;"
+to = "pub mod biquad;\npub mod hosting;"
+
+# CLAP.
+[[replace]]
+files = ["crates/clap-host/src/ffi/bundle.rs"]
+mode = "text"
+from = "pub fn load(path: &Path) -> Result<Arc<Bundle>, ClapError> {"
+to = "pub fn load(path: &Path) -> Result<Arc<Bundle>, ClapError> {\n        if !soundcraft_dsp::hosting::allowed() {\n            return Err(ClapError::Load(path.display().to_string(), \"third-party plugins are off\".into()));\n        }"
+
+[[replace]]
+files = ["crates/clap-host/src/ffi/bundle.rs"]
+mode = "text"
+from = "let b = Arc::new(Bundle::open(path)?);"
+to = "let b = Arc::new(Bundle::open(path)?);\n        soundcraft_dsp::hosting::note_loaded();"
+
+[[replace]]
+files = ["crates/clap-host/src/registry.rs"]
+mode = "text"
+from = "fn ensure_scanned(r: &mut Registry) -> &Vec<ClapDescriptor> {"
+to = "fn ensure_scanned(r: &mut Registry) -> &Vec<ClapDescriptor> {\n    static OFF: Vec<ClapDescriptor> = Vec::new();\n    if !soundcraft_dsp::hosting::allowed() {\n        r.scanned = None;\n        return &OFF;\n    }"
+
+[[replace]]
+files = ["crates/clap-host/src/registry.rs"]
+mode = "text"
+from = "let found = scan_paths(&[dir.to_path_buf()]);"
+to = "if !soundcraft_dsp::hosting::allowed() {\n        return 0;\n    }\n    let found = scan_paths(&[dir.to_path_buf()]);"
+
+# VST3.
+[[replace]]
+files = ["crates/vst3-host/src/ffi/module.rs"]
+mode = "text"
+from = "pub fn load(path: &Path) -> Result<Arc<Bundle>, Vst3Error> {"
+to = "pub fn load(path: &Path) -> Result<Arc<Bundle>, Vst3Error> {\n        if !soundcraft_dsp::hosting::allowed() {\n            return Err(Vst3Error::Load(path.display().to_string(), \"third-party plugins are off\".into()));\n        }"
+
+[[replace]]
+files = ["crates/vst3-host/src/ffi/module.rs"]
+mode = "text"
+from = "cache.push((path.to_path_buf(), b.clone()));"
+to = "cache.push((path.to_path_buf(), b.clone()));\n        soundcraft_dsp::hosting::note_loaded();"
+
+[[replace]]
+files = ["crates/vst3-host/src/registry.rs"]
+mode = "text"
+from = "fn ensure_scanned(r: &mut Registry) -> &Vec<Vst3Descriptor> {"
+to = "fn ensure_scanned(r: &mut Registry) -> &Vec<Vst3Descriptor> {\n    static OFF: Vec<Vst3Descriptor> = Vec::new();\n    if !soundcraft_dsp::hosting::allowed() {\n        r.scanned = None;\n        return &OFF;\n    }"
+
+[[replace]]
+files = ["crates/vst3-host/src/registry.rs"]
+mode = "text"
+from = "let found = scan_paths(&[dir.to_path_buf()]);"
+to = "if !soundcraft_dsp::hosting::allowed() {\n        return 0;\n    }\n    let found = scan_paths(&[dir.to_path_buf()]);"
+
+# Audio Units: macOS only, so this file isn't compiled by a Windows build. Listing loads nothing, and
+# making an instance looks the id up here first.
+[[replace]]
+files = ["crates/au-host/src/registry.rs"]
+mode = "text"
+from = "fn ensure_scanned(r: &mut Registry) -> &Vec<AuDescriptor> {"
+to = "fn ensure_scanned(r: &mut Registry) -> &Vec<AuDescriptor> {\n    static OFF: Vec<AuDescriptor> = Vec::new();\n    if !soundcraft_dsp::hosting::allowed() {\n        r.scanned = None;\n        return &OFF;\n    }"
+
+# The two programs turn them off before anything else. The app then applies the person's saved choice;
+# a run without preferences (SOUNDCRAFT_NO_PREFS) stays off.
+[[replace]]
+files = ["apps/soundcraft/Cargo.toml"]
+from = "soundcraft-engine.workspace = true"
+to = "soundcraft-dsp.workspace = true\nsoundcraft-engine.workspace = true"
+
+[[replace]]
+files = ["apps/soundcraft/src/main.rs"]
+mode = "text"
+from = "fn main() -> eframe::Result {"
+to = "fn main() -> eframe::Result {\n    soundcraft_dsp::hosting::start_with_plugins_off();"
+
+[[replace]]
+files = ["apps/soundcraft/src/main.rs"]
+mode = "text"
+from = "let env = Env::read();"
+to = "let env = Env::read();\n    if let (true, Some(dir)) = (env.prefs_enabled(), env.config_dir.as_ref()) {\n        soundcraft_dsp::hosting::remember_choice_in(dir.join(\"third-party-plugins\"));\n    }"
+
+[[append]]
+path = "apps/soundcraft/src/main.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    /// The app can't be started in a test, so at least its first line can't go quietly.
+    #[test]
+    fn the_app_turns_plugins_off_before_anything_else() {
+        let source = include_str!("main.rs");
+        let main = source.find(concat!("fn main() -> ", "eframe::Result {")).expect("main");
+        let off = source.find(concat!("hosting::start_with_", "plugins_off();")).expect("the line that turns plugins off");
+        assert!(off > main && off - main < 80, "first thing in main");
+    }
+}
+"""
+
+[[replace]]
+files = ["apps/soundcraft-cli/src/main.rs"]
+mode = "text"
+from = "let code = soundcraft_cli::run(std::env::args_os().skip(1), &mut std::io::stdout(), &mut std::io::stderr());"
+to = "// FH-21: off unless the person starting this says otherwise, with --allow-plugins as the first argument.\n    soundcraft_dsp::hosting::start_with_plugins_off();\n    let mut args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();\n    if args.first().is_some_and(|a| a == \"--allow-plugins\") {\n        args.remove(0);\n        soundcraft_dsp::hosting::turn_on_for_this_run();\n    }\n    let code = soundcraft_cli::run(args, &mut std::io::stdout(), &mut std::io::stderr());"
+
+[[replace]]
+files = ["apps/soundcraft-cli/src/args.rs"]
+mode = "text"
+from = "/// List the built-in plugins"
+to = "/// List the built-in plugins. Third-party plugins stay off unless --allow-plugins comes first"
+
+[[write]]
+path = "crates/engine/tests/plugins_stay_off.rs"
+template = "sound-plugins-stay-off.rs"
+
+[[write]]
+path = "crates/vst3-host/tests/plugins_stay_off.rs"
+template = "sound-vst3-stay-off.rs"
+
+[[write]]
+path = "apps/soundcraft-cli/tests/plugins_stay_off.rs"
+template = "sound-cli-stay-off.rs"
+
+[[write]]
+path = "crates/ui-egui/tests/plugin_preference.rs"
+template = "sound-plugin-preference.rs"
+
+# How a person turns them on: Setup > Preferences > Processing. In a file of its own, not UiState:
+# `ui.set` and a recalled window layout can replace UiState whole.
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "    UndoLevels,"
+to = "    UndoLevels,\n    ThirdPartyPlugins,"
+
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "Self::UndoLevels => \"Levels of Undo\","
+to = "Self::UndoLevels => \"Levels of Undo\",\n            Self::ThirdPartyPlugins => \"Allow Third-Party Plugins\","
+
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "controls: &[Control::Check(\"Open Unresourced DSP Plugins as Native\"),"
+to = "controls: &[Control::ThirdPartyPlugins, Control::Check(\"Open Unresourced DSP Plugins as Native\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "    undo_levels: usize,"
+to = "    undo_levels: usize,\n    third_party_plugins: bool,"
+
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "            undo_levels: app.ui.undo_levels,"
+to = "            undo_levels: app.ui.undo_levels,\n            third_party_plugins: soundcraft_dsp::hosting::allowed(),"
+
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "let _ = app.run(\"ui.undo_levels\", json!({\"levels\": draft.undo_levels}));"
+to = "let _ = app.run(\"ui.undo_levels\", json!({\"levels\": draft.undo_levels}));\n            if draft.third_party_plugins != soundcraft_dsp::hosting::allowed()\n                && let Err(e) = soundcraft_dsp::hosting::choose(draft.third_party_plugins)\n            {\n                app.ui.status = format!(\"The plugin setting holds until you quit, but wasn't saved: {e}\");\n            }"
+
+[[replace]]
+files = ["crates/ui-egui/src/preferences.rs"]
+mode = "text"
+from = "        Control::Check(text) => {"
+to = """        Control::ThirdPartyPlugins => {
+            ui.add_enabled(!cfg!(target_arch = "wasm32"), egui::Checkbox::new(&mut draft.third_party_plugins, label("Allow Third-Party Plugins")))
+                .on_hover_text("CLAP, VST3 and Audio Units plugins are programs that run with your rights, and a session can name them. While this is off, a session's plugins don't run, and their settings stay in the file. Applies to sessions you open after changing it.");
+        }
+        Control::Check(text) => {"""
+
+[[replace]]
+files = ["crates/ui-egui/src/mix_window/plugin_menu.rs"]
+mode = "text"
+from = "fn hosted_menus(ui: &mut Ui, instruments: bool) -> Option<String> {"
+to = "fn hosted_menus(ui: &mut Ui, instruments: bool) -> Option<String> {\n    if !soundcraft_dsp::hosting::allowed() {\n        ui.weak(\"Third-party plugins are off. Turn them on in Setup > Preferences > Processing.\");\n        return None;\n    }"
+
+[[replace]]
+files = ["crates/ui-egui/src/mix_window/plugin_menu.rs"]
+mode = "text"
+from = "let (clap, vst3) = (soundcraft_clap_host::cached(), soundcraft_vst3_host::cached());"
+to = "let (clap, vst3) = if soundcraft_dsp::hosting::allowed() {\n        (soundcraft_clap_host::cached(), soundcraft_vst3_host::cached())\n    } else {\n        (Some(Vec::new()), Some(Vec::new()))\n    };"
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Sound has no token at all: anything on the machine could drive
+# the app, and so could a web page POSTing text/plain to the port. Same handshake as Freehold Grid.
+# =====================================================================================================
+
+[[write]]
+path = "crates/automation/src/control_auth.rs"
+template = "sound-control-auth.rs"
+
+[[replace]]
+files = ["crates/automation/src/lib.rs"]
+mode = "text"
+from = "None => Ok(self.conn.insert(connect(&self.addr)?)),"
+to = "None => Ok(self.conn.insert(connect_with_token(&self.addr)?)),"
+
+[[replace]]
+files = ["crates/automation/src/lib.rs"]
+mode = "text"
+from = "/// Connects to `addr` (`host:port`), trying each address it resolves to."
+to = """/// [`connect`], then the control channel's handshake when a token is known. Only to this machine: a
+/// token never goes to another host. Without one, the app refuses the first request and says why.
+fn connect_with_token(addr: &str) -> Result<Connection, RemoteError> {
+    let (mut w, mut r) = connect(addr)?;
+    let local = addr.starts_with("127.0.0.1:") || addr.starts_with("localhost:");
+    if let (true, Ok(token)) = (local, control_auth::client_token(addr)) {
+        writeln!(w, "{}", control_auth::auth_line(0, &token))?;
+        let mut buf = String::new();
+        r.read_line(&mut buf)?;
+        let v: Value = serde_json::from_str(&buf)?;
+        if !v.get("ok").and_then(Value::as_bool).unwrap_or(false) {
+            return Err(RemoteError::App(v.get("error").and_then(Value::as_str).unwrap_or("authentication required").to_string()));
+        }
+    }
+    Ok((w, r))
+}
+
+/// Connects to `addr` (`host:port`), trying each address it resolves to."""
+
+[[replace]]
+files = ["crates/automation/src/lib.rs"]
+mode = "text"
+from = "pub mod args;"
+to = "pub mod args;\npub mod control_auth;"
+
+[[replace]]
+files = ["apps/soundcraft/Cargo.toml"]
+from = "soundcraft-dsp.workspace = true"
+to = "soundcraft-dsp.workspace = true\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "println!(\"SOUNDCRAFT_CONTROL_PORT={actual}\");"
+to = """let token: Arc<str> = match make_token(actual) {
+        Ok(token) => token.into(),
+        Err(e) => {
+            log::error!("control server not started, as it has no token: {e}");
+            return rx;
+        }
+    };
+    println!("SOUNDCRAFT_CONTROL_PORT={actual}");"""
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = ".spawn(move || accept_loop(listener, tx, ctx));"
+to = ".spawn(move || accept_loop(listener, tx, ctx, Some(token)));"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "fn accept_loop(listener: TcpListener, tx: SyncSender<ControlRequest>, ctx: egui::Context) {"
+to = "fn accept_loop(listener: TcpListener, tx: SyncSender<ControlRequest>, ctx: egui::Context, token: Option<Arc<str>>) {"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "let ctx = ctx.clone();"
+to = "let ctx = ctx.clone();\n        let token = token.clone();"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "serve(stream, tx, ctx);"
+to = "serve(stream, tx, ctx, token.as_deref());"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "fn serve(stream: TcpStream, tx: SyncSender<ControlRequest>, ctx: egui::Context) {"
+to = "fn serve(stream: TcpStream, tx: SyncSender<ControlRequest>, ctx: egui::Context, token: Option<&str>) {"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "let mut reader = BufReader::new(read);"
+to = """let mut reader = BufReader::new(read);
+    // The first line must be the handshake, and is read short: the long lines are for after it. `None`
+    // is only ever the tests below that aren't about this.
+    if let Some(token) = token {
+        let mut first = Vec::new();
+        let answer = match read_bounded_line(&mut reader, &mut first, control_auth::MAX_AUTH_LINE) {
+            Ok(true) => control_auth::check_first_line(&String::from_utf8_lossy(&first), token),
+            _ => Err(json!({"ok": false, "error": "authentication required"})),
+        };
+        let authenticated = answer.is_ok();
+        let _ = writeln!(out, "{}", answer.unwrap_or_else(|refused| refused));
+        if !authenticated {
+            return;
+        }
+    }"""
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "std::thread::spawn(move || accept_loop(listener, tx, egui::Context::default()));"
+to = "std::thread::spawn(move || accept_loop(listener, tx, egui::Context::default(), None));"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "use soundcraft_ui_egui::ControlRequest;"
+to = "use soundcraft_automation::control_auth;\nuse soundcraft_ui_egui::ControlRequest;"
+
+[[replace]]
+files = ["apps/soundcraft/src/control_server.rs"]
+mode = "text"
+from = "/// Bind the loopback control listener and return the request receiver."
+to = """/// The secret of this run: the one given in the token variable, else 256 random bits from the operating
+/// system, written to a file only this user can read.
+fn make_token(port: u16) -> std::io::Result<String> {
+    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(token) = chosen {
+        if token.len() < control_auth::MIN_TOKEN_LEN {
+            return Err(std::io::Error::other(format!("{} must have at least {} characters", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));
+        }
+        return Ok(token);
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!("no random numbers for the control token: {e}")))?;
+    let token = control_auth::hex(&bytes);
+    let path = control_auth::write_token_file(port, &token)?;
+    log::info!("the control token is in {}", path.display());
+    Ok(token)
+}
+
+/// Bind the loopback control listener and return the request receiver."""
+
+[[append]]
+path = "apps/soundcraft/src/control_server.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (tx, rx) = sync_channel::<ControlRequest>(MAX_QUEUED_REQUESTS);
+        std::thread::spawn(move || accept_loop(listener, tx, egui::Context::default(), Some(Arc::from("the right token, long enough"))));
+        let reached = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&reached);
+        std::thread::spawn(move || {
+            for req in rx {
+                count.fetch_add(1, Ordering::SeqCst);
+                let _ = req.reply.send(json!({"ok": true, "method": req.method}));
+            }
+        });
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(std::net::Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"ping\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("ping"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
