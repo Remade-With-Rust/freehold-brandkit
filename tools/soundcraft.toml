@@ -690,3 +690,266 @@ mod freehold_tests {
     }
 }
 """
+
+# =====================================================================================================
+# -2: names in saved files and file types move to Freehold (Tim, 2026-11-07). The build writes the new
+# name and still reads the old one; a file takes the new name only when a person saves it.
+#   .scraft -> .fhsound (session), .scraftz -> .fhsoundz (bundle), .scgrp -> .fhsgrp (clip groups)
+#   soundcraft.clipgroup -> freehold-sound.clipgroup, soundcraft-track-preset -> freehold-sound-track-preset,
+#   soundcraft-plugin-preset -> freehold-sound-plugin-preset, application/x-soundcraft-session -> ...
+# The extensions are proposals: brand.toml has no value for them.
+# `templates/sound-freehold-names.rs` proves old files open and saves carry only the new names.
+# =====================================================================================================
+
+# Every string first, tests included, so they test the new names. The readers of old names come after.
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".scraft"
+to = ".fhsound"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+mode = "whole"
+from = "scraft"
+to = "fhsound"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+mode = "whole"
+from = "scraftz"
+to = "fhsoundz"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".scgrp"
+to = ".fhsgrp"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+mode = "whole"
+from = "scgrp"
+to = "fhsgrp"
+
+# --help shows these doc comments.
+[[replace]]
+files = ["apps/soundcraft-cli/src/args.rs"]
+mode = "text"
+from = ".scraft"
+to = ".fhsound"
+
+[[replace]]
+files = ["crates/engine/src/clip_group_file.rs"]
+from = "soundcraft.clipgroup"
+to = "{gui_bin}.clipgroup"
+
+[[replace]]
+files = ["crates/engine/src/cmd/track_more.rs"]
+from = "soundcraft-track-preset"
+to = "{gui_bin}-track-preset"
+
+# A plugin preset's reader takes its parameters whatever the format says, so old presets load as before.
+[[replace]]
+files = ["crates/ui-egui/src/panels/plugins.rs"]
+from = "soundcraft-plugin-preset"
+to = "{gui_bin}-plugin-preset"
+
+# --- Reading the old names. ---
+
+[[replace]]
+files = ["crates/model/src/session.rs"]
+mode = "text"
+from = "pub const SESSION_EXTENSION: &str = \"fhsound\";"
+to = """pub const SESSION_EXTENSION: &str = "fhsound";
+
+/// The extension SoundCraft and Freehold Sound -1 saved sessions under. Still opened, never written
+/// unless a person names a file that way.
+pub const OLD_SESSION_EXTENSION: &str = "scraft";
+
+/// A session's extension, new or old, in any case.
+pub fn is_session_extension(ext: &str) -> bool {
+    ext.eq_ignore_ascii_case(SESSION_EXTENSION) || ext.eq_ignore_ascii_case(OLD_SESSION_EXTENSION)
+}
+
+/// Where Save writes a session opened from `path`: the same name under the new extension when it was
+/// the old one and that name is free, else `path` itself. The old file is never changed.
+pub fn save_path_for(path: &std::path::Path) -> std::path::PathBuf {
+    let old = path.extension().and_then(std::ffi::OsStr::to_str).is_some_and(|x| x.eq_ignore_ascii_case(OLD_SESSION_EXTENSION));
+    let new = path.with_extension(SESSION_EXTENSION);
+    if old && !new.exists() { new } else { path.to_path_buf() }
+}"""
+
+[[replace]]
+files = ["crates/model/src/lib.rs"]
+mode = "text"
+from = "SESSION_EXTENSION, Session, SessionError,"
+to = "SESSION_EXTENSION, OLD_SESSION_EXTENSION, Session, SessionError, is_session_extension, save_path_for,"
+
+[[replace]]
+files = ["crates/engine/src/io/session.rs"]
+mode = "text"
+from = "e.path = path.to_str().map(str::to_owned);"
+to = "e.path = soundcraft_model::save_path_for(path).to_str().map(str::to_owned);"
+
+[[replace]]
+files = ["crates/engine/src/io/bundle.rs"]
+mode = "text"
+from = "pub const BUNDLE_EXTENSION: &str = \"fhsoundz\";"
+to = "pub const BUNDLE_EXTENSION: &str = \"fhsoundz\";\n/// The bundle extension SoundCraft and Freehold Sound -1 wrote. Still opened.\npub const OLD_BUNDLE_EXTENSION: &str = \"scraftz\";"
+
+[[replace]]
+files = ["crates/engine/src/io.rs"]
+mode = "text"
+from = "pub use bundle::{BUNDLE_EXTENSION, open_session_bytes, session_bundle};"
+to = "pub use bundle::{BUNDLE_EXTENSION, OLD_BUNDLE_EXTENSION, open_session_bytes, session_bundle};"
+
+[[replace]]
+files = ["crates/engine/src/io.rs"]
+mode = "text"
+from = "Path::new(&rel).extension().and_then(OsStr::to_str) == Some(soundcraft_model::SESSION_EXTENSION)"
+to = "Path::new(&rel).extension().and_then(OsStr::to_str).is_some_and(soundcraft_model::is_session_extension)"
+
+[[replace]]
+files = ["apps/soundcraft-cli/src/info.rs"]
+mode = "text"
+from = "ext.eq_ignore_ascii_case(\"fhsound\")"
+to = "ext.to_str().is_some_and(soundcraft_engine::model::is_session_extension)"
+
+[[replace]]
+files = ["apps/soundcraft/src/main.rs"]
+mode = "text"
+from = "d.add_filter(\"{display} Session\", &[\"fhsound\"])"
+to = "d.add_filter(\"{display} Session\", &[\"fhsound\", \"scraft\"])"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "p.extension().and_then(std::ffi::OsStr::to_str) == Some(\"fhsound\")"
+to = "p.extension().and_then(std::ffi::OsStr::to_str).is_some_and(soundcraft_model::is_session_extension)"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/files.rs"]
+mode = "text"
+from = "let r = if lower.ends_with(\".fhsound\") {"
+to = "let r = if lower.ends_with(\".fhsound\") || lower.ends_with(\".scraft\") {"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/windows.rs"]
+mode = "text"
+from = "[\"mid\", \"midi\", SESSION_EXTENSION].contains(&ext.as_str())"
+to = "[\"mid\", \"midi\", SESSION_EXTENSION, soundcraft_model::OLD_SESSION_EXTENSION].contains(&ext.as_str())"
+
+[[replace]]
+files = ["apps/soundcraft-web/src/web.rs"]
+mode = "text"
+from = "const SESSION_EXTS: &[&str] = &[io::BUNDLE_EXTENSION, soundcraft_model::SESSION_EXTENSION];"
+to = "const SESSION_EXTS: &[&str] = &[io::BUNDLE_EXTENSION, soundcraft_model::SESSION_EXTENSION, io::OLD_BUNDLE_EXTENSION, soundcraft_model::OLD_SESSION_EXTENSION];"
+
+[[replace]]
+files = ["apps/soundcraft-web/src/web.rs"]
+mode = "text"
+from = "Some(\"fhsoundz\") => \"application/zip\","
+to = "Some(\"fhsoundz\" | \"scraftz\") => \"application/zip\","
+
+[[replace]]
+files = ["apps/soundcraft-web/src/web.rs"]
+mode = "text"
+from = "Some(\"json\" | \"fhsound\") => \"application/json\","
+to = "Some(\"json\" | \"fhsound\" | \"scraft\") => \"application/json\","
+
+[[replace]]
+files = ["crates/engine/src/clip_group_file.rs"]
+mode = "text"
+from = "const FORMAT: &str = \"{gui_bin}.clipgroup\";"
+to = "const FORMAT: &str = \"{gui_bin}.clipgroup\";\n/// What SoundCraft and Freehold Sound -1 wrote. Still read.\nconst OLD_FORMAT: &str = \"soundcraft.clipgroup\";"
+
+[[replace]]
+files = ["crates/engine/src/clip_group_file.rs"]
+mode = "text"
+from = "if file.format != FORMAT {"
+to = "if file.format != FORMAT && file.format != OLD_FORMAT {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/track_more.rs"]
+mode = "text"
+from = "const PRESET_FORMAT: &str = \"{gui_bin}-track-preset\";"
+to = "const PRESET_FORMAT: &str = \"{gui_bin}-track-preset\";\n/// What SoundCraft and Freehold Sound -1 wrote. Still read.\nconst OLD_PRESET_FORMAT: &str = \"soundcraft-track-preset\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/track_more.rs"]
+mode = "text"
+from = "if v.get(\"format\").and_then(Value::as_str) != Some(PRESET_FORMAT) {"
+to = "if !v.get(\"format\").and_then(Value::as_str).is_some_and(|f| f == PRESET_FORMAT || f == OLD_PRESET_FORMAT) {"
+
+# Autosave's own file: written under the new name, and a leftover from -1 is still found.
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "const ORIGIN: &str = \"origin\";"
+to = """const ORIGIN: &str = "origin";
+/// The name Freehold Sound -1 gave the autosaved session. A leftover with it is still recovered.
+const OLD_SESSION: &str = "session.scraft";
+
+/// The autosaved session in `dir`, under the new name or, from an older build, the old one.
+fn session_in(dir: &Path) -> PathBuf {
+    let new = dir.join(SESSION);
+    if new.exists() { new } else { dir.join(OLD_SESSION) }
+}"""
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "std::fs::metadata(dir.join(SESSION))"
+to = "std::fs::metadata(session_in(&dir))"
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "saved_name(&dir.join(SESSION))"
+to = "saved_name(&session_in(&dir))"
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "let session = left.dir.join(SESSION);"
+to = "let session = session_in(&left.dir);"
+
+# What MATA's Mac build registers (not built here): both extensions open, the new one is the type's.
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "<array><string>scraft</string></array>"
+to = "<array><string>fhsound</string><string>scraft</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "application/x-soundcraft-session"
+to = "application/x-{gui_bin}-session"
+
+[[keep]]
+path = "crates/engine/src/clip_group_file.rs"
+contains = "soundcraft.clipgroup"
+reason = "the old format id, read so files saved by SoundCraft keep opening"
+
+[[keep]]
+path = "crates/engine/src/cmd/track_more.rs"
+contains = "soundcraft-track-preset"
+reason = "the old format id, read so presets saved by SoundCraft keep loading"
+
+[[keep]]
+path = "crates/engine/tests/freehold_names.rs"
+reason = "tests that files with the old names still open"
+
+[[forbid]]
+files = ["crates/ui-egui/src/panels/plugins.rs"]
+contains = "soundcraft-plugin-preset"
+reason = "a plugin preset saved by Freehold Sound must carry the Freehold name"
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "sound-freehold-names.rs"
+
+# Audio Units, proved on the Mac by mata-master-31 (2026-11-07, Apple Silicon, rustc 1.95). macOS only.
+[[write]]
+path = "crates/au-host/tests/plugins_stay_off.rs"
+template = "sound-au-stay-off.rs"
