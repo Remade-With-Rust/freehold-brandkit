@@ -426,8 +426,31 @@ mod freehold_tests {
         let text = c.to_file_text();
         assert!(text.contains(FILE_MARKER) && !text.contains(OLD_FILE_MARKER), "{text}");
     }
+
+    /// A device is kept in a file with Freehold CAD's own extension (Tim, 2026-11-08: a tool's own
+    /// formats are `.free-<short>-<kind>`).
+    #[test]
+    fn a_device_is_kept_under_freehold_cads_extension() {
+        assert_eq!(PLOTTER_FILE_EXT, ".free-cad-plotter");
+        assert_eq!(plotter_file_name("Office A3").as_deref(), Some("Office A3.free-cad-plotter"));
+    }
 }
 """
+
+# Plotter configurations are CAD's own format (AutoCAD's are binary .pc3, which CAD doesn't read), so
+# they take Freehold's own extension (Tim, 2026-11-08). Freehold's settings folder is new, so no old
+# `.plotter.json` file is in it; one copied from CADCraft is imported with PLOTTERMANAGER `load`,
+# which reads the old marker. Plot style tables have no extension of CAD's: they go to the path given.
+[[replace]]
+files = ["crates/doc/src/plotter.rs", "crates/engine/src/cmd/plotters.rs", "docs/plotters.md"]
+mode = "text"
+from = ".plotter.json"
+to = ".free-cad-plotter"
+
+[[forbid]]
+files = ["crates/doc/src/plotter.rs", "crates/engine/src/cmd/plotters.rs"]
+contains = ".plotter.json"
+reason = "plotter configurations are Freehold CAD's own format and use its own extension"
 
 # --- Tests that read what a save wrote: the new names. (Tests that feed in old names stay: they
 # now prove those still open.) ---
