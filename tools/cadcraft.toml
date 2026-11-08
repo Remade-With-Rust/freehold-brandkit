@@ -615,8 +615,9 @@ to = "cadcraft_io::dwg_worker::use_own_worker();\n    // FH-21: the CLI reads no
 [[replace]]
 files = ["apps/cadcraft-web/src/main.rs"]
 mode = "text"
-from = "    pub fn start() {\n        eframe::WebLogger::init(log::LevelFilter::Info).ok();"
-to = "    pub fn start() {\n        // FH-21: LISP doesn't run by itself here either (a dropped or host-handed .lsp). The web has\n        // no settings folder, so it stays off unless a person turns it on for the session.\n        cadcraft_engine::lisp::auto::start_with_lisp_off();\n        eframe::WebLogger::init(log::LevelFilter::Info).ok();"
+# One line only: the working copy has CRLF endings, so a `from` spanning lines matches nothing.
+from = "        eframe::WebLogger::init(log::LevelFilter::Info).ok();"
+to = "        // FH-21: LISP doesn't run by itself here either (a dropped or host-handed .lsp). The web has\n        // no settings folder, so it stays off unless a person turns it on for the session.\n        cadcraft_engine::lisp::auto::start_with_lisp_off();\n        eframe::WebLogger::init(log::LevelFilter::Info).ok();"
 
 [[append]]
 path = "apps/cadcraft-web/src/main.rs"
