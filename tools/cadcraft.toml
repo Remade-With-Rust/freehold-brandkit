@@ -370,6 +370,15 @@ reason = "Freehold CAD writes its own names into drawings; the old ones are only
 path = "crates/io/tests/freehold_names.rs"
 template = "cad-names-roundtrip.rs"
 
+# A save writes a temporary file beside the drawing and renames it over the drawing; a crash in between
+# leaves the temporary file in the person's folder, so it carries Freehold's name too. The module's own
+# tests look for the same prefix.
+[[replace]]
+files = ["crates/engine/src/atomic_write.rs"]
+mode = "text"
+from = ".cadcraft-tmp"
+to = ".freehold-cad-tmp"
+
 # The sample drawing's title block.
 [[replace]]
 files = ["crates/engine/src/sample.rs"]

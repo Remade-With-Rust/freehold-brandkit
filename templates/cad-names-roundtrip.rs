@@ -5,12 +5,12 @@
 use cadcraft_doc::Drawing;
 use cadcraft_io::{read_dxf, write_dxf};
 
-/// A drawing that carries every renamed name: the extended-data application and dictionary keys
-/// (always written), a header variable of this program's, the built-in font in the standard text
-/// style, and a built-in plot device in a page setup.
+/// A drawing that carries every renamed name a file holds: the extended-data application and
+/// dictionary keys (always written), the built-in font in the standard text style, and a built-in plot
+/// device in a page setup. (The program's own header variables, `FREEHOLDCAD_LAYERP` and `_LAYISO`,
+/// live only in memory: the writer saves no header variable it doesn't list, upstream or here.)
 fn drawing() -> Drawing {
     let mut d = Drawing::new_metric();
-    d.header.set_str("FREEHOLDCAD_LAYISO", "[]");
     for l in &mut d.layouts {
         l.page.device = "{display} PDF".into();
     }
@@ -31,7 +31,7 @@ fn old_names_open_and_every_save_writes_the_new_ones() {
     let new = write_dxf(&drawing());
     assert!(!has_old_name(&new), "a fresh save carries only the new names");
     assert!(new.lines().any(|l| l.trim() == "FREEHOLDCAD"), "the extended-data application is written");
-    for name in ["FREEHOLDCAD_HANDSEED", "$FREEHOLDCAD_LAYISO", "{display} Stroke", "{display} PDF"] {
+    for name in ["FREEHOLDCAD_HANDSEED", "{display} Stroke", "{display} PDF"] {
         assert!(new.contains(name), "{name} is written");
     }
 
@@ -40,7 +40,6 @@ fn old_names_open_and_every_save_writes_the_new_ones() {
     let from_old = read_dxf(old.as_bytes()).expect("a file with the old names opens");
     let from_new = read_dxf(new.as_bytes()).unwrap();
     assert_eq!(from_old, from_new, "and opens as the same drawing");
-    assert_eq!(from_old.header.str("FREEHOLDCAD_LAYISO", "missing"), "[]");
     assert!(from_old.layouts.iter().all(|l| l.page.device == "{display} PDF"), "the plot device is the built-in one");
 
     let resaved = write_dxf(&from_old);
