@@ -609,6 +609,33 @@ mode = "text"
 from = "cadcraft_io::dwg_worker::use_own_worker();"
 to = "cadcraft_io::dwg_worker::use_own_worker();\n    // FH-21: the CLI reads no startup LISP and opens no .lsp, but its engine starts off too.\n    cadcraft_engine::lisp::auto::start_with_lisp_off();"
 
+# The browser app too: a dropped .lsp, or one a host hands over with `cadcraft:open`, ran by itself
+# because the switch starts on and only a program's first line turns it off. The web has no settings
+# folder, so it stays off unless a person turns it on for the session.
+[[replace]]
+files = ["apps/cadcraft-web/src/main.rs"]
+mode = "text"
+from = "    pub fn start() {\n        eframe::WebLogger::init(log::LevelFilter::Info).ok();"
+to = "    pub fn start() {\n        // FH-21: LISP doesn't run by itself here either (a dropped or host-handed .lsp). The web has\n        // no settings folder, so it stays off unless a person turns it on for the session.\n        cadcraft_engine::lisp::auto::start_with_lisp_off();\n        eframe::WebLogger::init(log::LevelFilter::Info).ok();"
+
+[[append]]
+path = "apps/cadcraft-web/src/main.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    /// The browser app can't be started in a test, so at least its first line can't go quietly:
+    /// without it a dropped `.lsp`, or one a host hands over, runs without being asked (FH-21).
+    #[test]
+    fn the_web_app_turns_lisp_off_before_anything_else() {
+        let source = include_str!("main.rs");
+        let start = source.find(concat!("pub fn ", "start() {")).expect("start");
+        let off = source.find(concat!("auto::start_with_", "lisp_off();")).expect("the line that turns LISP off");
+        assert!(off > start && off - start < 300, "first thing in start");
+    }
+}
+"""
+
 # The PDF crates upstream patches in from craft-libs' vendor folder by git: from the Freehold branch
 # instead, so no git source at 92d392c is left (its workspace manifest is what cargo 1.95 refused).
 [[replace]]
