@@ -59,7 +59,7 @@ fn sessions_open_under_the_old_extension_and_save_under_the_new_one() {
     let fresh = folder("fresh");
     let mut e = session_in(&fresh);
     io::save_session(&mut e, fresh.join("Song").to_str().unwrap()).unwrap();
-    assert!(fresh.join("Song.fhsound").is_file(), "a session saved without an extension gets the new one");
+    assert!(fresh.join("Song.free-sound").is_file(), "a session saved without an extension gets the new one");
     std::fs::remove_file(fresh.join("tone.wav")).unwrap();
     assert_no_old_names(&fresh);
 
@@ -72,9 +72,9 @@ fn sessions_open_under_the_old_extension_and_save_under_the_new_one() {
     io::open_session(&mut opened, old.join("Song.scraft")).unwrap();
     assert_eq!(opened.session().tracks.iter().filter(|t| t.kind == TrackKind::Audio).count(), 1, "it opens with its track");
     let target = opened.path.clone().expect("a save target");
-    assert!(target.ends_with("Song.fhsound"), "{target}");
+    assert!(target.ends_with("Song.free-sound"), "{target}");
     opened.execute("session.save", &json!({})).unwrap();
-    assert!(old.join("Song.fhsound").is_file(), "saved again, it comes out with the new name");
+    assert!(old.join("Song.free-sound").is_file(), "saved again, it comes out with the new name");
     assert_eq!(std::fs::read(old.join("Song.scraft")).unwrap(), before, "the old file is left as it was");
 
     // When the new name is already taken, Save keeps to the file that was opened.
@@ -92,7 +92,7 @@ fn clip_groups_and_track_presets_write_the_new_format_and_read_the_old() {
     let clips: Vec<u64> = e.session().tracks.iter().filter_map(|t| t.playlist()).flat_map(|p| p.clips.iter().map(|c| u64::from(c.id.0))).collect();
     assert!(!clips.is_empty());
     e.execute("file.export_clip_groups", &json!({"path": dir.join("drums").to_str().unwrap(), "clips": clips})).unwrap();
-    let group = dir.join("drums.fhsgrp");
+    let group = dir.join("drums.free-sound-group");
     let text = std::fs::read_to_string(&group).expect("a clip group file under the new extension");
     assert!(text.contains("\"freehold-sound.clipgroup\"") && !text.contains("soundcraft"), "{text}");
     let old_group = dir.join("old.scgrp");
@@ -118,7 +118,7 @@ fn bundles_carry_the_new_names_and_old_bundles_open() {
     let (bytes, _) = io::session_bundle(e.session()).unwrap();
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
     let names: Vec<String> = (0..zip.len()).map(|i| zip.by_index(i).unwrap().name().unwrap().to_string()).collect();
-    assert!(names.iter().any(|n| n.ends_with(".fhsound")) && !names.iter().any(|n| n.contains("scraft")), "{names:?}");
+    assert!(names.iter().any(|n| n.ends_with(".free-sound")) && !names.iter().any(|n| n.contains("scraft")), "{names:?}");
 
     // The same bundle as the old build wrote it: the session inside under `.scraft`.
     let mut old = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
@@ -127,12 +127,49 @@ fn bundles_carry_the_new_names_and_old_bundles_open() {
         let mut f = zip.by_index(i).unwrap();
         let mut data = Vec::new();
         f.read_to_end(&mut data).unwrap();
-        old.start_file(f.name().unwrap().replace(".fhsound", ".scraft"), stored).unwrap();
+        old.start_file(f.name().unwrap().replace(".free-sound", ".scraft"), stored).unwrap();
         old.write_all(&data).unwrap();
     }
     let old = old.finish().unwrap().into_inner();
     let mut opened = Engine::default();
     io::open_session_bytes(&mut opened, "Song.scraftz", &old).expect("an old bundle opens");
     assert_eq!(opened.session().tracks.iter().filter(|t| t.kind == TrackKind::Audio).count(), 1);
-    assert!(opened.path.as_deref().is_some_and(|p| p.ends_with(".fhsoundz")), "{:?}", opened.path);
+    assert!(opened.path.as_deref().is_some_and(|p| p.ends_with(".free-soundz")), "{:?}", opened.path);
+}
+
+/// The extensions have hyphens and one is a prefix of another: each must be told from the others
+/// everywhere a name is matched, not only where the last `.` is split.
+#[test]
+fn the_hyphenated_extensions_are_never_mistaken_for_each_other() {
+    use soundcraft_model::{is_session_extension, save_path_for};
+    assert!(is_session_extension("free-sound") && is_session_extension("FREE-SOUND") && is_session_extension("scraft"));
+    for other in ["free-sound-group", "free-soundz", "free", "sound", "scgrp", "scraftz"] {
+        assert!(!is_session_extension(other), "{other} is no session");
+    }
+    let ext = |p: &str| Path::new(p).extension().and_then(|x| x.to_str()).map(str::to_string);
+    assert_eq!(ext("Song.free-sound").as_deref(), Some("free-sound"));
+    assert_eq!(ext("Drums.free-sound-group").as_deref(), Some("free-sound-group"));
+    assert_eq!(ext("My.Song.free-soundz").as_deref(), Some("free-soundz"));
+
+    let dir = folder("hyphen");
+    assert_eq!(save_path_for(&dir.join("Song.scraft")), dir.join("Song.free-sound"));
+    assert_eq!(save_path_for(&dir.join("Song.free-sound")), dir.join("Song.free-sound"));
+    assert_eq!(save_path_for(&dir.join("Drums.free-sound-group")), dir.join("Drums.free-sound-group"), "a group file is not a session");
+    assert_eq!(save_path_for(&dir.join("Song.SCRAFT")), dir.join("Song.free-sound"));
+
+    // A session saved under a name with dots of its own keeps them, and gets the extension once.
+    let mut e = session_in(&dir);
+    io::save_session(&mut e, dir.join("Take.2").to_str().unwrap()).unwrap();
+    io::save_session(&mut e, dir.join("Mix").to_str().unwrap()).unwrap();
+    assert!(dir.join("Mix.free-sound").is_file());
+    assert!(!dir.join("Mix.free-sound.free-sound").exists());
+
+    // The clip group file and the session never take each other's place.
+    let clips: Vec<u64> = e.session().tracks.iter().filter_map(|t| t.playlist()).flat_map(|p| p.clips.iter().map(|c| u64::from(c.id.0))).collect();
+    e.execute("file.export_clip_groups", &json!({"path": dir.join("Mix").to_str().unwrap(), "clips": clips})).unwrap();
+    assert!(dir.join("Mix.free-sound-group").is_file(), "the group is written beside the session, not over it");
+    let mut opened = Engine::default();
+    io::open_session(&mut opened, dir.join("Mix.free-sound")).unwrap();
+    assert!(opened.path.as_deref().is_some_and(|p| p.ends_with("Mix.free-sound")));
+    assert!(io::open_session(&mut Engine::default(), dir.join("Mix.free-sound-group")).is_err(), "a group file doesn't open as a session");
 }

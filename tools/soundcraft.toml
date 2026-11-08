@@ -694,10 +694,10 @@ mod freehold_tests {
 # =====================================================================================================
 # -2: names in saved files and file types move to Freehold (Tim, 2026-11-07). The build writes the new
 # name and still reads the old one; a file takes the new name only when a person saves it.
-#   .scraft -> .fhsound (session), .scraftz -> .fhsoundz (bundle), .scgrp -> .fhsgrp (clip groups)
+#   .scraft -> .free-sound (session), .scraftz -> .free-soundz (bundle), .scgrp -> .free-sound-group (clip groups)
 #   soundcraft.clipgroup -> freehold-sound.clipgroup, soundcraft-track-preset -> freehold-sound-track-preset,
 #   soundcraft-plugin-preset -> freehold-sound-plugin-preset, application/x-soundcraft-session -> ...
-# The extensions are proposals: brand.toml has no value for them.
+# The extensions are Tim's (2026-11-07).
 # `templates/sound-freehold-names.rs` proves old files open and saves carry only the new names.
 # =====================================================================================================
 
@@ -705,37 +705,37 @@ mod freehold_tests {
 [[replace]]
 files = ["apps/**/*.rs", "crates/**/*.rs"]
 from = ".scraft"
-to = ".fhsound"
+to = ".free-sound"
 
 [[replace]]
 files = ["apps/**/*.rs", "crates/**/*.rs"]
 mode = "whole"
 from = "scraft"
-to = "fhsound"
+to = "free-sound"
 
 [[replace]]
 files = ["apps/**/*.rs", "crates/**/*.rs"]
 mode = "whole"
 from = "scraftz"
-to = "fhsoundz"
+to = "free-soundz"
 
 [[replace]]
 files = ["apps/**/*.rs", "crates/**/*.rs"]
 from = ".scgrp"
-to = ".fhsgrp"
+to = ".free-sound-group"
 
 [[replace]]
 files = ["apps/**/*.rs", "crates/**/*.rs"]
 mode = "whole"
 from = "scgrp"
-to = "fhsgrp"
+to = "free-sound-group"
 
 # --help shows these doc comments.
 [[replace]]
 files = ["apps/soundcraft-cli/src/args.rs"]
 mode = "text"
 from = ".scraft"
-to = ".fhsound"
+to = ".free-sound"
 
 [[replace]]
 files = ["crates/engine/src/clip_group_file.rs"]
@@ -758,8 +758,8 @@ to = "{gui_bin}-plugin-preset"
 [[replace]]
 files = ["crates/model/src/session.rs"]
 mode = "text"
-from = "pub const SESSION_EXTENSION: &str = \"fhsound\";"
-to = """pub const SESSION_EXTENSION: &str = "fhsound";
+from = "pub const SESSION_EXTENSION: &str = \"free-sound\";"
+to = """pub const SESSION_EXTENSION: &str = "free-sound";
 
 /// The extension SoundCraft and Freehold Sound -1 saved sessions under. Still opened, never written
 /// unless a person names a file that way.
@@ -793,8 +793,8 @@ to = "e.path = soundcraft_model::save_path_for(path).to_str().map(str::to_owned)
 [[replace]]
 files = ["crates/engine/src/io/bundle.rs"]
 mode = "text"
-from = "pub const BUNDLE_EXTENSION: &str = \"fhsoundz\";"
-to = "pub const BUNDLE_EXTENSION: &str = \"fhsoundz\";\n/// The bundle extension SoundCraft and Freehold Sound -1 wrote. Still opened.\npub const OLD_BUNDLE_EXTENSION: &str = \"scraftz\";"
+from = "pub const BUNDLE_EXTENSION: &str = \"free-soundz\";"
+to = "pub const BUNDLE_EXTENSION: &str = \"free-soundz\";\n/// The bundle extension SoundCraft and Freehold Sound -1 wrote. Still opened.\npub const OLD_BUNDLE_EXTENSION: &str = \"scraftz\";"
 
 [[replace]]
 files = ["crates/engine/src/io.rs"]
@@ -811,26 +811,26 @@ to = "Path::new(&rel).extension().and_then(OsStr::to_str).is_some_and(soundcraft
 [[replace]]
 files = ["apps/soundcraft-cli/src/info.rs"]
 mode = "text"
-from = "ext.eq_ignore_ascii_case(\"fhsound\")"
+from = "ext.eq_ignore_ascii_case(\"free-sound\")"
 to = "ext.to_str().is_some_and(soundcraft_engine::model::is_session_extension)"
 
 [[replace]]
 files = ["apps/soundcraft/src/main.rs"]
 mode = "text"
-from = "d.add_filter(\"{display} Session\", &[\"fhsound\"])"
-to = "d.add_filter(\"{display} Session\", &[\"fhsound\", \"scraft\"])"
+from = "d.add_filter(\"{display} Session\", &[\"free-sound\"])"
+to = "d.add_filter(\"{display} Session\", &[\"free-sound\", \"scraft\"])"
 
 [[replace]]
 files = ["crates/ui-egui/src/app/files.rs"]
 mode = "text"
-from = "p.extension().and_then(std::ffi::OsStr::to_str) == Some(\"fhsound\")"
+from = "p.extension().and_then(std::ffi::OsStr::to_str) == Some(\"free-sound\")"
 to = "p.extension().and_then(std::ffi::OsStr::to_str).is_some_and(soundcraft_model::is_session_extension)"
 
 [[replace]]
 files = ["crates/ui-egui/src/dialogs/files.rs"]
 mode = "text"
-from = "let r = if lower.ends_with(\".fhsound\") {"
-to = "let r = if lower.ends_with(\".fhsound\") || lower.ends_with(\".scraft\") {"
+from = "let r = if lower.ends_with(\".free-sound\") {"
+to = "let r = if lower.ends_with(\".free-sound\") || lower.ends_with(\".scraft\") {"
 
 [[replace]]
 files = ["crates/ui-egui/src/panels/windows.rs"]
@@ -847,14 +847,14 @@ to = "const SESSION_EXTS: &[&str] = &[io::BUNDLE_EXTENSION, soundcraft_model::SE
 [[replace]]
 files = ["apps/soundcraft-web/src/web.rs"]
 mode = "text"
-from = "Some(\"fhsoundz\") => \"application/zip\","
-to = "Some(\"fhsoundz\" | \"scraftz\") => \"application/zip\","
+from = "Some(\"free-soundz\") => \"application/zip\","
+to = "Some(\"free-soundz\" | \"scraftz\") => \"application/zip\","
 
 [[replace]]
 files = ["apps/soundcraft-web/src/web.rs"]
 mode = "text"
-from = "Some(\"json\" | \"fhsound\") => \"application/json\","
-to = "Some(\"json\" | \"fhsound\" | \"scraft\") => \"application/json\","
+from = "Some(\"json\" | \"free-sound\") => \"application/json\","
+to = "Some(\"json\" | \"free-sound\" | \"scraft\") => \"application/json\","
 
 [[replace]]
 files = ["crates/engine/src/clip_group_file.rs"]
@@ -918,7 +918,7 @@ to = "let session = session_in(&left.dir);"
 files = ["packaging/macos/Info.plist.in"]
 mode = "text"
 from = "<array><string>scraft</string></array>"
-to = "<array><string>fhsound</string><string>scraft</string></array>"
+to = "<array><string>free-sound</string><string>scraft</string></array>"
 
 [[replace]]
 files = ["packaging/macos/Info.plist.in"]
