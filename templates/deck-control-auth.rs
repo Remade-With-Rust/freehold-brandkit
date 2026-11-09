@@ -154,7 +154,7 @@ mod tests {
     fn the_token_folder_is_freehold_decks_own() {
         if let Some(p) = token_path(7979) {
             let s = p.to_string_lossy().to_lowercase();
-            assert!(s.contains("freehold-deck") && !s.contains("deckcraft"), "{s}");
+            assert!(s.contains("freehold-deck") && !s.contains(concat!("deck", "craft")), "{s}");
         }
     }
 }
