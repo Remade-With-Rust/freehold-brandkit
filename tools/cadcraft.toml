@@ -281,6 +281,14 @@ files = ["crates/engine/tests/plotters.rs"]
 from = "cadcraft pdf"
 to = "freehold cad pdf"
 
+# The static-font test looks the font up by its family name, which the common rule renamed, and
+# lookup tries "<name without spaces>-regular": so the test registers the font under the new name too.
+[[replace]]
+files = ["crates/fonts/src/craft_fonts.rs"]
+mode = "text"
+from = '"cadcraftstatictest-regular'
+to = '"freeholdcadstatictest-regular'
+
 # --- What the program calls itself on the command line. ---
 
 [[replace]]
