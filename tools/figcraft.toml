@@ -1105,3 +1105,17 @@ https://github.com/soc/option-ext. The licence is at https://mozilla.org/MPL/2.0
 files = ["crates/format/src/penpot/export.rs"]
 from = "figcraft/{}"
 to = "{gui_bin}/{}"
+
+# Rust 1.95 (the box's toolchain, and the workspace's own rust-version) lacks usize::isolate_lowest_one,
+# which upstream v0.16.0 calls in the boolean-operation budget. The same value, in 1.95's std: the lowest
+# set bit is i & -i (two's complement).
+[[replace]]
+files = ["crates/pathops/src/budget.rs"]
+mode = "text"
+from = "i.isolate_lowest_one()"
+to = "(i & i.wrapping_neg())"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "isolate_lowest_one()"
+reason = "not in Rust 1.95's std, which the box builds with"
