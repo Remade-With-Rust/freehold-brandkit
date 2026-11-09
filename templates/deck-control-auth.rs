@@ -55,8 +55,13 @@ pub fn auth_line(id: u64, token: &str) -> String {
 /// `Err` is the reply for a refused connection, which the caller sends and then closes. The
 /// refusal is the same whatever was wrong, so it tells a stranger nothing.
 pub fn check_first_line(line: &str, token: &str) -> Result<Value, Value> {
-    let refused = || json!({"ok": false, "error": "authentication required"});
-    let msg: Value = serde_json::from_str(line.trim()).map_err(|_| refused())?;
+    let msg: Value = serde_json::from_str(line.trim()).unwrap_or(Value::Null);
+    // The request's own id, when it has one, so a client that sent a request without the handshake
+    // reads "authentication required" as the answer to it.
+    let refused = || match msg.get("id") {
+        Some(id) => json!({"id": id, "ok": false, "error": "authentication required"}),
+        None => json!({"ok": false, "error": "authentication required"}),
+    };
     if msg.get("method").and_then(Value::as_str) != Some(AUTH_METHOD) {
         return Err(refused());
     }
@@ -148,6 +153,8 @@ mod tests {
             assert!(check_first_line(line, token).is_err(), "{line:?}");
         }
         assert!(check_first_line(&auth_line(1, ""), "").is_err(), "an empty token never matches");
+        let refused = check_first_line("{\"id\":5,\"method\":\"document.inspect\"}", token).unwrap_err();
+        assert_eq!(refused["id"], 5, "a request sent without the handshake is answered as itself: {refused}");
     }
 
     #[test]
