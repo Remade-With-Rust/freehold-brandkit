@@ -1,0 +1,930 @@
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build (wins.md). Upstream's v0.16.0 lockfile moved all of these:
+# serde_json 1.0.154 silently disabled the rusty_json_turbo patch.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_aac"
+version = "2.0.1"
+
+[[lock_pin]]
+name = "rusty_mp3"
+version = "1.0.5"
+
+[[lock_pin]]
+name = "rusty_flac"
+version = "0.2.2"
+
+[[lock_pin]]
+name = "rff-core"
+version = "0.4.3"
+
+[[lock_pin]]
+name = "rff-codec-vorbis"
+version = "0.4.3"
+
+# =====================================================================================================
+# Community links. One table (crates/engine/src/links.rs), shown in About, Backstage, the CLI and MCP.
+# Discord and the app page go; what's left points at Freehold's help and problem-report pages.
+# =====================================================================================================
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs/about.rs", "crates/ui-egui/src/backstage/info.rs", "crates/ui-egui/src/backstage/tests.rs"]
+contains = "Join our community on Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/backstage/files.rs"]
+contains = "Join the ArtCraft community on Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs/about.rs"]
+contains = "getartcraft.com/apps/deckcraft"
+
+[[drop_lines]]
+files = ["apps/deckcraft-cli/src/main.rs"]
+contains = "\\nCommunity: {}  ·  {}"
+
+[[drop_lines]]
+files = ["crates/mcp/src/server.rs"]
+contains = "deckcraft_engine::links::DISCORD,"
+
+# Longest first: each rule sees what the one before it left.
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com/apps/deckcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com/apps"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com/"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://discord.gg/artcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://github.com/storytold/deckcraft/issues"
+to = "{report_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://github.com/storytold/deckcraft"
+to = "{report_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/about.rs", "crates/ui-egui/src/backstage/info.rs", "crates/ui-egui/src/backstage/tests.rs"]
+from = "Source on GitHub"
+to = "Report a problem"
+
+# The common rule has already made this "...the Freehold Deck contributors"; the credit says it right.
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/about.rs"]
+from = "MIT OR Apache-2.0 · © 2026 ArtCraft Team and the {display} contributors"
+to = "{credit}"
+
+[[replace]]
+files = ["apps/deckcraft-cli/src/main.rs"]
+mode = "text"
+from = "use deckcraft_engine::links::{APP_PAGE, DISCORD, GITHUB, WEBSITE};"
+to = "use deckcraft_engine::links::{APP_PAGE, GITHUB};"
+
+[[replace]]
+files = ["apps/deckcraft-cli/src/main.rs"]
+from = "Discord   {DISCORD}\\nWebsite   {WEBSITE}\\nApp page  {APP_PAGE}\\nGitHub    {GITHUB}"
+to = "Help      {APP_PAGE}\\nProblems  {GITHUB}"
+
+[[replace]]
+files = ["apps/deckcraft-cli/src/help.rs"]
+from = "community and project links"
+to = "help and problem-report links"
+
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+from = "Community: {} (Discord), {} (app page), {} (source). The `app.links` command returns these links."
+to = "Help: {}. Problem reports: {}. The `app.links` command returns these links."
+
+[[replace]]
+files = ["crates/ui-egui/src/app/commands.rs"]
+mode = "text"
+from = "use deckcraft_engine::links::{APP_PAGE, APPS, DISCORD, GITHUB, WEBSITE};"
+to = "use deckcraft_engine::links::{APP_PAGE, GITHUB};"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/commands.rs"]
+mode = "text"
+from = "return Ok(json!({\"discord\": DISCORD, \"website\": WEBSITE, \"apps\": APPS, \"appPage\": APP_PAGE, \"github\": GITHUB}));"
+to = "return Ok(json!({\"help\": APP_PAGE, \"report\": GITHUB}));"
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+from = "Community Links"
+to = "Help Links"
+
+# A test's made-up browser copy named upstream's icon by its address; any address does.
+[[replace]]
+files = ["crates/ui-egui/src/tests.rs"]
+from = "https://github.com/storytold/deckcraft/raw/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png"
+to = "https://example.org/pictures/icon.png"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::DECKCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::DECKCRAFT"
+
+# Every craft-libs crate Deck links comes from the Freehold branch at Grid's revision (c5a1cbf, the one
+# v0.16.0 pins), which carries the updater seam. krilla, vendored there, too. craft-web-host (web only)
+# stays at upstream's 2e2312d: the web bridge is out of this round.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-ui = { path = "../craft-libs/crates/ui" }
+craft-media = { path = "../craft-libs/crates/media" }
+craft-pdf = { path = "../craft-libs/crates/pdf" }
+craft-i18n = { path = "../craft-libs/crates/i18n" }
+craft-fonts-build = { path = "../craft-libs/crates/fonts-build" }
+"""
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "krilla = { git = \"https://github.com/storytold/craft-libs\", rev = \"c5a1cbfb5f9049f9270955caffb5bee5997aebf7\", version = \"=0.8.2\" }"
+to = "krilla = { path = \"../craft-libs/vendor/krilla\", version = \"=0.8.2\" }"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/deckcraft/Cargo.toml"]
+from = "default-run = \"deckcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/deckcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/deckcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "apps/deckcraft/Cargo.toml"
+path = ["package", "description"]
+value = "{display} desktop app"
+
+[[toml_set]]
+file = "apps/deckcraft-cli/Cargo.toml"
+path = ["package", "description"]
+value = "{display} on the command line: render, convert, run commands, inspect, and serve MCP"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/deckcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/deckcraft/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/deckcraft/build.rs"]
+from = "deckcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/deckcraft/build.rs"]
+mode = "whole"
+from = "deckcraft"
+to = "{gui_bin}"
+
+# =====================================================================================================
+# What the programs call themselves, and where they keep things.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+from = "Usage: deckcraft [--control PORT]"
+to = "Usage: {gui_bin} [--control PORT]"
+
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+from = "deckcraft {}"
+to = "{gui_bin} {}"
+
+# Linux's settings folder (macOS and Windows take the display name from the common rule).
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+mode = "text"
+from = ".map(|c| c.join(\"deckcraft\"))"
+to = ".map(|c| c.join(\"{data_folder}\"))"
+
+[[replace]]
+files = ["crates/engine/src/recovery.rs"]
+from = "deckcraft/recovery"
+to = "{data_folder}/recovery"
+
+[[forbid]]
+files = ["apps/deckcraft/src/main.rs", "crates/engine/src/recovery.rs"]
+contains = "join(\"DeckCraft\")"
+reason = "Freehold Deck's settings and AutoRecover files must not sit in DeckCraft's folder"
+
+# The log file's name, which a person sees in the settings folder.
+[[replace]]
+files = ["apps/deckcraft/src/logging.rs"]
+from = "deckcraft."
+to = "{gui_bin}."
+
+[[keep]]
+path = "apps/deckcraft/src/logging.rs"
+contains = "deckcraft*=info"
+reason = "selects log records by module name, which stays internal"
+
+# MCP's name for itself, and its resource addresses (Tim, 2026-11-07: freehold-<short>://).
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+mode = "whole"
+from = "deckcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/mcp/src/tests.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"deckcraft\")"
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\")"
+
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+from = "deckcraft://"
+to = "{gui_bin}://"
+
+# PDF Producer and Creator: the display name, from the common rule. No reader checks them.
+
+# The installers' tests: MATA installs on Windows and Linux, so the files they compare are gone. The
+# macOS type list, which MATA's Mac build uses, keeps a test (below).
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+mode = "text"
+from = "    /// Every desktop offers the same file types: macOS (`CFBundleTypeExtensions` and the native"
+to = "    #[cfg(any())] // Freehold: the Windows and Linux installer files this compares are gone.\n    /// Every desktop offers the same file types: macOS (`CFBundleTypeExtensions` and the native"
+
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+mode = "text"
+from = "    /// The shortcuts take the exe's own icon, and `package.ps1 -SkipBuild` packages an existing"
+to = "    #[cfg(any())] // Freehold: packaging/windows is gone (MATA installs).\n    /// The shortcuts take the exe's own icon, and `package.ps1 -SkipBuild` packages an existing"
+
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+mode = "text"
+from = "    /// #1114: a shortcut that names an MSI `<Icon>` shows a blank icon once an update deletes the"
+to = """    /// Freehold: MATA's Mac build registers these types. Freehold Deck's own extension comes first, and
+    /// DeckCraft's stays, so both open from Finder.
+    #[test]
+    fn the_macos_type_list_offers_the_new_and_the_old_extension() {
+        let plist = include_str!("../../../packaging/macos/Info.plist.in");
+        let own = plist_strings(plist, "public.filename-extension");
+        assert_eq!(own.first().map(String::as_str), Some("free-deck"), "{own:?}");
+        assert!(own.iter().any(|e| e == "deckcraft"), "{own:?}");
+        assert!(plist_strings(plist, "CFBundleTypeExtensions").iter().any(|e| e == "pptx"));
+        assert!(plist.contains("<string>application/x-freehold-deck</string>"));
+    }
+
+    #[cfg(any())] // Freehold: packaging/windows is gone (MATA installs).
+    /// #1114: a shortcut that names an MSI `<Icon>` shows a blank icon once an update deletes the"""
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1 -Part cli` builds the engine on its own.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/deckcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny must pass, and upstream Deck has no config for it.
+[[write]]
+path = "deny.toml"
+template = "deny-deckcraft.toml"
+
+# MPL-2.0 asks that a recipient be told where the source is. Deck's NOTICE names symphonia but not that.
+[[append]]
+path = "NOTICE"
+text = """
+
+symphonia (dependency)
+----------------------
+The symphonia crates, which decode the formats the Remade With Rust decoders don't cover, are licensed
+under the Mozilla Public License 2.0, unmodified. Their source is at https://github.com/pdeljanov/Symphonia
+and on crates.io. The licence is at https://mozilla.org/MPL/2.0/.
+"""
+
+# FH-21, nothing in a file runs on open: Deck has no script, macro or plugin engine, and a file's
+# "Run program" action is never followed. This keeps it so.
+[[write]]
+path = "crates/anim/tests/nothing_runs_on_open.rs"
+template = "deck-nothing-runs.rs"
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Deck has no token at all: anything on the machine could drive
+# the app, and so could a web page POSTing text/plain to the port (refused as HTTP only once its first
+# line is read; a line of JSON in a text/plain body is not HTTP's first line, but the request line is).
+# Same handshake as Freehold Grid and Sound. The shared code is in the engine, which both the app and
+# the CLI's `mcp --connect` link.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/control_auth.rs"
+template = "deck-control-auth.rs"
+
+# The engine's guard that commands reach files only through `io` allows this module as it allows
+# `recovery` and `spell`: it touches only the token folder, never a path a command names.
+[[replace]]
+files = ["crates/engine/src/file_access.rs"]
+mode = "text"
+from = "matches!(name, \"io.rs\" | \"file_access.rs\" | \"recovery.rs\" | \"spell.rs\")"
+to = "matches!(name, \"io.rs\" | \"file_access.rs\" | \"recovery.rs\" | \"spell.rs\" | \"control_auth.rs\")"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod connect;"
+to = "pub mod connect;\npub mod control_auth;"
+
+[[replace]]
+files = ["apps/deckcraft/Cargo.toml"]
+from = "deckcraft-media = { workspace = true }"
+to = "deckcraft-media = { workspace = true }\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "use deckcraft_ui_egui::ControlRequest;"
+to = "use deckcraft_engine::control_auth;\nuse deckcraft_ui_egui::ControlRequest;"
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"
+to = """/// The secret of this run (Freehold): the one given in the token variable, else 256 random bits from
+/// the operating system, written to a file only this user can read.
+fn make_token(port: u16) -> std::io::Result<String> {
+    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(token) = chosen {
+        if token.len() < control_auth::MIN_TOKEN_LEN {
+            return Err(std::io::Error::other(format!("{} must have at least {} characters", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));
+        }
+        return Ok(token);
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!("no random numbers for the control token: {e}")))?;
+    let token = control_auth::hex(&bytes);
+    let path = control_auth::write_token_file(port, &token)?;
+    log::info!("the control token is in {}", path.display());
+    Ok(token)
+}
+
+pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"""
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "serve_listener(l, Limits::default(), ctx)"
+to = """match make_token(l.local_addr().map_or(port, |a| a.port())) {
+                Ok(token) => serve_listener_with(l, Limits::default(), ctx, Some(token.into())),
+                Err(e) => {
+                    log::error!("control server not started, as it has no token: {e}");
+                    sync_channel::<ControlRequest>(0).1
+                }
+            }"""
+
+[[forbid]]
+files = ["apps/deckcraft/src/control_server.rs"]
+contains = "serve_listener(l, Limits::default(), ctx)"
+reason = "the app's control server must check the token on every connection"
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "fn serve_listener(listener: TcpListener, limits: Limits, ctx: egui::Context) -> Receiver<ControlRequest> {"
+to = """#[cfg(test)]
+fn serve_listener(listener: TcpListener, limits: Limits, ctx: egui::Context) -> Receiver<ControlRequest> {
+    serve_listener_with(listener, limits, ctx, None)
+}
+
+/// [`serve_listener`], with every connection's first line checked against `token` (Freehold). `None`
+/// is only ever upstream's tests, which aren't about the handshake.
+fn serve_listener_with(listener: TcpListener, limits: Limits, ctx: egui::Context, token: Option<Arc<str>>) -> Receiver<ControlRequest> {"""
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "let ctx = ctx.clone();"
+to = "let ctx = ctx.clone();\n            let token = token.clone();"
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "serve(stream, &tx, &ctx, limits);"
+to = "serve(stream, &tx, &ctx, limits, token.as_deref());"
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "fn serve(stream: TcpStream, tx: &SyncSender<ControlRequest>, ctx: &egui::Context, limits: Limits) {"
+to = "fn serve(stream: TcpStream, tx: &SyncSender<ControlRequest>, ctx: &egui::Context, limits: Limits, token: Option<&str>) {"
+
+[[replace]]
+files = ["apps/deckcraft/src/control_server.rs"]
+mode = "text"
+from = "    let mut reader = BufReader::new(read);"
+to = """    let mut reader = BufReader::new(read);
+    // Freehold: the first line must be the handshake, and is read short; the long lines are for
+    // after it. Anything else (an HTTP request line, a stray request, nothing) is refused the same way.
+    if let Some(token) = token {
+        let answer = match read_line(&mut reader, control_auth::MAX_AUTH_LINE) {
+            Line::Text(first) => control_auth::check_first_line(&String::from_utf8_lossy(&first), token),
+            _ => Err(json!({"ok": false, "error": "authentication required"})),
+        };
+        let authenticated = answer.is_ok();
+        let _ = writeln!(out, "{}", answer.unwrap_or_else(|refused| refused));
+        if !authenticated {
+            close_politely(&out, &mut reader, limits.write_timeout);
+            return;
+        }
+    }"""
+
+[[append]]
+path = "apps/deckcraft/src/control_server.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let rx = serve_listener_with(listener, Limits::default(), egui::Context::default(), Some(Arc::from("the right token, long enough")));
+        let reached = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&reached);
+        std::thread::spawn(move || {
+            for req in rx {
+                count.fetch_add(1, Ordering::SeqCst);
+                let _ = req.reply.send(json!({"ok": true, "result": req.method}));
+            }
+        });
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"ui.inspect\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("ui.inspect"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
+
+# The client: `freehold-deck-cli mcp --connect` and `app` send the handshake when they know a token.
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "self.conn = Some((BufReader::new(read), s));"
+to = "self.conn = Some((BufReader::new(read), s));\n                    self.authenticate()?;"
+
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "    /// Write one request line. A failure here means the app never got a complete line, so retrying is safe."
+to = """    /// The control channel's handshake (Freehold), when a token is known for this address. Only to this
+    /// machine: a token never goes to another host. Without one, the app refuses the first request and
+    /// says why.
+    fn authenticate(&mut self) -> std::io::Result<()> {
+        let local = self.addr.starts_with("127.0.0.1:") || self.addr.starts_with("localhost:");
+        let token = if local { deckcraft_engine::control_auth::client_token(&self.addr).ok() } else { None };
+        let (Some(token), Some((reader, writer))) = (token, self.conn.as_mut()) else { return Ok(()) };
+        writer.write_all(format!("{}\\n", deckcraft_engine::control_auth::auth_line(0, &token)).as_bytes())?;
+        writer.flush()?;
+        let mut reply = Vec::new();
+        reader.by_ref().take(4096).read_until(b'\\n', &mut reply)?;
+        let v: Value = serde_json::from_slice(&reply).unwrap_or(Value::Null);
+        if v.get("ok").and_then(Value::as_bool) == Some(true) {
+            return Ok(());
+        }
+        self.conn = None;
+        let why = v.get("error").and_then(Value::as_str).unwrap_or("authentication required").to_string();
+        Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, why))
+    }
+
+    /// Write one request line. A failure here means the app never got a complete line, so retrying is safe."""
+
+# =====================================================================================================
+# Names in saved files and Deck's own file type move to Freehold (Tim, 2026-11-07 and 2026-11-08). The
+# build writes the new names and still reads the old; a file takes the new name only when a person saves
+# it, and nothing on disk is converted.
+#   .deckcraft (and .slidecraft before it) -> .free-deck
+#   mimetype application/vnd.storyteller.deckcraft+zip (and ...slidecraft+zip) -> application/vnd.mata.freehold-deck+zip
+#   presentation.json "format": "deckcraft" -> "freehold-deck"; "generator": "DeckCraft x" -> "Freehold Deck x"
+#   macOS document type: free-deck first, deckcraft still listed; MIME application/x-deckcraft -> application/x-freehold-deck
+# PPTX stays what an opened PPTX saves to. `templates/deck-freehold-names.rs` proves it.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub const MIMETYPE: &str = \"application/vnd.storyteller.deckcraft+zip\";"
+to = """pub const MIMETYPE: &str = "application/vnd.mata.freehold-deck+zip";
+/// The mimetype DeckCraft wrote. Still read, never written.
+pub const OLD_MIMETYPE: &str = "application/vnd.storyteller.deckcraft+zip";
+/// The format id written into `presentation.json`.
+pub const FORMAT_ID: &str = "freehold-deck";
+/// The format id DeckCraft wrote. Still read, never written.
+pub const OLD_FORMAT_ID: &str = "deckcraft";"""
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub const EXTENSION: &str = \"deckcraft\";"
+to = """pub const EXTENSION: &str = "free-deck";
+/// The extensions DeckCraft saved under (`.slidecraft` before its own rename). Still opened; written
+/// only when a person names a file that way.
+pub const OLD_EXTENSIONS: &[&str] = &["deckcraft", "slidecraft"];
+
+/// Where Save writes a presentation opened from `path`: the same name under [`EXTENSION`] when it had
+/// an old extension and that name is free, else `path` itself. The old file is never changed.
+pub fn save_path_for(path: &str) -> String {
+    let p = std::path::Path::new(path);
+    let old = p.extension().and_then(std::ffi::OsStr::to_str).is_some_and(|x| OLD_EXTENSIONS.iter().any(|o| x.eq_ignore_ascii_case(o)));
+    let new = p.with_extension(EXTENSION);
+    if old && !new.exists() { new.to_string_lossy().into_owned() } else { path.to_string() }
+}"""
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "Manifest { format: \"deckcraft\".into(), version: VERSION,"
+to = "Manifest { format: FORMAT_ID.into(), version: VERSION,"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "if m.format != \"deckcraft\" {"
+to = "if m.format != FORMAT_ID && m.format != OLD_FORMAT_ID {"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "[MIMETYPE, LEGACY_MIMETYPE].iter()"
+to = "[MIMETYPE, OLD_MIMETYPE, LEGACY_MIMETYPE].iter()"
+
+[[keep]]
+path = "crates/format/src/lib.rs"
+contains = "application/vnd.storyteller."
+reason = "the old mimetypes, read so files DeckCraft saved keep opening; never written"
+
+[[binary_allow]]
+text = "application/vnd.storyteller.deckcraft+zip"
+reason = "the mimetype DeckCraft wrote into every .deckcraft file, kept so they still open; never written"
+
+[[binary_allow]]
+text = "application/vnd.storyteller.slidecraft+zip"
+reason = "the mimetype of .slidecraft files from before DeckCraft's own rename, still read; never written"
+
+[[forbid]]
+files = ["crates/format/src/lib.rs"]
+contains = "z.write_all(OLD_MIMETYPE"
+reason = "a file saved by Freehold Deck must carry the Freehold mimetype"
+
+# Save on a presentation opened under an old extension writes the new name beside it.
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "let i = add_opened(s, &path, keep_path.then(|| path.clone()), doc);"
+to = "let i = add_opened(s, &path, keep_path.then(|| deckcraft_format::save_path_for(&path)), doc);"
+
+# Every string naming the file type, tests included, so they test the new name. Then the places that
+# must still take the old one.
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+# The format crate's old mimetype ends in "storyteller.deckcraft+zip" and must stay as it was; the other
+# two include the icon, whose file name ends in "storyteller.deckcraft.png".
+skip = ["crates/format/src/lib.rs", "apps/deckcraft/src/main.rs", "crates/ui-egui/src/lib.rs"]
+from = ".deckcraft"
+to = ".free-deck"
+
+# The bare extension, which is also the format's key in the save and export commands.
+[[replace]]
+files = [
+  "apps/deckcraft-web/src/web.rs",
+  "apps/deckcraft-cli/src/main.rs",
+  "crates/engine/tests/it/chart_native.rs",
+  "crates/engine/src/soak_tests.rs",
+  "crates/engine/src/recovery.rs",
+  "crates/engine/src/cmd/reuse.rs",
+  "crates/engine/src/cmd/file.rs",
+  "crates/mcp/src/tools.rs",
+  "crates/mcp/src/tests.rs",
+  "crates/ui-egui/src/app/commands.rs",
+  "crates/ui-egui/src/app/files.rs",
+  "crates/ui-egui/src/backstage/info.rs",
+  "crates/ui-egui/src/host_save_tests.rs",
+  "crates/ui-egui/src/reuse_picker_tests.rs",
+]
+mode = "whole"
+from = "deckcraft"
+to = "free-deck"
+
+# Not the whole file: a spelling test there checks the word "deckcraft" in a slide's text.
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+mode = "text"
+from = "assert_eq!(f(\"a.free-deck\"), Some(\"deckcraft\"));"
+to = "assert_eq!(f(\"a.free-deck\"), Some(\"free-deck\"));"
+
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+mode = "text"
+from = ".doc, \"deckcraft\").unwrap();"
+to = ".doc, \"free-deck\").unwrap();"
+
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+mode = "text"
+from = "for format in [\"deckcraft\", \"pptx\"] {"
+to = "for format in [\"free-deck\", \"pptx\"] {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "pub const WRITABLE_EXTENSIONS: &[&str] = &[\"free-deck\", "
+to = "pub const WRITABLE_EXTENSIONS: &[&str] = &[\"free-deck\", \"deckcraft\", "
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "\"pptx\" | \"potx\" | \"ppsx\" | \"free-deck\" | \"outline\""
+to = "\"pptx\" | \"potx\" | \"ppsx\" | \"free-deck\" | \"deckcraft\" | \"outline\""
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "lower.ends_with(\".free-deck\")"
+to = "lower.ends_with(\".free-deck\")\n        || lower.ends_with(\".deckcraft\")"
+
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+mode = "text"
+from = ".add_filter(\"Presentations\", &[\"deckcraft\", \"pptx\", \"potx\", \"ppsx\"])"
+to = ".add_filter(\"Presentations\", &[\"free-deck\", \"deckcraft\", \"slidecraft\", \"pptx\", \"potx\", \"ppsx\"])"
+
+[[replace]]
+files = ["apps/deckcraft/src/main.rs"]
+mode = "text"
+from = ".add_filter(\"{display}\", &[\"deckcraft\"])"
+to = ".add_filter(\"{display}\", &[\"free-deck\", \"deckcraft\", \"slidecraft\"])"
+
+[[replace]]
+files = ["apps/deckcraft-web/src/web.rs"]
+mode = "text"
+from = "const PRESENTATION_EXTS: &[&str] = &[\"free-deck\", "
+to = "const PRESENTATION_EXTS: &[&str] = &[\"free-deck\", \"deckcraft\", "
+
+# What MATA's Mac build registers (not built here): both extensions open, the new one is the type's.
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "<array><string>deckcraft</string></array>"
+to = "<array><string>free-deck</string><string>deckcraft</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "application/x-deckcraft"
+to = "application/x-{gui_bin}"
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "deck-freehold-names.rs"
+
+# The command list and MCP describe the format keys a person or an agent passes.
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+from = "format?: deckcraft|pptx"
+to = "format?: free-deck|pptx"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+from = "pptx|deckcraft|outline"
+to = "pptx|free-deck|outline"
+
+[[replace]]
+files = ["crates/mcp/src/tools.rs"]
+from = "pptx, deckcraft, outline"
+to = "pptx, free-deck, outline"
+
+# Old names still read, or internal, on purpose.
+[[keep]]
+path = "crates/format/src/lib.rs"
+contains = "\"deckcraft\""
+reason = "the old format id and extension, read so files DeckCraft saved keep opening"
+
+[[keep]]
+path = "crates/format/src/tests.rs"
+contains = "\"deckcraft\""
+reason = "tests that a manifest with the old format id still opens"
+
+[[keep]]
+path = "crates/engine/src/cmd/file.rs"
+contains = "\"free-deck\", \"deckcraft\""
+reason = "a name a person types with the old extension is honoured, and written in Freehold's format"
+
+[[keep]]
+path = "crates/engine/src/cmd/file.rs"
+contains = "\"free-deck\" | \"deckcraft\""
+reason = "the old format key still exports, for scripts written against DeckCraft"
+
+[[keep]]
+path = "apps/deckcraft/src/main.rs"
+contains = "\"free-deck\", \"deckcraft\", \"slidecraft\""
+reason = "the Open dialog still offers files saved under the old extensions"
+
+[[keep]]
+path = "apps/deckcraft/src/main.rs"
+contains = "e == \"deckcraft\""
+reason = "tests that the macOS type list still offers the old extension"
+
+[[keep]]
+path = "apps/deckcraft/src/main.rs"
+contains = "\"application/x-deckcraft\" => Some(\"deckcraft\")"
+reason = "inside the installer test switched off above (cfg(any())): it compares the gone Windows and Linux files"
+
+[[keep]]
+path = "apps/deckcraft-web/src/web.rs"
+contains = "\"free-deck\", \"deckcraft\""
+reason = "the web build's file picker still takes files saved under the old extension"
+
+[[keep]]
+path = "apps/deckcraft-web/src/host.rs"
+contains = "const APP: &str = \"deckcraft\";"
+reason = "the web bridge's message prefix (deckcraft:ready ...), which hosts match; the bridge is out of this round"
+
+[[keep]]
+path = "apps/deckcraft/src/logging.rs"
+contains = "\"deckcraft\""
+reason = "log targets are module names, which stay internal"
+
+[[keep]]
+path = "apps/deckcraft/src/logging.rs"
+contains = "deckcraft="
+reason = "log filters select module names, which stay internal"
+
+[[keep]]
+path = "crates/ui-egui/src/ime_tests.rs"
+contains = "egui::ViewportId::from_hash_of(\"deckcraft "
+reason = "seeds for test viewport ids, never shown"
+
+[[keep]]
+path = "packaging/icons.sh"
+contains = "{old_display}"
+reason = "says how upstream's icons, which stay until Freehold's exist, were made"
+
+# The spelling test's made-up word: any word the dictionary lacks does.
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+from = "deckcraft"
+to = "freeholddeck"
+
+[[replace]]
+files = ["crates/pptx/tests/it/corpus_media.rs"]
+from = "-bytes-deckcraft"
+to = "-bytes-freehold"
+
+# The test fonts in crates/fonts/tests/fixtures and crates/render/tests/fixtures are named
+# "DeckCraft Legacy" and "DeckCraft Colr Squares" inside the font files. The common rule renamed what the
+# tests look up; they look up the fonts' real names again.
+[[replace]]
+files = ["crates/fonts/src/tests.rs", "crates/engine/src/tests.rs", "crates/render/src/tests.rs"]
+from = "{display} Legacy"
+to = "{old_display} Legacy"
+
+[[replace]]
+files = ["crates/fonts/src/tests.rs", "crates/engine/src/tests.rs", "crates/render/src/tests.rs"]
+from = "{display} Colr Squares"
+to = "{old_display} Colr Squares"
+
+[[keep]]
+path = "crates/*/src/tests.rs"
+contains = "{old_display} Legacy"
+reason = "the family name inside a test font file (crates/fonts/tests/fixtures), not shipped"
+
+[[keep]]
+path = "crates/*/src/tests.rs"
+contains = "{old_display} Colr Squares"
+reason = "the family name inside a test font file (crates/render/tests/fixtures), not shipped"
+
+[[keep]]
+path = "crates/*/tests/fixtures/make_*_font.py"
+reason = "the scripts that made those test fonts, with the names inside them; not shipped"
+
+# The thesaurus is compiled in, comments and all.
+[[replace]]
+files = ["crates/engine/data/thesaurus.txt"]
+from = "# {old_display}'s built-in thesaurus"
+to = "# The built-in thesaurus"
+
+[[replace]]
+files = ["crates/engine/data/thesaurus.txt"]
+from = "# Written for {old_display} (no third-party word list)"
+to = "# Written for this app (no third-party word list)"
+
+# FH-21: cargo audit must pass. zip 3's four advisories are all in extract, which nothing here calls (only
+# Deck's own crates use zip 3, reading entries into memory). Ignored in .cargo/audit.toml, and the guard
+# fails if code ever starts extracting.
+[[write]]
+path = ".cargo/audit.toml"
+template = "audit-zip3.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "the zip advisories ignored in .cargo/audit.toml and deny.toml apply once anything extracts an archive"
+
+# cargo audit warnings with a semver-compatible fix: clipboard-win 5.4.1 (through arboard, in the app) and
+# async-executor 1.14.0 were yanked; tokio 1.53.2 has RUSTSEC-2026-0386 (unsound AsyncFd, fixed in 1.53.3).
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
+
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "tokio"
+version = "1.54.1"
