@@ -1,0 +1,1107 @@
+# Upstream's release machinery for the collaboration server (figcraft-server), which Freehold doesn't
+# ship (FH-11: the box is the meeting place), and the Linux packaging check, whose files the common
+# layer removes.
+remove_paths = ["packaging/server/**", "packaging/check-app-specific.sh"]
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.16.0 lockfile moved serde_json to 1.0.154, which
+# silently disabled the rusty_json_turbo patch; the others are the house lock's.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.8"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
+
+[[lock_pin]]
+name = "rusty_zstd"
+version = "0.4.1"
+
+
+# =====================================================================================================
+# Links. About had the website and Discord; the start-up failure message names upstream's issues page;
+# Help > FigCraft help opens the website.
+# =====================================================================================================
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "getartcraft.com/apps/figcraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/locales/*.toml"]
+contains = "Join us on Discord"
+
+# The About blurb and licence line name ArtCraft in every language. English gets new text (below); the
+# translations go, and those languages read the English until someone translates it.
+[[drop_lines]]
+files = ["crates/ui-egui/locales/ar.toml", "crates/ui-egui/locales/bn.toml", "crates/ui-egui/locales/bs.toml", "crates/ui-egui/locales/cs.toml", "crates/ui-egui/locales/de.toml", "crates/ui-egui/locales/es.toml", "crates/ui-egui/locales/fi.toml", "crates/ui-egui/locales/fr.toml", "crates/ui-egui/locales/id.toml", "crates/ui-egui/locales/it.toml", "crates/ui-egui/locales/ja.toml", "crates/ui-egui/locales/ka.toml", "crates/ui-egui/locales/ko.toml", "crates/ui-egui/locales/nl.toml", "crates/ui-egui/locales/pl.toml", "crates/ui-egui/locales/pt-BR.toml", "crates/ui-egui/locales/ru.toml", "crates/ui-egui/locales/sv.toml", "crates/ui-egui/locales/th.toml", "crates/ui-egui/locales/tr.toml", "crates/ui-egui/locales/vi.toml", "crates/ui-egui/locales/zh-Hans.toml"]
+contains = "part of the ArtCraft Crafting Apps.\" ="
+
+[[drop_lines]]
+files = ["crates/ui-egui/locales/ar.toml", "crates/ui-egui/locales/bn.toml", "crates/ui-egui/locales/bs.toml", "crates/ui-egui/locales/cs.toml", "crates/ui-egui/locales/de.toml", "crates/ui-egui/locales/es.toml", "crates/ui-egui/locales/fi.toml", "crates/ui-egui/locales/fr.toml", "crates/ui-egui/locales/id.toml", "crates/ui-egui/locales/it.toml", "crates/ui-egui/locales/ja.toml", "crates/ui-egui/locales/ka.toml", "crates/ui-egui/locales/ko.toml", "crates/ui-egui/locales/nl.toml", "crates/ui-egui/locales/pl.toml", "crates/ui-egui/locales/pt-BR.toml", "crates/ui-egui/locales/ru.toml", "crates/ui-egui/locales/sv.toml", "crates/ui-egui/locales/th.toml", "crates/ui-egui/locales/tr.toml", "crates/ui-egui/locales/vi.toml", "crates/ui-egui/locales/zh-Hans.toml"]
+contains = "Made by the ArtCraft team and community.\" ="
+
+# The display name in the interface's catalogs: the code's keys were renamed by the common rule, and the
+# English text is its own key. Languages that spell the name in Latin letters get it too.
+[[replace]]
+files = ["crates/ui-egui/locales/*.toml"]
+from = "{old_display}"
+to = "{display}"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/locales/en.toml"]
+from = ", part of the ArtCraft Crafting Apps."
+to = "."
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs", "crates/ui-egui/locales/en.toml"]
+from = "Dual-licensed MIT OR Apache-2.0. Made by the ArtCraft team and community."
+to = "{credit}"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs", "apps/figcraft/src/startup_tests.rs"]
+from = "https://github.com/storytold/figcraft/issues"
+to = "{report_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/commands.rs"]
+from = "https://getartcraft.com/apps/figcraft"
+to = "{help_url}"
+
+# The wordmark on Home and in About is drawn in code, as two words: "Fig" and "Craft" in the accent.
+[[replace]]
+files = ["crates/ui-egui/src/theme.rs"]
+mode = "text"
+from = "let fig = painter.layout_no_wrap(\"Fig\".into(), font.clone(), t.text);"
+to = "let fig = painter.layout_no_wrap(\"{suite} \".into(), font.clone(), t.text);"
+
+[[replace]]
+files = ["crates/ui-egui/src/theme.rs"]
+mode = "text"
+from = "egui::Align2::LEFT_CENTER, \"Craft\", font, t.accent_text);"
+to = "egui::Align2::LEFT_CENTER, \"Fig\", font, t.accent_text);"
+
+[[forbid]]
+files = ["crates/ui-egui/src/theme.rs"]
+contains = "\"Craft\", font"
+reason = "the wordmark on Home and in About must read Freehold Fig"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::FIGCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::FIGCRAFT"
+
+# Every craft-libs crate Fig links comes from the Freehold branch (Grid's c5a1cbf, with the updater
+# seam). Fig v0.16.0 pins e11f9d9 for all but craft-update; e11f9d9 is an ancestor of c5a1cbf, and none
+# of these crates, nor the vendored krilla, changed between the two. craft-web-host (web only) stays
+# at upstream's 2e2312d: the web bridge is out of this round.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-docpath = { path = "../craft-libs/crates/docpath" }
+craft-window = { path = "../craft-libs/crates/window" }
+craft-font-store = { path = "../craft-libs/crates/font-store" }
+craft-font-catalog = { path = "../craft-libs/crates/font-catalog" }
+craft-ui = { path = "../craft-libs/crates/ui" }
+craft-menu = { path = "../craft-libs/crates/menu" }
+craft-settings = { path = "../craft-libs/crates/settings" }
+"""
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "krilla = { git = \"https://github.com/storytold/craft-libs\", rev = \"e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545\" }"
+to = "krilla = { path = \"../craft-libs/vendor/krilla\" }"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/figcraft/Cargo.toml"]
+from = "default-run = \"figcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/figcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/figcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "apps/figcraft/Cargo.toml"
+path = ["package", "description"]
+value = "{display} desktop app"
+
+[[toml_set]]
+file = "apps/figcraft-cli/Cargo.toml"
+path = ["package", "description"]
+value = "{display} on the command line: info, export, convert, render, scripted commands, MCP server, perf"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[toml_set]]
+file = "plugins/Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/figcraft/build.rs"]
+mode = "text"
+from = "res.set(\"CompanyName\", \"ArtCraft\");"
+to = "res.set(\"CompanyName\", \"{company}\");\n        res.set(\"LegalCopyright\", \"{copyright}\");"
+
+[[replace]]
+files = ["apps/figcraft/build.rs"]
+mode = "text"
+from = "figcraft.exe"
+to = "{gui_bin}.exe"
+
+# =====================================================================================================
+# What the programs call themselves. Settings, recovery copies and plugins live in the display-name
+# folder (`%APPDATA%\Freehold Fig`, and the same name on macOS and Linux) through the common rule on
+# services.rs's APP_ID.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/figcraft/src/main.rs"]
+from = "Usage: figcraft [--control PORT]"
+to = "Usage: {gui_bin} [--control PORT]"
+
+[[replace]]
+files = ["apps/figcraft/src/startup.rs"]
+from = "figcraft: {text}"
+to = "{gui_bin}: {text}"
+
+[[forbid]]
+files = ["apps/figcraft/src/services.rs"]
+contains = "const APP_ID: &str = \"FigCraft\";"
+reason = "Freehold Fig's settings, recovery copies and plugins must not sit in FigCraft's folder"
+
+# The CLI's --help comes from doc comments (clap), which a literal rule can't see.
+[[replace]]
+files = ["apps/figcraft-cli/src/args.rs"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+[[replace]]
+files = ["apps/figcraft-cli/src/args.rs"]
+mode = "text"
+from = "`figcraft --control PORT`"
+to = "`{gui_bin} --control PORT`"
+
+[[replace]]
+files = ["apps/figcraft-cli/src/main.rs"]
+from = "figcraft MCP server ("
+to = "{gui_bin} MCP server ("
+
+# MCP's name for itself (Tim, 2026-11-07: addresses are freehold-<short>://, below).
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+mode = "text"
+from = "\"serverInfo\": {\"name\": \"figcraft\","
+to = "\"serverInfo\": {\"name\": \"{gui_bin}\","
+
+[[replace]]
+files = ["crates/mcp/tests/it/*.rs", "crates/mcp/src/*.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"figcraft\""
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\""
+
+# A comment in the web bridge names upstream's repository.
+[[replace]]
+files = ["apps/figcraft-web/src/host.rs"]
+mode = "text"
+from = "(storytold/craft-libs)"
+to = "(craft-libs)"
+
+# The installer tests: the Windows and Linux installers are gone (MATA installs).
+# =====================================================================================================
+# FH-21: no collaboration server by default (FH-11: Freehold's sessions will run on the box). Upstream's
+# build already supports a build with none: online sharing stays off until a person names a server in
+# Preferences. Sharing on the local network stays, and only starts when a person chooses it.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/engine/src/sharing/live/types.rs"]
+mode = "text"
+from = "None => \"wss://collab.craftapps.dev/\","
+to = "None => \"\","
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "collab.craftapps.dev"
+reason = "a Freehold build has no collaboration server unless a person names one"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/figcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny must pass, and upstream Fig has no config for it.
+[[write]]
+path = "deny.toml"
+template = "deny-figcraft.toml"
+
+# FH-21, nothing in a file runs on open: Fig's plugins (WebAssembly, sandboxed) run only when a person
+# installed one and runs it, or clicks one of its widgets. A file names a widget's plugin but carries no
+# code. This keeps it so, by counting runs.
+[[write]]
+path = "crates/engine/src/freehold_nothing_runs_tests.rs"
+template = "fig-nothing-runs.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "mod a11y_keys_tests;"
+to = "mod a11y_keys_tests;\n#[cfg(test)]\nmod freehold_nothing_runs_tests;"
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Fig has no token at all: anything on the machine could drive the
+# app. A web page POSTing text/plain to the port is already cut off at its first line (not JSON), but a
+# local program isn't. Same handshake as Freehold Grid, Sound and Deck. The shared code is in the engine,
+# which both the app and the CLI's `mcp --attach` link.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/control_auth.rs"
+template = "fig-control-auth.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod catalog;"
+to = "pub mod catalog;\npub mod control_auth;"
+
+[[replace]]
+files = ["apps/figcraft/Cargo.toml"]
+from = "figcraft-picture = { workspace = true }"
+to = "figcraft-picture = { workspace = true }\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "use figcraft_engine::events::{self, EventLog};"
+to = "use figcraft_engine::control_auth;\nuse figcraft_engine::events::{self, EventLog};"
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "pub fn start(port: u16, busy: Duration, queue: Queue, ctx: CtxSlot, events: Arc<EventLog>) {"
+to = """/// The secret of this run (Freehold): the one given in the token variable, else 256 random bits from
+/// the operating system, written to a file only this user can read.
+fn make_token(port: u16) -> std::io::Result<String> {
+    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(token) = chosen {
+        if token.len() < control_auth::MIN_TOKEN_LEN {
+            return Err(std::io::Error::other(format!("{} must have at least {} characters", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));
+        }
+        return Ok(token);
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!("no random numbers for the control token: {e}")))?;
+    let token = control_auth::hex(&bytes);
+    let path = control_auth::write_token_file(port, &token)?;
+    log::info!("the control token is in {}", path.display());
+    Ok(token)
+}
+
+pub fn start(port: u16, busy: Duration, queue: Queue, ctx: CtxSlot, events: Arc<EventLog>) {"""
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "    eprintln!(\"{display} control server listening on 127.0.0.1:{port}\");"
+to = """    // Freehold: no token, no server.
+    let token: Arc<str> = match make_token(listener.local_addr().map_or(port, |a| a.port())) {
+        Ok(token) => token.into(),
+        Err(e) => {
+            log::error!("control server not started, as it has no token: {e}");
+            eprintln!("{display} control server not started: {e}");
+            return;
+        }
+    };
+    eprintln!("{display} control server listening on 127.0.0.1:{port}");"""
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "spawn_connection(stream, queue.clone(), ctx.clone(), events.clone(), &mut workers, TIMEOUT);"
+to = "spawn_connection_with(stream, queue.clone(), ctx.clone(), events.clone(), &mut workers, TIMEOUT, Some(token.clone()));"
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "fn spawn_connection("
+to = "/// Upstream's tests, which aren't about the handshake.\n#[cfg(test)]\nfn spawn_connection(stream: TcpStream, queue: Queue, ctx: CtxSlot, events: Arc<EventLog>, workers: &mut Vec<std::thread::JoinHandle<()>>, timeout: Duration) {\n    spawn_connection_with(stream, queue, ctx, events, workers, timeout, None)\n}\n\n/// [`spawn_connection`], with every connection's first line checked against `token` (Freehold).\nfn spawn_connection_with("
+
+[[forbid]]
+files = ["apps/figcraft/src/control_server.rs"]
+contains = "&mut workers, TIMEOUT);"
+reason = "the app's control server must check the token on every connection"
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "    timeout: Duration,"
+to = "    timeout: Duration,\n    token: Option<Arc<str>>,"
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "let _ = serve_with_events(stream, queue, ctx, events, timeout);"
+to = "let _ = serve_with_events_authed(stream, queue, ctx, events, timeout, token.as_deref());"
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "fn serve_with_events(mut out: TcpStream, queue: Queue, ctx: CtxSlot, events: Arc<EventLog>, timeout: Duration) -> std::io::Result<()> {"
+to = """/// Upstream's tests, which aren't about the handshake.
+#[cfg(test)]
+fn serve_with_events(out: TcpStream, queue: Queue, ctx: CtxSlot, events: Arc<EventLog>, timeout: Duration) -> std::io::Result<()> {
+    serve_with_events_authed(out, queue, ctx, events, timeout, None)
+}
+
+/// With `token` (Freehold), a connection's first line must be the handshake.
+fn serve_with_events_authed(mut out: TcpStream, queue: Queue, ctx: CtxSlot, events: Arc<EventLog>, timeout: Duration, token: Option<&str>) -> std::io::Result<()> {"""
+
+[[replace]]
+files = ["apps/figcraft/src/control_server.rs"]
+mode = "text"
+from = "    let mut reader = BufReader::new(out.try_clone()?);"
+to = """    let mut reader = BufReader::new(out.try_clone()?);
+    // Freehold: the first line must be the handshake, and is read short; the long lines are for after
+    // it. Anything else (an HTTP request line, a request without it, nothing) is refused the same way.
+    if let Some(token) = token {
+        let mut first = Vec::new();
+        let _ = (&mut reader).take(control_auth::MAX_AUTH_LINE as u64).read_until(b'\\n', &mut first);
+        let answer = control_auth::check_first_line(&String::from_utf8_lossy(&first), token);
+        let authenticated = answer.is_ok();
+        writeln!(out, "{}", answer.unwrap_or_else(|refused| refused))?;
+        if !authenticated {
+            // Read what the peer sent on (briefly) before closing, so the refusal isn't lost to a reset.
+            let _ = out.flush();
+            let _ = out.shutdown(std::net::Shutdown::Write);
+            let _ = out.set_read_timeout(Some(Duration::from_millis(500)));
+            let _ = std::io::copy(&mut (&mut reader).take(64 * 1024), &mut std::io::sink());
+            return Ok(());
+        }
+    }"""
+
+[[append]]
+path = "apps/figcraft/src/control_server.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let queue: Queue = Arc::new(Mutex::new(Vec::new()));
+        let reached = Arc::new(AtomicUsize::new(0));
+        let (q, count) = (queue.clone(), reached.clone());
+        std::thread::spawn(move || {
+            loop {
+                let taken: Vec<ControlRequest> = std::mem::take(&mut *q.lock().unwrap());
+                for req in taken {
+                    count.fetch_add(1, Ordering::SeqCst);
+                    let _ = req.reply.send(ControlReply { id: req.id.clone(), result: Ok(json!({"method": req.method})) });
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        });
+        let ctx: CtxSlot = Arc::new(Mutex::new(None));
+        std::thread::spawn(move || {
+            let mut workers = Vec::new();
+            for stream in listener.incoming().flatten() {
+                spawn_connection_with(stream, queue.clone(), ctx.clone(), Arc::new(EventLog::default()), &mut workers, Duration::from_secs(5), Some(Arc::from("the right token, long enough")));
+            }
+        });
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(std::net::Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"ui.inspect\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("ui.inspect"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
+
+# The client: `freehold-fig-cli mcp --attach` sends the handshake when it knows a token.
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "self.conn = Some((BufReader::new(read), s));"
+to = "self.conn = Some((BufReader::new(read), s));\n                    self.authenticate()?;"
+
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "    fn roundtrip(&mut self, line: &str) -> std::io::Result<String> {"
+to = """    /// The control channel's handshake (Freehold), when a token is known for this address. Only to this
+    /// machine: a token never goes to another host. Without one, the app refuses the first request and
+    /// says why.
+    fn authenticate(&mut self) -> std::io::Result<()> {
+        use std::io::{BufRead as _, Read as _, Write as _};
+        let local = self.addr.starts_with("127.0.0.1:") || self.addr.starts_with("localhost:");
+        let token = if local { figcraft_engine::control_auth::client_token(&self.addr).ok() } else { None };
+        let (Some(token), Some((reader, writer))) = (token, self.conn.as_mut()) else { return Ok(()) };
+        writer.write_all(format!("{}\\n", figcraft_engine::control_auth::auth_line(0, &token)).as_bytes())?;
+        writer.flush()?;
+        let mut reply = Vec::new();
+        reader.by_ref().take(4096).read_until(b'\\n', &mut reply)?;
+        let v: Value = serde_json::from_slice(&reply).unwrap_or(Value::Null);
+        if v.get("ok").and_then(Value::as_bool) == Some(true) {
+            return Ok(());
+        }
+        self.conn = None;
+        let why = v.get("error").and_then(Value::as_str).unwrap_or("authentication required").to_string();
+        Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, why))
+    }
+
+    fn roundtrip(&mut self, line: &str) -> std::io::Result<String> {"""
+
+# =====================================================================================================
+# URL schemes move to Freehold (Tim, 2026-11-07): figcraft:// -> freehold-fig://, written new, read old.
+# Invite links (figcraft://join?...), comment links, node links, MCP resource addresses. The Windows
+# registration is HKCU\Software\Classes\freehold-fig, so FigCraft's own registration is never touched.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/**/*.rs", "apps/**/*.rs", "crates/ui-egui/locales/*.toml"]
+from = "figcraft://"
+to = "{gui_bin}://"
+
+[[replace]]
+files = ["crates/collab-net/src/links.rs"]
+mode = "text"
+from = "pub const KEY: &str = r\"Software\\Classes\\figcraft\";"
+to = "pub const KEY: &str = r\"Software\\Classes\\{gui_bin}\";"
+
+[[forbid]]
+files = ["crates/collab-net/src/links.rs"]
+contains = "Classes\\figcraft\""
+reason = "Freehold Fig must never register itself as the opener of FigCraft's links"
+
+# Read old: links made by FigCraft, or by people still on it, keep working.
+[[replace]]
+files = ["crates/collab/src/code.rs"]
+mode = "text"
+from = "let query = link.strip_prefix(\"{gui_bin}://join?\")?;"
+to = "let query = link.strip_prefix(\"{gui_bin}://join?\").or_else(|| link.strip_prefix(\"figcraft://join?\"))?;"
+
+[[replace]]
+files = ["crates/collab-net/src/invite.rs"]
+mode = "text"
+from = "let (server, query) = if scheme.eq_ignore_ascii_case(\"figcraft\") {"
+to = "let (server, query) = if scheme.eq_ignore_ascii_case(\"{gui_bin}\") || scheme.eq_ignore_ascii_case(\"figcraft\") {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/comment.rs"]
+mode = "text"
+from = "let s = s.strip_prefix(LINK_PREFIX).unwrap_or(s).trim_end_matches('/');"
+to = "let s = s.strip_prefix(LINK_PREFIX).or_else(|| s.strip_prefix(OLD_LINK_PREFIX)).unwrap_or(s).trim_end_matches('/');"
+
+[[replace]]
+files = ["crates/engine/src/cmd/comment.rs"]
+mode = "text"
+from = "const LINK_PREFIX: &str = \"{gui_bin}://comment/\";"
+to = "const LINK_PREFIX: &str = \"{gui_bin}://comment/\";\n/// The links the old app made. Still read, never written.\nconst OLD_LINK_PREFIX: &str = \"figcraft://comment/\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/clipboard.rs"]
+mode = "text"
+from = "if text.trim().starts_with(\"{gui_bin}://comment/\") {"
+to = "if text.trim().starts_with(\"{gui_bin}://comment/\") || text.trim().starts_with(\"figcraft://comment/\") {"
+
+[[replace]]
+files = ["crates/engine/src/assets/library_server.rs"]
+mode = "text"
+from = "[\"{gui_bin}://\", \"ws://\", \"wss://\"]"
+to = "[\"{gui_bin}://\", \"figcraft://\", \"ws://\", \"wss://\"]"
+
+[[replace]]
+files = ["apps/figcraft/src/args.rs"]
+mode = "text"
+from = "arg.get(..9).is_some_and(|s| s.eq_ignore_ascii_case(\"figcraft:\"))"
+to = "arg.get(..9).is_some_and(|s| s.eq_ignore_ascii_case(\"figcraft:\")) || arg.get(..13).is_some_and(|s| s.eq_ignore_ascii_case(\"{gui_bin}:\"))"
+
+[[keep]]
+path = "crates/collab-net/src/invite.rs"
+contains = "eq_ignore_ascii_case(\"figcraft\")"
+reason = "invite links FigCraft made, still read; never written"
+
+# What MATA's Mac build registers (not built here).
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "        <array><string>figcraft</string></array>"
+to = "        <array><string>free-fig</string><string>figcraft</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "      <array><string>figcraft</string></array>"
+to = "      <array><string>{gui_bin}</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "<!-- figcraft://join?"
+to = "<!-- {gui_bin}://join?"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "Copyright © the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+# =====================================================================================================
+# Names in saved files and Fig's own file type move to Freehold (Tim, 2026-11-07 and 2026-11-08). The
+# build writes the new names and still reads the old; a file takes the new name only when a person saves
+# it, and nothing on disk is converted.
+#   .figcraft -> .free-fig
+#   document.json "format": "figcraft" -> "freehold-fig" (no reader checks it, FigCraft's included)
+#   the .fig export's pluginData id for an outlined stroke's original: "figcraft" -> "freehold-fig"
+#   save temp files .tmp-figcraft-* -> .tmp-free-fig-*; recovery copies <uid>.figcraft -> <uid>.free-fig
+#   macOS document type: free-fig first, figcraft still listed; MIME application/x-figcraft ->
+#   application/x-freehold-fig
+# `templates/fig-freehold-names.rs` proves it.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub const EXTENSION: &str = \"figcraft\";"
+to = """pub const EXTENSION: &str = "free-fig";
+/// The extension the old app saved under. Still opened; written only when a person names a file that way.
+pub const OLD_EXTENSION: &str = "figcraft";
+
+/// Where Save writes a document opened from `path`: the same name under [`EXTENSION`] when it had the
+/// old extension and that name is free, else `path` itself. The old file is never changed.
+pub fn save_path_for(path: &str) -> String {
+    let p = std::path::Path::new(path);
+    let old = p.extension().and_then(std::ffi::OsStr::to_str).is_some_and(|x| x.eq_ignore_ascii_case(OLD_EXTENSION));
+    let new = p.with_extension(EXTENSION);
+    if old && !new.exists() { new.to_string_lossy().into_owned() } else { path.to_string() }
+}"""
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub const FORMAT: &str = \"figcraft\";"
+to = """pub const FORMAT: &str = "freehold-fig";
+/// The format id the old app wrote. No reader checks the id (the old app's neither), so files keep opening
+/// both ways; kept here to say so.
+pub const OLD_FORMAT: &str = "figcraft";"""
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+from = ".tmp-figcraft-"
+to = ".tmp-free-fig-"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "(`<path>.tmp-figcraft-<process id>-<counter>`)"
+to = "(`<path>.tmp-free-fig-<process id>-<counter>`)"
+
+[[keep]]
+path = "crates/format/src/lib.rs"
+contains = "pub const OLD_EXTENSION: &str = \"figcraft\";"
+reason = "the extension FigCraft saved under, still opened"
+
+[[keep]]
+path = "crates/format/src/lib.rs"
+contains = "pub const OLD_FORMAT: &str = \"figcraft\";"
+reason = "names the old format id, which no reader checks"
+
+[[forbid]]
+files = ["crates/format/src/lib.rs"]
+contains = "format: OLD_FORMAT"
+reason = "a file saved by Freehold Fig must carry the Freehold format id"
+
+# The .fig export keeps an outlined stroke's original as plugin data under Fig's own id.
+[[replace]]
+files = ["crates/format/src/fig/export.rs"]
+mode = "text"
+from = "pub(super) const STASH: (&str, &str) = (\"figcraft\", \"stroke\");"
+to = "pub(super) const STASH: (&str, &str) = (\"{gui_bin}\", \"stroke\");\n/// The id the old app's .fig export wrote. Still read, never written.\npub(super) const OLD_STASH_ID: &str = \"figcraft\";"
+
+[[replace]]
+files = ["crates/format/src/fig/map/paint.rs"]
+mode = "text"
+from = "p.get(\"pluginID\").and_then(Kv::str) == Some(id) &&"
+to = "(p.get(\"pluginID\").and_then(Kv::str) == Some(id) || p.get(\"pluginID\").and_then(Kv::str) == Some(crate::fig::export::OLD_STASH_ID)) &&"
+
+[[replace]]
+files = ["crates/format/src/fig/assets_tests.rs"]
+mode = "text"
+from = "(Some(\"figcraft\"), Some(\"stroke\"))"
+to = "(Some(\"{gui_bin}\"), Some(\"stroke\"))"
+
+[[keep]]
+path = "crates/format/src/fig/export.rs"
+contains = "pub(super) const OLD_STASH_ID: &str = \"figcraft\";"
+reason = "the plugin-data id FigCraft's .fig export wrote, read so its outlined strokes come back"
+
+# Every string naming the file type, tests included, so they test the new name. Not the files that name
+# upstream's icon (`ai.storyteller.figcraft.png`), which keeps its file name.
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs", "crates/ui-egui/locales/*.toml"]
+skip = ["crates/ui-egui/src/lib.rs", "apps/figcraft/src/services.rs"]
+from = ".figcraft"
+to = ".free-fig"
+
+[[replace]]
+files = ["apps/figcraft/src/services.rs"]
+mode = "text"
+from = "\"{display} (.figcraft)\""
+to = "\"{display} (.free-fig)\""
+
+# The bare extension.
+[[replace]]
+files = [
+  "crates/engine/src/cmd/file/open.rs",
+  "crates/format/src/thumbnail.rs",
+  "crates/ui-egui/src/app/files.rs",
+  "crates/ui-egui/src/open.rs",
+  "crates/ui-egui/src/panels/assets_panel.rs",
+  "apps/figcraft/src/services.rs",
+  "apps/figcraft/src/recovery.rs",
+  "apps/figcraft-cli/src/files.rs",
+  "apps/figcraft-web/src/hostmode.rs",
+]
+mode = "whole"
+from = "figcraft"
+to = "free-fig"
+
+# Then the places that must still take the old one.
+[[replace]]
+files = ["crates/engine/src/cmd/file/open.rs"]
+mode = "text"
+from = "matches!(ext(&path).as_str(), \"free-fig\" | \"json\")"
+to = "matches!(ext(&path).as_str(), \"free-fig\" | \"figcraft\" | \"json\")"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/open.rs"]
+mode = "text"
+from = "\"free-fig\" | \"json\" | \"fig\" | \"jam\" | \"sketch\" | \"penpot\" => {"
+to = "\"free-fig\" | \"figcraft\" | \"json\" | \"fig\" | \"jam\" | \"sketch\" | \"penpot\" => {"
+
+[[replace]]
+files = ["crates/format/src/thumbnail.rs"]
+mode = "text"
+from = "\"free-fig\" => FileKind::FigCraft,"
+to = "\"free-fig\" | \"figcraft\" => FileKind::FigCraft,"
+
+[[replace]]
+files = ["crates/ui-egui/src/open.rs"]
+mode = "text"
+from = "&[\"free-fig\", \"fig\", \"jam\", \"penpot\", \"sketch\", \"json\", \"svg\","
+to = "&[\"free-fig\", \"figcraft\", \"fig\", \"jam\", \"penpot\", \"sketch\", \"json\", \"svg\","
+
+[[replace]]
+files = ["crates/ui-egui/src/open.rs"]
+mode = "text"
+from = "[\"free-fig\", \"fig\", \"jam\", \"penpot\", \"sketch\", \"json\"].iter()"
+to = "[\"free-fig\", \"figcraft\", \"fig\", \"jam\", \"penpot\", \"sketch\", \"json\"].iter()"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "\"tif\", \"tiff\", \"free-fig\", \"fig\", \"jam\", \"sketch\"]"
+to = "\"tif\", \"tiff\", \"free-fig\", \"figcraft\", \"fig\", \"jam\", \"sketch\"]"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "is_some_and(|e| e.eq_ignore_ascii_case(\"free-fig\") || e.eq_ignore_ascii_case(\"fig\"))"
+to = "is_some_and(|e| e.eq_ignore_ascii_case(\"free-fig\") || e.eq_ignore_ascii_case(\"figcraft\") || e.eq_ignore_ascii_case(\"fig\"))"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "Path::new(name).extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case(\"free-fig\"))"
+to = "Path::new(name).extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case(\"free-fig\") || e.eq_ignore_ascii_case(\"figcraft\"))"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/assets_panel.rs"]
+mode = "text"
+from = "app.pick_open(tr(\"Add library\"), &[\"free-fig\"],"
+to = "app.pick_open(tr(\"Add library\"), &[\"free-fig\", \"figcraft\"],"
+
+[[replace]]
+files = ["apps/figcraft-cli/src/files.rs"]
+mode = "text"
+from = "        \"free-fig\" => {"
+to = "        \"free-fig\" | \"figcraft\" => {"
+
+[[replace]]
+files = ["apps/figcraft-cli/src/files.rs"]
+mode = "text"
+from = "if ext(out) == \"free-fig\" {"
+to = "if ext(out) == \"free-fig\" || ext(out) == \"figcraft\" {"
+
+[[replace]]
+files = ["apps/figcraft-cli/src/files.rs"]
+mode = "text"
+from = "if ext(file) != \"free-fig\" {"
+to = "if ext(file) != \"free-fig\" && ext(file) != \"figcraft\" {"
+
+[[replace]]
+files = ["apps/figcraft-web/src/hostmode.rs"]
+mode = "text"
+from = "const DOC_EXTS: &[&str] = &[\"free-fig\", \"json\"];"
+to = "const DOC_EXTS: &[&str] = &[\"free-fig\", \"figcraft\", \"json\"];"
+
+# Save on a document opened under the old extension writes the new name beside it, by File > Save and by
+# auto-save alike, and the tab follows the new file. The old file is never written.
+[[replace]]
+files = ["crates/engine/src/cmd/file/save.rs"]
+mode = "text"
+from = "            if p.get(\"overwrite\").and_then(Value::as_bool) != Some(true) {"
+to = "            let path = figcraft_format::save_path_for(&path);\n            if p.get(\"overwrite\").and_then(Value::as_bool) != Some(true) {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/save.rs"]
+mode = "text"
+from = "        write(path, bytes)?;"
+to = "        let target = figcraft_format::save_path_for(path);\n        write(&target, bytes)?;\n        ds.path = Some(target);"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/file/save.rs"]
+contains = "        write(path, bytes)?;"
+reason = "auto-save must write a document opened under the old extension to the new name, never over the old file"
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "fig-freehold-names.rs"
+
+# What MATA's Mac build registers (not built here): both extensions open, the new one is the type's
+# (the extension list is changed above, before the URL scheme's, which has the same text).
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "application/x-figcraft"
+to = "application/x-{gui_bin}"
+
+# Old names still read, or internal, on purpose.
+[[keep]]
+path = "crates/engine/src/cmd/file/open.rs"
+contains = "\"free-fig\" | \"figcraft\""
+reason = "files saved under FigCraft's extension still open as documents"
+
+[[keep]]
+path = "crates/format/src/thumbnail.rs"
+contains = "\"free-fig\" | \"figcraft\""
+reason = "Home's recent files show the picture of a file saved under FigCraft's extension"
+
+[[keep]]
+path = "crates/ui-egui/src/open.rs"
+contains = "\"free-fig\", \"figcraft\""
+reason = "File > Open and a drop still take files saved under FigCraft's extension"
+
+[[keep]]
+path = "crates/ui-egui/src/app/files.rs"
+contains = "\"figcraft\""
+reason = "Import, Save As (a name a person types) and host saves still take FigCraft's extension"
+
+[[keep]]
+path = "crates/ui-egui/src/panels/assets_panel.rs"
+contains = "\"free-fig\", \"figcraft\""
+reason = "a library published by FigCraft can still be added"
+
+[[keep]]
+path = "apps/figcraft-cli/src/files.rs"
+contains = "\"figcraft\""
+reason = "the CLI still reads files saved under FigCraft's extension, and writes Freehold's format to a name a person gives that way"
+
+[[keep]]
+path = "apps/figcraft-web/src/hostmode.rs"
+contains = "\"free-fig\", \"figcraft\""
+reason = "the web build's host still hands over files saved under FigCraft's extension"
+
+# Plugin interfaces, read by code outside the app: kept.
+[[keep]]
+path = "crates/plugin/src/sandbox.rs"
+contains = "\"figcraft\""
+reason = "the module name plugins import their host functions from; compiled plugins name it"
+
+# Invite links: written new, FigCraft's still read; the Windows registration is Freehold Fig's own.
+[[append]]
+path = "crates/collab-net/src/invite.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::Invite;
+
+    #[test]
+    fn invites_are_written_new_and_old_links_still_read() {
+        let token = "AbCdEfGhIjKlMnOpQrStUv";
+        let i = Invite::new("192.168.1.20:47900", "0123456789abcdef", token);
+        assert!(i.link().starts_with("{gui_bin}://join?"), "{}", i.link());
+        let old = format!("{}join?host=192.168.1.20:47900&file=0123456789abcdef&token={token}", concat!("fig", "craft://"));
+        assert_eq!(Invite::parse(&old), Ok(i.clone()), "an invite the old app made still joins");
+        assert_eq!(Invite::parse(&i.link()), Ok(i));
+    }
+}
+"""
+
+[[append]]
+path = "crates/collab-net/src/links.rs"
+text = '''
+#[cfg(test)]
+mod freehold_tests {
+    #[test]
+    fn the_registered_scheme_is_freehold_figs_own() {
+        assert_eq!(super::KEY, r"Software\Classes\{gui_bin}");
+    }
+}
+'''
+
+# =====================================================================================================
+# Tests that pin the old names where a person would read them, and what stays on purpose.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/figcraft-cli/src/files.rs"]
+from = "(figcraft, json, svg,"
+to = "(free-fig, figcraft, json, svg,"
+
+[[replace]]
+files = ["apps/figcraft-cli/src/perf.rs"]
+from = "figcraft perf ("
+to = "{cli_bin} perf ("
+
+[[replace]]
+files = ["apps/figcraft/src/recovery_tests.rs", "apps/figcraft/src/recovery_online_tests.rs", "crates/ui-egui/src/save_as_tests.rs"]
+mode = "whole"
+from = "figcraft"
+to = "free-fig"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/staging_write_tests.rs", "crates/engine/src/fig_export_tests.rs", "crates/engine/src/save_format_tests.rs"]
+from = ".tmp-figcraft"
+to = ".tmp-free-fig"
+
+[[replace]]
+files = ["apps/figcraft-server/src/team_tests.rs", "apps/figcraft-web/src/query_tests.rs", "crates/ui-egui/src/online_tests.rs"]
+from = "figcraft%3A%2F%2F"
+to = "{gui_bin}%3A%2F%2F"
+
+[[replace]]
+files = ["crates/engine/src/fonts/tests.rs"]
+from = "figcraft missing a"
+to = "freehold fig missing a"
+
+[[replace]]
+files = ["crates/engine/src/fonts/tests.rs"]
+from = "figcraft refit a"
+to = "freehold fig refit a"
+
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+from = "figcraft and FIGCRAFT, figcraft"
+to = "oldname and OLDNAME, oldname"
+
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+from = "figcraft / figcraft"
+to = "oldname / oldname"
+
+[[replace]]
+files = ["crates/engine/src/tests.rs"]
+mode = "text"
+from = "\"find\": \"figcraft\""
+to = "\"find\": \"oldname\""
+
+[[keep]]
+path = "crates/engine/src/{export_bench_tests,fig_export_assets_tests,move_shortcut_tests}.rs"
+contains = "== \"figcraft\")"
+reason = "the repo's examples/ are files FigCraft saved: these tests open them, which proves old files still open"
+
+[[keep]]
+path = "crates/format/src/large_tests.rs"
+contains = "\"format\":\"figcraft\""
+reason = "a document.json as FigCraft wrote it, which must still open"
+
+[[keep]]
+path = "crates/format/src/sketch/style_tests.rs"
+contains = "{figcraft}"
+reason = "a variable's name in a test message"
+
+[[keep]]
+path = "crates/format/src/thumbnail_tests.rs"
+contains = "dir(\"figcraft\")"
+reason = "a test's temporary folder name"
+
+[[keep]]
+path = "apps/figcraft-server/src/codes.rs"
+contains = "b\"figcraft join code\\0\""
+reason = "the collaboration server's hashing salt for join codes; the server isn't shipped (FH-11), and changing it would orphan codes"
+
+[[keep]]
+path = "apps/figcraft-web/src/api.rs"
+contains = "&\"figcraft\".into()"
+reason = "the web build's `window.figcraft` scripting object, which page scripts name; the web build is out of this round"
+
+[[keep]]
+path = "apps/figcraft-web/src/host.rs"
+contains = "const APP: &str = \"figcraft\";"
+reason = "the web bridge's message prefix (figcraft:ready ...), which hosts match; the bridge is out of this round"
+
+[[keep]]
+path = "crates/**/*_tests.rs"
+contains = "r#\"(module"
+reason = "test plugins (WAT) importing the plugin interface's module \"figcraft\" and exporting figcraft_run: the plugin ABI, which compiled plugins name"
+
+[[keep]]
+path = "crates/plugin/src/tests.rs"
+contains = "\"figcraft\""
+reason = "test plugins naming the plugin ABI's module"
+
+[[keep]]
+path = "crates/plugin/src/tests.rs"
+contains = "const IMPORTS: &str = r#\""
+reason = "test plugins naming the plugin ABI's module"
+
+[[keep]]
+path = "plugins/sdk/src/lib.rs"
+contains = "wasm_import_module = \"figcraft\""
+reason = "the plugin SDK's import module: the plugin ABI, which compiled plugins name"
+
+[[keep]]
+path = "apps/figcraft-cli/src/files.rs"
+contains = "(free-fig, figcraft, json,"
+reason = "the CLI still writes Freehold's format to a name a person gives with FigCraft's extension"
+
+# The settings folder's variable follows craft-settings' rule from the folder name: FIGCRAFT_CONFIG_DIR
+# becomes FREEHOLD_FIG_CONFIG_DIR, so FigCraft's variable never moves Freehold Fig's settings.
+[[replace]]
+files = ["apps/figcraft/src/settings_dir_tests.rs"]
+from = "FIGCRAFT_CONFIG_DIR"
+to = "FREEHOLD_FIG_CONFIG_DIR"
+
+[[replace]]
+files = ["apps/figcraft-web/src/hostmode.rs"]
+from = "poster.FIGCRAFT"
+to = "poster.FREE-FIG"
+
+# Upstream's interface tests ran with its built-in collaboration server named in Preferences (the Share
+# popover offers Online then). A Freehold build has none, so their harness names a test server.
+[[replace]]
+files = ["crates/ui-egui/src/live_tests.rs"]
+mode = "text"
+from = "        s.live.install(Box::new(Mock(events.clone(), 0)));"
+to = "        // Freehold: upstream's tests ran with its built-in server in Preferences; Freehold has none.\n        s.prefs.publish_server = \"wss://share.example/\".into();\n        s.live.install(Box::new(Mock(events.clone(), 0)));"
+
+# FH-21: cargo audit must pass. zip 2's four advisories are all in extract, which nothing here calls (the
+# format crate reads entries into memory). Ignored in .cargo/audit.toml and deny.toml, and the guard fails
+# if code ever starts extracting.
+[[write]]
+path = ".cargo/audit.toml"
+template = "audit-zip3.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "the zip advisories ignored in .cargo/audit.toml and deny.toml apply once anything extracts an archive"
+
+# async-executor 1.14.0 was yanked; 1.14.1 is semver-compatible.
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+# MPL-2.0 asks that a recipient be told where the source is.
+[[append]]
+path = "NOTICE"
+text = """
+
+MPL-2.0 dependencies
+--------------------
+imbl and imbl-sized-chunks (the document model's persistent maps) and option-ext (through dirs) are
+licensed under the Mozilla Public License 2.0, unmodified. Their source is on crates.io and at
+https://github.com/jneem/imbl, https://github.com/jneem/imbl-sized-chunks and
+https://github.com/soc/option-ext. The licence is at https://mozilla.org/MPL/2.0/.
+"""
+
+# The Penpot export's manifest says what made it (no reader checks it, Penpot's or ours).
+[[replace]]
+files = ["crates/format/src/penpot/export.rs"]
+from = "figcraft/{}"
+to = "{gui_bin}/{}"
