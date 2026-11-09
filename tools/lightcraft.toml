@@ -1,0 +1,1239 @@
+# Upstream's translated READMEs; README.md itself is Freehold's (common rule).
+remove_paths = ["README.zh-hans.md", "README.zh-hant.md"]
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.20.0 lockfile moved serde_json to 1.0.154, which
+# silently disabled the rusty_json_turbo patch, and rusty_alloc to 2.4.0.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+# A comment in a source file names the PhotoCraft pull request the code was adapted from.
+[[keep]]
+path = "apps/lightcraft/src/window_gpu.rs"
+contains = "github.com/storytold/photocraft/pull/"
+reason = "a comment crediting the code's origin; comments aren't shipped"
+
+# The interface's translations are JSON catalogs, keyed by the English text: keys and values move with
+# the source strings (the common display-name rule only reaches Rust).
+[[replace]]
+files = ["crates/ui-egui/locales/*.json"]
+from = "{old_display}"
+to = "{display}"
+
+[[keep]]
+path = "SECURITY.md"
+reason = "upstream's security policy for its own releases: not shipped"
+
+[[keep]]
+path = "clean-room/**"
+reason = "the clean-room record of the CRW decoder: not shipped"
+
+[[drop_lines]]
+files = ["assets/ATTRIBUTION.md"]
+contains = "`docs/brand/"
+
+[[keep]]
+path = "assets/ATTRIBUTION.md"
+reason = "names the authors and sources of files still shipped, as their licences ask"
+
+[[keep]]
+path = "crates/engine/build.rs"
+contains = "no craft-fonts embedded"
+reason = "a build-time message naming where the optional fonts come from; never shipped"
+
+# Internal names that stay: log targets and filters (module names), GPU debug labels, a list of folder
+# names that aren't a preset group's, PhotoCraft's own Flatpak id (the editor Light starts), and the web
+# build's storage names (no web bundle this round).
+[[keep]]
+path = "crates/engine/src/logging.rs"
+contains = "lightcraft"
+reason = "log targets are module names: internal, like crate names"
+
+[[keep]]
+path = "apps/lightcraft/src/logging/tests.rs"
+contains = "lightcraft"
+reason = "log targets are module names: internal, like crate names"
+
+[[keep]]
+path = "crates/engine/src/lens_profiles.rs"
+contains = "logging::install(\"lightcraft\")"
+reason = "a test child's log target (a module name)"
+
+[[keep]]
+path = "crates/gpu/src/*.rs"
+contains = "label: Some(\"lightcraft"
+reason = "GPU debug labels, seen only in graphics debuggers"
+
+[[keep]]
+path = "apps/lightcraft/src/window_gpu.rs"
+contains = "label: Some(\"lightcraft window\")"
+reason = "a GPU debug label, seen only in graphics debuggers"
+
+[[keep]]
+path = "crates/engine/src/preset_import.rs"
+contains = "\"lightcraft\","
+reason = "folder names that aren't a preset group's name (where upstream's presets were kept); read, never written"
+
+[[keep]]
+path = "apps/lightcraft/src/editors.rs"
+contains = "ai.storyteller.photocraft"
+reason = "PhotoCraft's own Flatpak id, the external editor Light starts (another program's name)"
+
+[[keep]]
+path = "apps/lightcraft-web/**"
+contains = "lightcraft"
+reason = "the web build's storage, worker and console names: no web bundle this round"
+
+[[keep]]
+path = "apps/lightcraft-web/worker.js"
+contains = "{old_display}"
+reason = "a comment in the web build's worker: no web bundle this round"
+
+[[replace]]
+files = ["apps/lightcraft-cli/tests/it/cli.rs"]
+mode = "text"
+from = "let app_config = config.join(\"lightcraft\");"
+to = "let app_config = config.join(\"{gui_bin}\");"
+
+[[replace]]
+files = ["crates/mcp/src/tests.rs", "crates/mcp/tests/it/e2e.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"lightcraft\");"
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\");"
+
+# Upstream's developer scripts and packaging checks: never shipped, and MATA doesn't run them.
+[[keep]]
+path = "tools/**"
+reason = "developer scripts (benchmarks, the SAM 3 installer, corpus checks): not shipped"
+
+[[keep]]
+path = "packaging/check-app-specific.sh"
+reason = "upstream's packaging lint for its own bundle names; not shipped"
+
+[[keep]]
+path = "packaging/env.sh"
+contains = "storytold/craft-fonts"
+reason = "a comment naming the font repository"
+
+[[keep]]
+path = "packaging/fonts.sh"
+contains = "storytold/craft-fonts"
+reason = "where the packaging script fetches the optional fonts from; not shipped"
+
+# The build input is the craft-fonts repository, named in comments and a build-time message only.
+[[keep]]
+path = "crates/engine/build.rs"
+contains = "storytold/craft-fonts"
+reason = "where the optional font input comes from, printed at build time only (never shipped)"
+
+[[keep]]
+path = "crates/engine/src/fonts.rs"
+contains = "storytold/craft-fonts"
+reason = "a comment naming the font repository"
+
+# =====================================================================================================
+# Links. One table (crates/ui-egui/src/links.rs) feeds the Help menu, About and the top bar. Discord, the
+# website and the other ArtCraft apps go; what is left points at Freehold's help and problem-report pages.
+# =====================================================================================================
+
+[[write]]
+path = "crates/ui-egui/src/links.rs"
+template = "light-links.rs"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/menubar.rs"]
+contains = "\"app.discord\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/menubar.rs"]
+contains = "\"app.artcraft\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/menubar.rs"]
+contains = "\"app.github\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/menubar.rs"]
+contains = "\"app.website\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"app.discord\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"app.artcraft\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"app.github\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"app.website\", "
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+mode = "text"
+from = "\"app.discord\" | \"app.website\" | \"app.github\" | \"app.artcraft\" | \"app.help\" | \"app.feedback\" => {"
+to = "\"app.help\" | \"app.feedback\" => {"
+
+# The top bar's Discord button.
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/topbar.rs"]
+contains = "(\"discord\", Icon::Chat, "
+
+[[replace]]
+files = ["crates/ui-egui/src/tests/titlebar.rs"]
+mode = "text"
+from = "let right_padding = window_right - widget(&h, \"icon:discord\").right();"
+to = "let right_padding = window_right - widget(&h, \"icon:help\").right();"
+
+[[replace]]
+files = ["crates/ui-egui/src/tests/titlebar.rs"]
+mode = "text"
+from = "\"My Photos as far from the left edge as Discord is from the right\""
+to = "\"My Photos as far from the left edge as the last button is from the right\""
+
+# About: the Discord button goes, and the links name Freehold's pages.
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "            let r = crate::button::Button::new(\"Join the ArtCraft Discord\")"
+to = "            let r = crate::button::Button::new(\"Help\")"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "                .widget(\"button:aboutDiscord\")"
+to = "                .widget(\"button:aboutHelp\")"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "                .tooltip(crate::links::DISCORD)"
+to = "                .tooltip(crate::links::HELP)"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "                let _ = crate::links::open(app, crate::links::DISCORD);"
+to = "                let _ = crate::links::open(app, crate::links::HELP);"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "                (\"{display} website\", crate::links::APP_PAGE),"
+to = "                (\"Report a problem\", crate::links::FEEDBACK),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "(\"Source code on GitHub\", crate::links::GITHUB),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "(\"ArtCraft — more creative apps\", crate::links::WEBSITE),"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "            ui.label(crate::i18n::tr_format!(\"Version {} — a clean-room, pure-Rust photo library and raw developer.\", env!(\"CARGO_PKG_VERSION\")));"
+to = "            ui.label(crate::i18n::tr_format!(\"Version {} — a clean-room, pure-Rust photo library and raw developer.\", env!(\"CARGO_PKG_VERSION\")));\n            ui.label(\"{credit}\");"
+
+# Comments that name the Discord button.
+[[replace]]
+files = ["crates/ui-egui/src/icons.rs"]
+mode = "text"
+from = "/// Community chat (opens the ArtCraft Discord): a speech bubble with three dots."
+to = "/// Community chat: a speech bubble with three dots."
+
+[[replace]]
+files = ["crates/ui-egui/src/services.rs"]
+mode = "text"
+from = "/// Open a web link in the browser (Help menu, About, Discord button)."
+to = "/// Open a web link in the browser (Help menu, About)."
+
+[[replace]]
+files = ["crates/ui-egui/src/widgets/button.rs"]
+mode = "text"
+from = "/// 36 points: a page's one main action (the welcome, About's Discord link)."
+to = "/// 36 points: a page's one main action (the welcome, About's help link)."
+
+# The translations: rows whose text names ArtCraft or Discord belong to the strings removed above. One row
+# a line, never the last one, so the JSON stays whole.
+[[drop_lines]]
+files = ["crates/ui-egui/locales/*.json"]
+contains = "ArtCraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/locales/*.json"]
+contains = "Discord"
+
+# Upstream's editor hint pointed at the ArtCraft website. PhotoCraft is still the editor it looks for.
+[[replace]]
+files = ["apps/lightcraft/src/editors.rs"]
+from = "PhotoCraft isn't installed. Get it from getartcraft.com/apps/photocraft, or give where it is in Settings ▸ External Editing."
+to = "PhotoCraft isn't installed. Give where it is in Settings ▸ External Editing."
+
+# The AI-mask dialog's "how to get the model" link pointed at upstream's docs.
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/sam_model.rs"]
+from = "https://github.com/storytold/lightcraft/blob/main/docs/ai-masks.md#getting-the-model"
+to = "{help_url}"
+
+# A test's made-up release names upstream's repository.
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/updates_ui.rs"]
+from = "https://github.com/storytold/lightcraft/releases/tag/v99.0.0"
+to = "https://example.org/releases/v99.0.0"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::suite::LIGHTCRAFT"
+to = "    id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::LIGHTCRAFT"
+
+# Every craft-libs crate Light links comes from a Freehold branch. v0.20.0 pins craft-ui, craft-docpath,
+# craft-window, craft-i18n and craft-fonts-build at c5a1cbf, which is `craft-libs` (Grid's branch), so those come
+# from there. It pins craft-update at 1b34eba, whose newer API (in-app install and restart) Light's code uses,
+# so the updater comes from `craft-libs-1b34eba`, with the shared hand patch ported to it (MATA names the
+# release in a file; nothing else is asked). craft-crw (pinned at f3b62ec, the decoder's stream-end check,
+# craft-libs #472) comes from the same branch: `crates/crw` is the same at f3b62ec and 1b34eba.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs-1b34eba/crates/update" }
+craft-docpath = { path = "../craft-libs/crates/docpath" }
+craft-fonts-build = { path = "../craft-libs/crates/fonts-build" }
+craft-i18n = { path = "../craft-libs/crates/i18n" }
+craft-ui = { path = "../craft-libs/crates/ui" }
+craft-window = { path = "../craft-libs/crates/window" }
+craft-crw = { path = "../craft-libs-1b34eba/crates/crw" }
+"""
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/lightcraft/Cargo.toml"]
+from = "default-run = \"lightcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/lightcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/lightcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/lightcraft/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/lightcraft/build.rs"]
+from = "lightcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/lightcraft/build.rs"]
+mode = "whole"
+from = "lightcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["apps/lightcraft/build.rs"]
+mode = "text"
+from = ".set(\"FileDescription\", \"{display} photo library and raw developer\")"
+to = ".set(\"FileDescription\", \"{display} photo library and raw developer\")\n        .set(\"CompanyName\", \"{company}\")"
+
+# =====================================================================================================
+# What the programs call themselves, and their folders. Settings live in the display-name folder
+# (`%APPDATA%\Freehold Light`, macOS the same name) through the common rule; on Linux the folder is named
+# after the program. The default library is `~/Pictures/Freehold Light Library` (common rule), so the
+# old app's library is never opened by default.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/lightcraft/src/launch.rs"]
+from = "lightcraft — photo library + raw developer"
+to = "{gui_bin} — photo library + raw developer"
+
+[[replace]]
+files = ["apps/lightcraft/src/launch.rs"]
+from = "USAGE: lightcraft [OPTIONS]"
+to = "USAGE: {gui_bin} [OPTIONS]"
+
+[[replace]]
+files = ["apps/lightcraft/src/launch.rs", "apps/lightcraft/src/logging.rs"]
+from = "lightcraft.log"
+to = "{gui_bin}.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/launch.rs"]
+from = "lightcraft.1.log"
+to = "{gui_bin}.1.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/launch.rs"]
+from = "lightcraft.2.log"
+to = "{gui_bin}.2.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/logging.rs"]
+from = "lightcraft.{n}.log"
+to = "{gui_bin}.{n}.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/launch.rs"]
+from = "lightcraft-panics.log"
+to = "{gui_bin}-panics.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/main.rs"]
+from = "lightcraft {}"
+to = "{gui_bin} {}"
+
+[[replace]]
+files = ["apps/lightcraft/src/main.rs"]
+from = "lightcraft: unknown option `{o}`\\n\\n{HELP}"
+to = "{gui_bin}: unknown option `{o}`\\n\\n{HELP}"
+
+[[keep]]
+path = "apps/lightcraft/src/logging.rs"
+contains = "lightcraft"
+reason = "module names in log filters (`lightcraft*=info`) and the log target: internal, like crate names"
+
+[[replace]]
+files = ["crates/engine/src/config.rs"]
+mode = "whole"
+from = "lightcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/engine/src/config.rs"]
+from = "/xdg/lightcraft"
+to = "/xdg/{gui_bin}"
+
+[[replace]]
+files = ["crates/engine/src/config.rs"]
+from = "/user/.config/lightcraft"
+to = "/user/.config/{gui_bin}"
+
+# The common rule glued the portable install's data folder to the display name (code, help text, the
+# what's-new notes and their translations).
+[[replace]]
+from = "{display}Data"
+to = "{display} Data"
+
+[[replace]]
+files = ["crates/ui-egui/locales/*.json"]
+from = "{display}Data"
+to = "{display} Data"
+
+# Light marks DNGs its old writer made by a bare "LightCraft" Software tag (their CFA pattern is anchored at the
+# sensor origin). The common rule renamed the comparison, so those files would have been read wrongly: it
+# keeps comparing with the old app's name (spelled backwards, so the binary doesn't carry it). The writer
+# says "Freehold Light DNG 2", which is not that mark, as upstream's "LightCraft DNG 2" wasn't.
+[[replace]]
+files = ["crates/raw/src/dng.rs"]
+mode = "text"
+from = ".map(str::trim) == Some(\"{display}\"));"
+to = ".map(str::trim).is_some_and(|s| s.chars().rev().eq(\"tfarCthgiL\".chars())));"
+
+[[replace]]
+files = ["crates/raw/tests/it/dng.rs"]
+mode = "text"
+from = "assert_eq!(build(\"{display}\").cfa.unwrap().name(), \"GRBG\");"
+to = "assert_eq!(build(&\"tfarCthgiL\".chars().rev().collect::<String>()).cfa.unwrap().name(), \"GRBG\");"
+
+[[forbid]]
+files = ["crates/raw/src/dng.rs"]
+contains = "== Some(\"Freehold Light\")"
+reason = "DNGs the old app's writer made are marked by its own name, never Freehold's"
+
+[[forbid]]
+files = ["crates/engine/src/config.rs"]
+contains = "join(\"LightCraft\")"
+reason = "Freehold Light's settings must not sit in LightCraft's folder"
+
+# The lock note names this program: the binary is now freehold-light.
+[[replace]]
+files = ["crates/engine/src/library.rs"]
+mode = "text"
+from = "        Some(\"lightcraft\") | None => \"{display}\".into(),"
+to = "        Some(\"{gui_bin}\") | None => \"{display}\".into(),"
+
+# A user agent's product token can't hold a space, which the common rule gave it.
+[[replace]]
+files = ["crates/fetch/src/http.rs"]
+from = "User-Agent: {display}/{}"
+to = "User-Agent: FreeholdLight/{}"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/lightcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny must pass, and upstream Light has no config for it.
+[[write]]
+path = "deny.toml"
+template = "deny-lightcraft.toml"
+
+# =====================================================================================================
+# FH-21: no download without a person asking. Upstream's desktop app asks once at first start whether
+# to fetch lensfun's lens database (from raw.githubusercontent.com). Freehold doesn't ask: the download
+# is in Settings ▸ General, where a person starts it. Models (faces, denoise, SAM 3) and place names
+# already download only when a person accepts one in its dialog.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/lightcraft/src/session.rs"]
+mode = "text"
+from = "        s = s.with_default_lens_database().with_lens_auto_download();"
+to = "        // Freehold: read a lens database that is there, never offer to fetch one at start.\n        s = s.with_default_lens_database();"
+
+[[forbid]]
+files = ["apps/lightcraft/src/session.rs"]
+contains = ".with_lens_auto_download()"
+reason = "Freehold Light never offers a download at start: the lens database comes only from Settings, when a person starts it"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/settings/general.rs"]
+from = "Offer the lens database download when {display} starts"
+to = "Offer the lens database download when the app starts (not in this build)"
+
+[[append]]
+path = "apps/lightcraft/src/session.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    /// The desktop app opens a library session that will never ask to download the lens database at
+    /// start (Freehold, FH-21): the start policy then says nothing, whatever the saved answer.
+    #[test]
+    fn the_desktop_session_never_offers_a_download_at_start() {
+        let source = include_str!("session.rs");
+        let fn_start = source.find("fn open_session").expect("open_session is where the session is built");
+        let body = &source[fn_start..source[fn_start..].find("\\n}\\n").map_or(source.len(), |e| fn_start + e)];
+        assert!(!body.contains(concat!(".with_lens_", "auto_download()")), "the desktop session allows the start-up download offer again");
+        for offer in [lightcraft_engine::lensfun_download::Offer::Ask, lightcraft_engine::lensfun_download::Offer::Accepted] {
+            let start = lightcraft_engine::lensfun_download::decide(false, false, Some(std::path::PathBuf::from("lensfun")), false, offer);
+            assert_eq!(start, lightcraft_engine::lensfun_download::Start::Nothing, "{offer:?}");
+        }
+    }
+}
+"""
+
+# =====================================================================================================
+# FH-21, nothing in a file runs on open. Light has no script, macro, expression or plugin engine: presets,
+# effects, curves, templates and sidecars are data. This test fails if one is ever linked in.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "light-freehold-names.rs"
+
+[[write]]
+path = "crates/engine/tests/freehold_nothing_runs.rs"
+template = "light-nothing-runs.rs"
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Light has no token at all: anything on the machine could drive the
+# app. A web page POSTing text/plain to the port is already cut off at its first line (not JSON), but a
+# local program isn't. Same handshake as Freehold Grid, Sound, Deck, Fig and Design. The shared code is in
+# the engine, which the app and the CLI's MCP client both link.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/control_auth.rs"
+template = "light-control-auth.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod config;"
+to = "pub mod config;\npub mod control_auth;"
+
+[[replace]]
+files = ["apps/lightcraft/Cargo.toml"]
+from = "lightcraft-engine = { workspace = true, features = [\"sam\"] }"
+to = "lightcraft-engine = { workspace = true, features = [\"sam\"] }\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "use lightcraft_ui_egui::ControlRequest;"
+to = "use lightcraft_engine::control_auth;\nuse lightcraft_ui_egui::ControlRequest;"
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"
+to = """/// The secret of this run (Freehold): the one given in the token variable, else 256 random bits from
+/// the operating system, written to a file only this user can read.
+fn make_token(port: u16) -> std::io::Result<String> {
+    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(token) = chosen {
+        if token.len() < control_auth::MIN_TOKEN_LEN {
+            return Err(std::io::Error::other(format!("{} must have at least {} characters", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));
+        }
+        return Ok(token);
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!("no random numbers for the control token: {e}")))?;
+    let token = control_auth::hex(&bytes);
+    let path = control_auth::write_token_file(port, &token)?;
+    log::info!("the control token is in {}", path.display());
+    Ok(token)
+}
+
+pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"""
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "    log::info!(\"control server listening on 127.0.0.1:{port}\");"
+to = """    // Freehold: no token, no server.
+    let token: Arc<str> = match make_token(listener.local_addr().map_or(port, |a| a.port())) {
+        Ok(token) => token.into(),
+        Err(e) => {
+            log::error!("control server not started, as it has no token: {e}");
+            return rx;
+        }
+    };
+    log::info!("control server listening on 127.0.0.1:{port}");"""
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "    std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+to = "    std::thread::spawn(move || accept_loop_with(listener, tx, ctx, Some(token)));"
+
+[[forbid]]
+files = ["apps/lightcraft/src/control_server.rs"]
+contains = "std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+reason = "the app's control server must check the token on every connection"
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "fn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {"
+to = """/// Accept connections; every one's first line is checked against `token` (Freehold).
+fn accept_loop_with(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context, token: Option<Arc<str>>) {"""
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "        let _ = spawn_connection(stream, tx.clone(), ctx.clone(), Arc::clone(&open), IDLE_TIMEOUT);"
+to = "        let _ = spawn_connection_with(stream, tx.clone(), ctx.clone(), Arc::clone(&open), IDLE_TIMEOUT, token.clone());"
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "fn spawn_connection("
+to = "fn spawn_connection_with("
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = ") -> Option<std::thread::JoinHandle<()>> {"
+to = "    token: Option<Arc<str>>,\n) -> Option<std::thread::JoinHandle<()>> {"
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "/// Admit and serve one connection, releasing its slot when serving ends."
+to = """/// Upstream's tests, which aren't about the handshake.
+#[cfg(test)]
+fn spawn_connection(
+    stream: TcpStream,
+    tx: Sender<ControlRequest>,
+    ctx: egui::Context,
+    open: Arc<AtomicUsize>,
+    idle_timeout: Duration,
+) -> Option<std::thread::JoinHandle<()>> {
+    spawn_connection_with(stream, tx, ctx, open, idle_timeout, None)
+}
+
+/// Read a connection's first line, at most [`control_auth::MAX_AUTH_LINE`] bytes, a byte at a time (so
+/// nothing after it is taken from the socket before the token is checked), within `wait` (Freehold).
+fn first_line(stream: &TcpStream, wait: Duration) -> Vec<u8> {
+    let mut line = Vec::new();
+    if stream.set_read_timeout(Some(wait)).is_err() {
+        return line;
+    }
+    let mut reader = stream;
+    let mut byte = [0u8; 1];
+    while line.len() < control_auth::MAX_AUTH_LINE {
+        match reader.read(&mut byte) {
+            Ok(1) if byte[0] == b'\\n' => break,
+            Ok(1) => line.push(byte[0]),
+            _ => break,
+        }
+    }
+    line
+}
+
+/// The handshake (Freehold): `true` when `token` is `None` or the first line carries it. Either way the
+/// answer is written; a refused peer's further lines are drained and the connection closed.
+fn authenticate(stream: &TcpStream, token: Option<&str>, idle_timeout: Duration) -> bool {
+    let Some(token) = token else { return true };
+    let first = first_line(stream, idle_timeout);
+    let answer = control_auth::check_first_line(&String::from_utf8_lossy(&first), token);
+    let ok = answer.is_ok();
+    let mut out = stream;
+    if writeln!(out, "{}", answer.unwrap_or_else(|refused| refused)).and_then(|()| out.flush()).is_err() {
+        return false;
+    }
+    if !ok {
+        close_gracefully(stream);
+    }
+    ok
+}
+
+/// Admit and serve one connection, releasing its slot when serving ends."""
+
+[[replace]]
+files = ["apps/lightcraft/src/control_server.rs"]
+mode = "text"
+from = "        serve(stream, &tx, &ctx, idle_timeout);"
+to = "        if authenticate(&stream, token.as_deref(), idle_timeout) {\n            serve(stream, &tx, &ctx, idle_timeout);\n        }"
+
+[[append]]
+path = "apps/lightcraft/src/control_server.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (tx, rx) = channel::<ControlRequest>();
+        let reached = Arc::new(AtomicUsize::new(0));
+        let count = reached.clone();
+        std::thread::spawn(move || {
+            for req in rx {
+                count.fetch_add(1, Ordering::SeqCst);
+                let _ = req.reply.send(json!({"ok": true, "result": {"method": req.method}}));
+            }
+        });
+        std::thread::spawn(move || accept_loop_with(listener, tx, egui::Context::default(), Some(Arc::from("the right token, long enough"))));
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(std::net::Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"engine.commands\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("engine.commands"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
+
+# The client: `freehold-light-cli mcp --connect` (and the CLI's other `--connect` uses) send the handshake
+# when they know a token.
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "                    self.conn = Some((BufReader::new(read), s));"
+to = "                    self.conn = Some((BufReader::new(read), s));\n                    self.authenticate()?;"
+
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "    /// Send one request line and read the reply line. On failure the flag says whether the request"
+to = """    /// The control channel's handshake (Freehold), when a token is known for this address. Only to this
+    /// machine: a token never goes to another host. Without one, the app refuses the first request and
+    /// says why.
+    fn authenticate(&mut self) -> std::io::Result<()> {
+        let local = self.addr.starts_with("127.0.0.1:") || self.addr.starts_with("localhost:") || self.addr.starts_with("[::1]:");
+        let token = if local { lightcraft_engine::control_auth::client_token(&self.addr).ok() } else { None };
+        let (Some(token), Some((reader, writer))) = (token, self.conn.as_mut()) else { return Ok(()) };
+        writer.write_all(format!("{}\\n", lightcraft_engine::control_auth::auth_line(0, &token)).as_bytes())?;
+        writer.flush()?;
+        let mut reply = Vec::new();
+        reader.by_ref().take(4096).read_until(b'\\n', &mut reply)?;
+        let v: Value = serde_json::from_slice(&reply).unwrap_or(Value::Null);
+        if v.get("ok").and_then(Value::as_bool) == Some(true) {
+            return Ok(());
+        }
+        self.conn = None;
+        let why = v.get("error").and_then(Value::as_str).unwrap_or("authentication required").to_string();
+        Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, why))
+    }
+
+    /// Send one request line and read the reply line. On failure the flag says whether the request"""
+
+# =====================================================================================================
+# URL schemes move to Freehold (Tim, 2026-11-07): Light's only ones are MCP's resource addresses.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/mcp/src/**/*.rs"]
+from = "lightcraft://"
+to = "{gui_bin}://"
+
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+mode = "text"
+from = "\"serverInfo\": {\"name\": \"lightcraft\","
+to = "\"serverInfo\": {\"name\": \"{gui_bin}\","
+
+# =====================================================================================================
+# Names in saved files and Light's own file types move to Freehold (Tim, 2026-11-07 and 2026-11-08). The
+# build writes the new names and still reads the old; a file takes the new name only when a person saves
+# it, and nothing on disk is converted. `templates/light-freehold-names.rs` proves it.
+#   XMP: namespace http://ns.lightcraft.app/lc/1.0/ (prefix lc) -> http://ns.mata.network/freehold-light/1.0/
+#        (prefix fhlight); its fields (settings, flag, location, ...) keep their local names.
+#   catalog.snap "format": "lightcraft-catalog" -> "freehold-light-catalog"
+#   .lcpreset -> .free-light-preset ("lightcraft.preset" -> "freehold-light.preset")
+#   .lccurve -> .free-light-curve ("lightcraft.curvePresets" -> "freehold-light.curvePresets")
+#   .lceffect -> .free-light-effect ("lightcraft.maskEffects" -> "freehold-light.maskEffects")
+#   .lcprint -> .free-light-print ("lightcraft.printTemplate" -> "freehold-light.printTemplate")
+#   slideshow templates stay .json ("lightcraft.slideshowTemplate" -> "freehold-light.slideshowTemplate")
+# =====================================================================================================
+
+# --- XMP. Reading maps both namespaces to the one internal `lc:` key, so the rest of the code (and the
+# merge's ownership rule `lc:*`) treats an old sidecar's fields as Light's own: an old field is replaced by
+# the new one on the next write, never kept beside it. Writing uses only the new namespace and prefix.
+[[replace]]
+files = ["crates/meta/src/xmp.rs"]
+mode = "text"
+from = "pub const LC_NS: &str = \"http://ns.lightcraft.app/lc/1.0/\";"
+to = """pub const LC_NS: &str = "http://ns.mata.network/freehold-light/1.0/";
+/// The namespace URI the old app wrote its fields under. Still read (as the same `lc:` fields), never written.
+pub const OLD_LC_NS: &str = "http://ns.lightcraft.app/lc/1.0/";
+/// The prefix written for [`LC_NS`]. Readers go by the URI; inside the program the fields are `lc:<name>`.
+pub const LC_PREFIX: &str = "fhlight";"""
+
+[[replace]]
+files = ["crates/meta/src/xmp.rs"]
+mode = "text"
+from = "    (\"lc\", LC_NS),"
+to = "    (\"lc\", LC_NS),\n    // Read-only: the old app's namespace for the same fields.\n    (\"lc\", OLD_LC_NS),"
+
+[[replace]]
+files = ["crates/meta/src/xmp.rs"]
+mode = "text"
+from = "    for (p, u) in NAMESPACES.iter().skip(2).filter(|(p, _)| *p != \"crs\") {"
+to = "    for (p, u) in NAMESPACES.iter().skip(2).filter(|(p, u)| *p != \"crs\" && *u != OLD_LC_NS) {\n        let p: &str = if *u == LC_NS { LC_PREFIX } else { *p };"
+
+[[replace]]
+files = ["crates/meta/src/xmp.rs"]
+mode = "text"
+from = "            x.push_str(&format!(\"   <lc:{k}>{}</lc:{k}>\\n\", partial_escape(xml_safe(v))));"
+to = "            x.push_str(&format!(\"   <{LC_PREFIX}:{k}>{}</{LC_PREFIX}:{k}>\\n\", partial_escape(xml_safe(v))));"
+
+[[forbid]]
+files = ["crates/meta/src/xmp.rs"]
+contains = "<lc:{k}>"
+reason = "a sidecar written by Freehold Light carries its fields under the Freehold namespace's prefix"
+
+[[replace]]
+files = ["crates/meta/src/lib.rs"]
+mode = "text"
+from = "pub use xmp::{CRS_NS, LC_NS, XmpData,"
+to = "pub use xmp::{CRS_NS, LC_NS, LC_PREFIX, OLD_LC_NS, XmpData,"
+
+[[keep]]
+path = "crates/meta/src/xmp.rs"
+contains = "http://ns.lightcraft.app/lc/1.0/"
+reason = "the old app's XMP namespace, still read so its sidecars keep their edits"
+
+# --- The catalog.
+[[replace]]
+files = ["crates/catalog/src/journal.rs"]
+mode = "text"
+from = "const FORMAT: &str = \"lightcraft-catalog\";"
+to = "const FORMAT: &str = \"freehold-light-catalog\";\n/// The catalog format name the old app wrote. Still opened; the next snapshot carries [`FORMAT`].\npub const OLD_FORMAT: &str = \"lightcraft-catalog\";"
+
+[[replace]]
+files = ["crates/catalog/src/journal.rs"]
+mode = "text"
+from = "                if h.format != FORMAT {"
+to = "                if h.format != FORMAT && h.format != OLD_FORMAT {"
+
+[[keep]]
+path = "crates/catalog/src/journal.rs"
+contains = "pub const OLD_FORMAT: &str = \"lightcraft-catalog\";"
+reason = "the old app's catalog format name, still opened"
+
+[[keep]]
+path = "crates/catalog/src/tests_*.rs"
+contains = "lightcraft-catalog"
+reason = "catalogs as the old app wrote them, which must still open"
+
+[[forbid]]
+files = ["crates/catalog/src/journal.rs"]
+contains = "{OLD_FORMAT}\\\",\\\"version"
+reason = "a catalog written by Freehold Light carries the Freehold format name"
+
+# --- Develop presets.
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "pub const LCPRESET_EXT: &str = \"lcpreset\";"
+to = "pub const LCPRESET_EXT: &str = \"free-light-preset\";\n/// The extension the old app saved presets under. Still read; never written.\npub const OLD_LCPRESET_EXT: &str = \"lcpreset\";"
+
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "pub const LCPRESET_FORMAT: &str = \"lightcraft.preset\";"
+to = "pub const LCPRESET_FORMAT: &str = \"freehold-light.preset\";\n/// The `format` tag the old app wrote. Still read; never written.\npub const OLD_LCPRESET_FORMAT: &str = \"lightcraft.preset\";"
+
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "            if f.format != LCPRESET_FORMAT {"
+to = "            if f.format != LCPRESET_FORMAT && f.format != OLD_LCPRESET_FORMAT {"
+
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "    if ext == \"xmp\" || (ext != LCPRESET_EXT && text.trim_start().starts_with('<')) {"
+to = "    if ext == \"xmp\" || (ext != LCPRESET_EXT && ext != OLD_LCPRESET_EXT && text.trim_start().starts_with('<')) {"
+
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "        ext == LCPRESET_EXT || [\"xmp\", \"lrtemplate\", \"zip\", \"lmp\", \"mplumpack\", crate::cmd::mask_effect_files::EFFECT_EXT].contains(&ext.as_str())"
+to = "        ext == LCPRESET_EXT\n            || ext == OLD_LCPRESET_EXT\n            || ext == crate::cmd::mask_effect_files::OLD_EFFECT_EXT\n            || [\"xmp\", \"lrtemplate\", \"zip\", \"lmp\", \"mplumpack\", crate::cmd::mask_effect_files::EFFECT_EXT].contains(&ext.as_str())"
+
+[[replace]]
+files = ["crates/engine/src/preset_import.rs"]
+mode = "text"
+from = "if !(PRESET_EXTS.contains(&iext.as_str()) || iext == crate::presets::LCPRESET_EXT) || iext == \"zip\" {"
+to = "if !(PRESET_EXTS.contains(&iext.as_str()) || iext == crate::presets::LCPRESET_EXT || iext == crate::presets::OLD_LCPRESET_EXT) || iext == \"zip\" {"
+
+[[replace]]
+files = ["apps/lightcraft-cli/src/main.rs"]
+mode = "text"
+from = "use lightcraft_engine::presets::{LCPRESET_EXT, parse_preset_file};"
+to = "use lightcraft_engine::presets::{LCPRESET_EXT, OLD_LCPRESET_EXT, parse_preset_file};"
+
+[[replace]]
+files = ["apps/lightcraft-cli/src/main.rs"]
+mode = "text"
+from = "        ext == LCPRESET_EXT || ext == \"xmp\" ||"
+to = "        ext == LCPRESET_EXT || ext == OLD_LCPRESET_EXT || ext == \"xmp\" ||"
+
+[[keep]]
+path = "crates/engine/src/presets.rs"
+contains = "pub const OLD_LCPRESET_FORMAT: &str = \"lightcraft.preset\";"
+reason = "the old app's preset format tag, still read"
+
+# --- Mask effect presets.
+[[replace]]
+files = ["crates/engine/src/cmd/mask_effect_files.rs"]
+mode = "text"
+from = "pub const EFFECT_EXT: &str = \"lceffect\";"
+to = "pub const EFFECT_EXT: &str = \"free-light-effect\";\n/// The extension the old app saved effect presets under. Still read; never written.\npub const OLD_EFFECT_EXT: &str = \"lceffect\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/mask_effect_files.rs"]
+mode = "text"
+from = "const FILE_FORMAT: &str = \"lightcraft.maskEffects\";"
+to = "const FILE_FORMAT: &str = \"freehold-light.maskEffects\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/mask_effect_files.rs"]
+mode = "text"
+from = "        EFFECT_EXT => Some(parse_file(bytes).map(|v| v.into_iter().map(|e| (e, Vec::new())).collect())),"
+to = "        EFFECT_EXT | OLD_EFFECT_EXT => Some(parse_file(bytes).map(|v| v.into_iter().map(|e| (e, Vec::new())).collect())),"
+
+[[replace]]
+files = ["crates/engine/src/cmd/mask_effect_files.rs"]
+mode = "text"
+from = "    let named = ext_of(name) == EFFECT_EXT;"
+to = "    let named = ext_of(name) == EFFECT_EXT || ext_of(name) == OLD_EFFECT_EXT;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/mask_effect_files.rs"]
+mode = "text"
+from = "[\"lrtemplate\", EFFECT_EXT, \"xmp\", \"zip\"]"
+to = "[\"lrtemplate\", EFFECT_EXT, OLD_EFFECT_EXT, \"xmp\", \"zip\"]"
+
+[[replace]]
+files = ["crates/engine/src/cmd/preset_files.rs"]
+mode = "text"
+from = "let maybe_local = [\".lrtemplate\", \".xmp\", \".zip\", \".lceffect\"].iter().any(|x| lower.ends_with(x));"
+to = "let maybe_local = [\".lrtemplate\", \".xmp\", \".zip\", \".free-light-effect\", \".lceffect\"].iter().any(|x| lower.ends_with(x));"
+
+# --- Curve presets (the format tag isn't checked on reading, by upstream or here).
+[[replace]]
+files = ["crates/engine/src/cmd/curves.rs"]
+mode = "text"
+from = "pub const CURVE_PRESET_EXT: &str = \"lccurve\";"
+to = "pub const CURVE_PRESET_EXT: &str = \"free-light-curve\";\n/// The extension the old app saved curve presets under. Still read; never written.\npub const OLD_CURVE_PRESET_EXT: &str = \"lccurve\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/curves.rs"]
+mode = "text"
+from = "const FILE_FORMAT: &str = \"lightcraft.curvePresets\";"
+to = "const FILE_FORMAT: &str = \"freehold-light.curvePresets\";"
+
+# --- Print templates.
+[[replace]]
+files = ["crates/engine/src/print/template.rs"]
+mode = "text"
+from = "pub const FILE_EXT: &str = \"lcprint\";"
+to = "pub const FILE_EXT: &str = \"free-light-print\";\n/// The extension the old app saved print templates under. Still read; never written.\npub const OLD_FILE_EXT: &str = \"lcprint\";"
+
+[[replace]]
+files = ["crates/engine/src/print/template.rs"]
+mode = "text"
+from = "const FILE_FORMAT: &str = \"lightcraft.printTemplate\";"
+to = "const FILE_FORMAT: &str = \"freehold-light.printTemplate\";\n/// The `format` tag the old app wrote. Still read; never written.\nconst OLD_FILE_FORMAT: &str = \"lightcraft.printTemplate\";"
+
+[[replace]]
+files = ["crates/engine/src/print/template.rs"]
+mode = "text"
+from = "        if v.get(\"format\").and_then(serde_json::Value::as_str) != Some(FILE_FORMAT) {"
+to = "        if !matches!(v.get(\"format\").and_then(serde_json::Value::as_str), Some(FILE_FORMAT | OLD_FILE_FORMAT)) {"
+
+[[keep]]
+path = "crates/engine/src/print/template.rs"
+contains = "const OLD_FILE_FORMAT: &str = \"lightcraft.printTemplate\";"
+reason = "the old app's print template format tag, still read"
+
+# --- Slideshow templates (.json files; the tag inside moves).
+[[replace]]
+files = ["crates/engine/src/slide_template.rs"]
+mode = "text"
+from = "pub const FORMAT: &str = \"lightcraft.slideshowTemplate\";"
+to = "pub const FORMAT: &str = \"freehold-light.slideshowTemplate\";\n/// The `format` tag the old app wrote (and the built-in templates carry). Still read; never written.\npub const OLD_FORMAT: &str = \"lightcraft.slideshowTemplate\";"
+
+[[replace]]
+files = ["crates/engine/src/slide_template.rs"]
+mode = "text"
+from = "        Some(FORMAT) => {}"
+to = "        Some(FORMAT | OLD_FORMAT) => {}"
+
+[[keep]]
+path = "crates/engine/src/slide_template.rs"
+contains = "pub const OLD_FORMAT: &str = \"lightcraft.slideshowTemplate\";"
+reason = "the old app's slideshow template format tag, still read"
+
+[[keep]]
+path = "crates/engine/src/slideshow_templates/*.json"
+contains = "lightcraft.slideshowTemplate"
+reason = "built-in templates, read with the old tag (never written)"
+
+# --- File dialogs and drops: the new extensions first, the old still listed.
+[[replace]]
+files = ["crates/ui-egui/src/pick.rs"]
+mode = "text"
+from = "pub const PRESET_EXTENSIONS: &[&str] = &[\"lcpreset\", \"xmp\", \"lrtemplate\", \"zip\", \"dng\", \"lmp\", \"mplumpack\", \"cube\", \"dcp\", \"lceffect\"];"
+to = "pub const PRESET_EXTENSIONS: &[&str] = &[\"free-light-preset\", \"lcpreset\", \"xmp\", \"lrtemplate\", \"zip\", \"dng\", \"lmp\", \"mplumpack\", \"cube\", \"dcp\", \"free-light-effect\", \"lceffect\"];"
+
+[[replace]]
+files = ["crates/ui-egui/src/pick.rs"]
+mode = "text"
+from = "pub const CURVE_PRESET_EXTENSIONS: &[&str] = &[\"lccurve\", \"json\"];"
+to = "pub const CURVE_PRESET_EXTENSIONS: &[&str] = &[\"free-light-curve\", \"lccurve\", \"json\"];"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+mode = "text"
+from = "let name = format!(\"{}.lcpreset\", group.as_deref().unwrap_or(\"{display} Presets\"));"
+to = "let name = format!(\"{}.free-light-preset\", group.as_deref().unwrap_or(\"{display} Presets\"));"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+mode = "text"
+from = "let name = format!(\"{}.lceffect\", p.get(\"group\").and_then(Value::as_str).unwrap_or(\"Effect Presets\"));"
+to = "let name = format!(\"{}.free-light-effect\", p.get(\"group\").and_then(Value::as_str).unwrap_or(\"Effect Presets\"));"
+
+# Save dialogs in the menus: the new extension only.
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+from = "lcpreset"
+to = "free-light-preset"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+from = "lceffect"
+to = "free-light-effect"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+from = "lccurve"
+to = "free-light-curve"
+
+# The desktop file dialogs: Open lists both, Save the new one.
+[[replace]]
+files = ["apps/lightcraft/src/session.rs"]
+mode = "text"
+from = "&[\"lcpreset\", \"xmp\", \"lrtemplate\", \"zip\", \"dng\", \"lmp\", \"mplumpack\", \"cube\"],"
+to = "&[\"free-light-preset\", \"lcpreset\", \"xmp\", \"lrtemplate\", \"zip\", \"dng\", \"lmp\", \"mplumpack\", \"cube\", \"free-light-effect\", \"lceffect\"],"
+
+[[replace]]
+files = ["apps/lightcraft/src/session.rs"]
+mode = "text"
+from = "&[\"lcpreset\"])"
+to = "&[\"free-light-preset\"])"
+
+[[replace]]
+files = ["apps/lightcraft/src/session.rs"]
+mode = "text"
+from = "&[\"lccurve\", \"json\"])"
+to = "&[\"free-light-curve\", \"lccurve\", \"json\"])"
+
+[[replace]]
+files = ["apps/lightcraft/src/session.rs"]
+mode = "text"
+from = "&[\"lccurve\"])"
+to = "&[\"free-light-curve\"])"
+
+[[replace]]
+files = ["apps/lightcraft/src/session.rs"]
+mode = "text"
+from = "&[lightcraft_engine::print::template::FILE_EXT])"
+to = "&[lightcraft_engine::print::template::FILE_EXT, lightcraft_engine::print::template::OLD_FILE_EXT])"
+
+[[keep]]
+path = "apps/lightcraft/src/session.rs"
+contains = "\"lcpreset\""
+reason = "File > Import Presets still lists files saved under the old extension"
+
+[[forbid]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+contains = ".lcpreset\""
+reason = "a preset export is suggested under Freehold's extension"
+
+# Yanked versions in upstream's lockfile; the next patch releases are semver-compatible (async-executor:
+# the Linux accessibility stack; clipboard-win: the Windows clipboard behind eframe).
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
+
+# FH-21: cargo audit must pass, with the same reasoned exceptions as deny.toml.
+[[write]]
+path = ".cargo/audit.toml"
+template = "light-audit.toml"
+
+# jpeg-encoder (export) is "(MIT OR Apache-2.0) AND IJG": the IJG licence asks for this line.
+[[append]]
+path = "NOTICE"
+text = """
+
+This software is based in part on the work of the Independent JPEG Group (through the jpeg-encoder crate,
+used for JPEG export).
+"""
+# Upstream's tests of the log rotation read the numbered logs by name.
+[[replace]]
+files = ["apps/lightcraft/src/logging/tests.rs"]
+from = "lightcraft.1.log"
+to = "{gui_bin}.1.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/logging/tests.rs"]
+from = "lightcraft.2.log"
+to = "{gui_bin}.2.log"
+
+[[replace]]
+files = ["apps/lightcraft/src/logging/tests.rs"]
+from = "lightcraft.3.log"
+to = "{gui_bin}.3.log"
+
+# Upstream's test of what a snapshot looks like on disk: Freehold writes its own format name. (Its note that
+# "older builds can read new snapshots" no longer holds across the rename: LightCraft refuses a
+# freehold-light-catalog snapshot, as it refuses any newer one.)
+[[replace]]
+files = ["crates/catalog/src/tests_journal.rs"]
+mode = "text"
+from = '"{{\"format\":\"lightcraft-catalog\",\"version\":{},\"seq\":{},'
+to = '"{{\"format\":\"freehold-light-catalog\",\"version\":{},\"seq\":{},'
+
+# Upstream's tests of what an export writes name the extension: Freehold's now. (Their imports of
+# `one.lccurve`, `junk.lccurve`, `junk.lceffect` and the dropped `x.lcpreset` stay: they read old names.)
+[[replace]]
+files = ["crates/engine/src/presets.rs", "crates/ui-egui/src/pick.rs"]
+from = ".lcpreset"
+to = ".free-light-preset"
+
+[[replace]]
+files = ["crates/engine/src/tests/print.rs", "crates/ui-egui/src/tests/print.rs"]
+from = ".lcprint"
+to = ".free-light-print"
+
+[[replace]]
+files = ["crates/engine/src/tests/prefs.rs"]
+mode = "text"
+from = "assert!(path.ends_with(\".lccurve\"));"
+to = "assert!(path.ends_with(\".free-light-curve\"));"
+
+[[replace]]
+files = ["crates/engine/src/tests/prefs.rs"]
+mode = "text"
+from = "assert!(path.ends_with(\".lceffect\"));"
+to = "assert!(path.ends_with(\".free-light-effect\"));"
+
+# The translations of text naming the CLI or the app's command line (the common rules reach Rust only).
+[[replace]]
+files = ["crates/ui-egui/locales/*.json"]
+from = "lightcraft-cli"
+to = "{cli_bin}"

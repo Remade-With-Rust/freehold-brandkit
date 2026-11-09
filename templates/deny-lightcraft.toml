@@ -1,0 +1,105 @@
+# Written by brandkit, from Design's: upstream Light has none.
+# Code dependencies follow the same rule as assets: permissive licences only. Copyleft (GPL, AGPL, LGPL)
+# is never linked.
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "BSL-1.0",
+    "CC0-1.0",
+    # jpeg-encoder: "(MIT OR Apache-2.0) AND IJG". The IJG licence asks for an attribution line, which is in NOTICE.
+    "IJG",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# craft-libs comes from the Freehold branches by path, desktop and CLI alike.
+# rusty_json_turbo (Remade With Rust): the serde_json fork patched in for the whole graph.
+allow-git = [
+    # The reviewed egui 0.37 and winit 0.30.13 fork revisions (immutable pins in Cargo.toml).
+    "https://github.com/storytold/egui",
+    "https://github.com/storytold/winit",
+    "https://github.com/Remade-With-Rust/rusty_json_turbo",
+]
+
+[advisories]
+yanked = "warn"
+ignore = [
+    # zvariant, zbus_names and zvariant_derive are unmaintained (no vulnerability, and no fixed
+    # release to move to). They reach the tree as the D-Bus stack behind `accesskit_unix` ->
+    # `atspi` (Linux accessibility) and Light's own Linux appearance reader.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; Linux D-Bus stack" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; Linux D-Bus stack" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; Linux D-Bus stack" },
+    # zip 7 reaches the tree only through candle-core (the SAM 3 model for AI masks), which reads .npz/.pth
+    # members into memory with ZipArchive and never calls extract, where all four advisories are (checked in
+    # candle-core 0.9.2's source). Light's own crates don't use zip; craft-update's zip 9 is fixed.
+    { id = "RUSTSEC-2026-0367", reason = "zip 7 extract only, never called (candle-core reads members)" },
+    { id = "RUSTSEC-2026-0368", reason = "zip 7 extract only, never called (candle-core reads members)" },
+    { id = "RUSTSEC-2026-0369", reason = "zip 7 extract only, never called (candle-core reads members)" },
+    { id = "RUSTSEC-2026-0429", reason = "zip 7 extract only, never called (candle-core reads members)" },
+    # lightcraft-fetch, the pure-Rust HTTPS client for the downloads a person starts (face, denoise and SAM 3
+    # models, lensfun's lens database, GeoNames place names), uses rustls-rustcrypto 0.0.2-alpha, the newest
+    # there is, which pins rustls-webpki 0.102, rsa 0.9 and crypto-bigint 0.5: no semver-compatible fixed release.
+    # Nothing downloads unless a person starts it (Freehold doesn't even ask at start). Models and the lens
+    # database are checked against pinned sizes and SHA-256 after download, so a forged certificate can't
+    # change what is installed; GeoNames' dump and SAM 3's two tokenizer files aren't pinned and rely on the
+    # TLS check these advisories weaken (an open decision for mata/Tim). The client never decrypts with an RSA
+    # private key (Marvin is a server-side attack) and loads no CRLs.
+    { id = "RUSTSEC-2026-0049", reason = "rustls-webpki 0.102 CRL matching: no CRLs are loaded; opt-in downloads" },
+    { id = "RUSTSEC-2026-0098", reason = "rustls-webpki 0.102 name constraints: opt-in downloads, models and lens data hash-pinned" },
+    { id = "RUSTSEC-2026-0099", reason = "rustls-webpki 0.102 name constraints: opt-in downloads, models and lens data hash-pinned" },
+    { id = "RUSTSEC-2026-0104", reason = "rustls-webpki 0.102 CRL parsing panic: no CRLs are parsed" },
+    { id = "RUSTSEC-2026-0382", reason = "rustls-webpki 0.102 distrusted intermediates: opt-in downloads, models and lens data hash-pinned" },
+    { id = "RUSTSEC-2023-0071", reason = "rsa Marvin attack is on RSA decryption with a private key; the TLS client never does that" },
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 timing: through rustls-rustcrypto, no fixed 0.5 release; opt-in downloads only" },
+    # Unmaintained, no flaw reported: paste (a compile-time macro, through faer for AI Denoise) and ttf-parser
+    # (through ab_glyph, export watermarks).
+    { id = "RUSTSEC-2024-0436", reason = "paste unmaintained, compile time only; through faer (AI Denoise)" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser unmaintained, no flaw; through ab_glyph (export watermarks)" },
+]
+
+# egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences, attributed as
+# dependency-bundled assets.
+[[licenses.exceptions]]
+crate = "epaint_default_fonts"
+allow = ["OFL-1.1", "Ubuntu-font-1.0"]
+
+# lightcraft-fetch's TLS (rustls-rustcrypto) uses webpki-roots' CA bundle, and craft-update's (ureq ->
+# rustls-platform-verifier) carries webpki-root-certs; both CDLA-Permissive-2.0 data.
+# craft-update's TLS (ureq -> rustls-platform-verifier) carries this CA bundle, CDLA-Permissive-2.0 data.
+# The updater asks nobody in Freehold builds unless MATA names a release (craft-libs' Freehold seam).
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
+
+# libfuzzer-sys (NCSA, permissive) comes in only with rav1e's fuzzing feature, which cargo deny's all-features
+# graph turns on; the programs don't build it.
+[[licenses.exceptions]]
+crate = "libfuzzer-sys"
+allow = ["NCSA"]
+
+[[licenses.exceptions]]
+crate = "webpki-root-certs"
+allow = ["CDLA-Permissive-2.0"]

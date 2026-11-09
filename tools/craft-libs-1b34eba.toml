@@ -1,0 +1,7 @@
+# The revision LightCraft v0.20.0 pins for craft-update (and craft-crw at f3b62ec, an ancestor whose
+# `crates/crw` is the same here). Light's code uses this updater's newer API (in-app install and
+# restart), so the older `craft-libs` branch doesn't build with it. The hand patch is the shared one
+# (FH-14), cherry-picked onto this revision and ported to its updater; see the hand patch commit.
+[repo]
+library = true
+base = "1b34eba41e62138fc2438d2734523b302840b45d"
