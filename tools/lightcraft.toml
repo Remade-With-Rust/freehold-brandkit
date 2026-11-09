@@ -1237,3 +1237,34 @@ to = "assert!(path.ends_with(\".free-light-effect\"));"
 files = ["crates/ui-egui/locales/*.json"]
 from = "lightcraft-cli"
 to = "{cli_bin}"
+
+# Help ▸ What's New compiles in upstream's `docs/whats-new.md`, which brandkit doesn't edit (docs/** is
+# excluded). Freehold's copy sits beside the code: the same notes under the new names (generated from
+# v0.20.0's file; its translations in the JSON catalogs follow the same renames above).
+[[write]]
+path = "crates/ui-egui/src/whats-new.md"
+template = "light-whats-new.md"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "include_str!(\"../../../docs/whats-new.md\")"
+to = "include_str!(\"whats-new.md\")"
+
+[[forbid]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+contains = "docs/whats-new.md\")"
+reason = "upstream's What's New names the old app; the app compiles in Freehold's copy"
+
+# Edit In looks for PhotoCraft, another program, under its own Flatpak id on Linux.
+[[binary_allow]]
+text = "ai.storyteller.photocraft"
+reason = "PhotoCraft's own Flatpak id: the external editor Light starts (another program's name)"
+
+# Upstream's print-template test checks the tag an export writes: Freehold's now. (Its import of a file
+# carrying the old tag, `bad.free-light-print`, is left: it still reads the old name.)
+[[replace]]
+files = ["crates/engine/src/tests/print.rs"]
+mode = "text"
+from = '(Some("lightcraft.printTemplate"), Some(1), Some("Proofs"))'
+to = '(Some("freehold-light.printTemplate"), Some(1), Some("Proofs"))'

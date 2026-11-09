@@ -152,7 +152,12 @@ fn presets_are_exported_as_free_light_preset_and_old_lcpreset_files_import() {
     let r = s.execute("preset.export", &json!({"path": src.join("Again").to_string_lossy(), "group": "Mine"})).unwrap();
     let again = std::fs::read_to_string(r["path"].as_str().unwrap()).unwrap();
     assert!(again.contains("Older") && again.contains("\"freehold-light.preset\"") && !again.contains(concat!("light", "craft.preset")), "{again}");
-    assert_eq!(lightcraft_engine::presets::expand_preset_paths(&[old.to_string_lossy().into_owned()]).len(), 1, "an old preset file is still found in a folder");
+    // A folder of presets: the old app's file in it is still found.
+    let pack = src.join("pack");
+    std::fs::create_dir_all(&pack).unwrap();
+    std::fs::copy(&old, pack.join("Pack.lcpreset")).unwrap();
+    let found = lightcraft_engine::presets::expand_preset_paths(&[pack.to_string_lossy().into_owned()]);
+    assert_eq!(found.len(), 1, "an old preset file is still found in a folder: {found:?}");
     let _ = std::fs::remove_dir_all(&src);
     let _ = std::fs::remove_dir_all(&lib);
 }
