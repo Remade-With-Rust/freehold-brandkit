@@ -928,3 +928,58 @@ version = "1.14.1"
 [[lock_update]]
 name = "tokio"
 version = "1.54.1"
+
+# A photo album remembers its settings in the slide's own data, saved in the file: written new, read old.
+[[replace]]
+files = ["crates/engine/src/cmd/insert/album.rs", "crates/engine/src/cmd/insert/icon_and_picture_tests.rs"]
+from = "deckcraft-album:"
+to = "{gui_bin}-album:"
+
+[[replace]]
+files = ["crates/engine/src/cmd/insert/album.rs"]
+mode = "text"
+from = "let rest = raw.strip_prefix(\"{gui_bin}-album:\")?;"
+to = "let rest = raw.strip_prefix(\"{gui_bin}-album:\").or_else(|| raw.strip_prefix(OLD_ALBUM_MARK))?;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/insert/album.rs"]
+mode = "text"
+from = "ext.starts_with(\"{gui_bin}-album:\")"
+to = "ext.starts_with(\"{gui_bin}-album:\") || ext.starts_with(OLD_ALBUM_MARK)"
+
+[[replace]]
+files = ["crates/engine/src/cmd/insert/album.rs"]
+mode = "text"
+from = "fn parse_album_mark(raw: &str) -> Option<AlbumMark> {"
+to = """/// The album mark DeckCraft wrote. Still read, never written.
+const OLD_ALBUM_MARK: &str = "deckcraft-album:";
+
+fn parse_album_mark(raw: &str) -> Option<AlbumMark> {"""
+
+[[append]]
+path = "crates/engine/src/cmd/insert/album.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    #[test]
+    fn an_album_deckcraft_marked_still_reads_and_a_new_one_says_freehold() {
+        let old = parse_album_mark(concat!("deck", "craft-album:7;layout=4;frame=simple;captions=1;gray=0;theme=")).expect("old mark");
+        assert_eq!((old.id, old.layout.as_str(), old.captions), (7, "4", true));
+        assert_eq!(parse_album_mark("freehold-deck-album:9").map(|m| m.id), Some(9));
+        assert!(parse_album_mark("someone-else-album:9").is_none());
+    }
+}
+"""
+
+[[keep]]
+path = "crates/engine/src/cmd/insert/album.rs"
+contains = "const OLD_ALBUM_MARK: &str = \"deckcraft-album:\";"
+reason = "the album mark DeckCraft saved in a slide, read so its albums stay editable; never written"
+
+# Linux's spelling dictionaries folder (macOS and Windows take the display name from the common rule).
+[[replace]]
+files = ["crates/engine/src/spell.rs"]
+from = "deckcraft/dictionaries"
+to = "{data_folder}/dictionaries"
