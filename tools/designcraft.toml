@@ -1,0 +1,1285 @@
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.18.0 lockfile moved serde_json to 1.0.154, which
+# silently disabled the rusty_json_turbo patch; the others are the house lock's.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
+
+# Upstream's notes on where its own assets came from, and comments in a packaging script: not shipped.
+[[keep]]
+path = "ASSETS.md"
+reason = "where upstream's shipped assets came from and who made them, which their licences ask us to say"
+
+[[keep]]
+path = "packaging/macos/package.sh"
+contains = "storytold/"
+reason = "a comment naming upstream issues; the script isn't shipped"
+
+# The hyphenation patterns were made by upstream's contributors and released by them (CC0-1.0); the file
+# says so in its header, and the code skips comment lines.
+[[keep]]
+path = "assets/hyphenation/en-us.pat"
+contains = "{old_display}"
+reason = "names the authors of the patterns, as the CC0 release does"
+
+# =====================================================================================================
+# Links. One table (crates/engine/src/links.rs) feeds About, the start screen, the Help menu, the CLI and
+# MCP. Discord, the website and the other ArtCraft apps go; what is left points at Freehold's help and
+# problem-report pages.
+# =====================================================================================================
+
+# Longest first: each rule sees what the one before it left.
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com/apps/designcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://getartcraft.com"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://discord.gg/artcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://github.com/storytold/designcraft/issues"
+to = "{report_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+from = "https://github.com/storytold/designcraft"
+to = "{report_url}"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+mode = "text"
+from = "pub const APP: &str = \"designcraft\";"
+to = "pub const APP: &str = \"{gui_bin}\";"
+
+[[drop_lines]]
+files = ["crates/engine/src/links.rs"]
+contains = "\"discord\": DISCORD,"
+
+[[drop_lines]]
+files = ["crates/engine/src/links.rs"]
+contains = "\"discord\" => DISCORD,"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+mode = "text"
+from = "        assert!(APP_PAGE.ends_with(&format!(\"/apps/{APP}\")));"
+to = "        assert!(!APP.is_empty() && APP_PAGE.starts_with(\"https://\"));"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+mode = "text"
+from = "        assert!(GITHUB.ends_with(&format!(\"/storytold/{APP}\")));"
+to = "        assert!(GITHUB.starts_with(\"https://\"));"
+
+[[replace]]
+files = ["crates/engine/src/links.rs"]
+mode = "text"
+from = "        for k in [\"discord\", \"website\", \"appPage\", \"github\", \"issues\"] {"
+to = "        assert!(get(concat!(\"dis\", \"cord\")).is_none());\n        for k in [\"website\", \"appPage\", \"github\", \"issues\"] {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/inspect.rs"]
+from = "Community & Project Links"
+to = "Help Links"
+
+[[replace]]
+files = ["crates/engine/src/cmd/inspect.rs"]
+from = "{} → {discord, website, appPage, github, issues} (ArtCraft Discord, website, {display} page and repository)"
+to = "{} → {website, appPage, github, issues} (Freehold's help page, and where to report a problem)"
+
+# The CLI: its usage footer and `links`.
+[[drop_lines]]
+files = ["apps/designcraft-cli/src/main.rs", "crates/mcp/src/server.rs"]
+contains = "designcraft_engine::links::DISCORD,"
+
+[[replace]]
+files = ["apps/designcraft-cli/src/main.rs"]
+from = "\\nCommunity: {}  ·  {}  ·  {}"
+to = "\\nHelp: {}  ·  Problems: {}"
+
+[[replace]]
+files = ["apps/designcraft-cli/src/main.rs"]
+mode = "text"
+from = "use designcraft_engine::links::{APP_PAGE, DISCORD, GITHUB, ISSUES, WEBSITE};"
+to = "use designcraft_engine::links::{APP_PAGE, ISSUES};"
+
+[[replace]]
+files = ["apps/designcraft-cli/src/main.rs"]
+from = "Discord   {DISCORD}\\nWebsite   {WEBSITE}\\nApp page  {APP_PAGE}\\nGitHub    {GITHUB}\\nIssues    {ISSUES}"
+to = "Help      {APP_PAGE}\\nProblems  {ISSUES}"
+
+# MCP.
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+from = "{INSTRUCTIONS} Backend: {}. Community: {} (Discord), {} (app page), {} (source). The `app.links` command returns these links."
+to = "{INSTRUCTIONS} Backend: {}. Help: {}. Problem reports: {}. The `app.links` command returns these links."
+
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+mode = "text"
+from = "\"serverInfo\": {\"name\": \"designcraft\","
+to = "\"serverInfo\": {\"name\": \"{gui_bin}\","
+
+[[replace]]
+files = ["crates/mcp/src/tests.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"designcraft\""
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\""
+
+# The interface: About, the start screen, the app bar and the Help menu. The Discord buttons go (their
+# blocks are left empty), the links name Freehold's pages, and the row of other ArtCraft apps is empty.
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+from = "Part of the ArtCraft suite of open creative tools."
+to = "{credit}"
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "            if discord_button(ui, crate::i18n::tr(&app.ui.language, \"Join the ArtCraft Discord\"), vec2(300.0, 40.0)) {"
+to = "            {"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/about.rs"]
+contains = "open = Some(\"discord\");"
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "crate::i18n::tr(&app.ui.language, \"discord.gg/artcraft — help, feedback and show-and-tell\")"
+to = "\"{help_url}\""
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "[(\"{display} page\", \"appPage\"), (\"GitHub\", \"github\"), (\"getartcraft.com\", \"website\"), (\"Report an issue\", \"issues\")]"
+to = "[(\"Help\", \"appPage\"), (\"Report an issue\", \"issues\")]"
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "pub const SIBLINGS: &[(&str, &str, &str)] = &["
+to = "pub const SIBLINGS: &[(&str, &str, &str)] = &[];\n/// Upstream's other apps, which Freehold doesn't link to.\n#[allow(dead_code)]\nconst UPSTREAM_SIBLINGS: &[(&str, &str, &str)] = &["
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "egui::RichText::new(crate::i18n::tr(&app.ui.language, \"More ArtCraft apps\")).font(semibold(12.0)).color(t.text_strong),"
+to = "egui::RichText::new(\"\").font(semibold(12.0)).color(t.text_strong),"
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+from = "artcraft_mark"
+to = "freehold_mark"
+
+# The ArtCraft mark is drawn in code, from the outline in upstream's brand folder: a trademark, which
+# NOTICE says is gone. A plain square stands in until Freehold's icons exist (a placeholder in brand.toml).
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "const MARK_PATH: &str = \"M104.28,49.49L81.55,0h-31.23l-3.17,4.76L14.75,53.63,0,75.85l21.55,21.55,63.79-36.94,16.99,37.04,14.01-21.74-12.06-26.27ZM32.89,65.66l32.42-48.87,10.91,23.77-43.32,25.09Z\";"
+to = "/// Freehold: a plain rounded square in the same frame, standing in for the mark.\nconst MARK_PATH: &str = \"M18.17,-1.25h80a10,10,0,0,1,10,10v80a10,10,0,0,1,-10,10h-80a10,10,0,0,1,-10,-10v-80a10,10,0,0,1,10,-10Z\";"
+
+[[forbid]]
+files = ["crates/ui-egui/src/about.rs"]
+contains = "M104.28,49.49"
+reason = "the ArtCraft mark is a trademark; NOTICE says it was removed from this build"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+from = "Join the ArtCraft community"
+to = "Help and problem reports"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+from = "Get help, share your layouts and shape what we build next."
+to = "Guides for {display}, and where to report a problem."
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+mode = "text"
+from = "[(\"{display} page\", \"help.appPage\"), (\"GitHub\", \"help.github\"), (\"getartcraft.com\", \"help.website\")]"
+to = "[(\"Help\", \"help.appPage\"), (\"Report an issue\", \"help.issues\")]"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+contains = "let label = crate::i18n::tr(&app.ui.language, \"Join our Discord\");"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+mode = "text"
+from = "let button = crate::about::discord_button_size(ui.ctx(), label, BUTTON);"
+to = "let button = egui::Vec2::ZERO;\n            let _ = BUTTON;"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+mode = "text"
+from = "                if crate::about::discord_button(ui, label, BUTTON) {"
+to = "                {"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs", "crates/ui-egui/src/chrome/app_bar.rs"]
+contains = "let _ = app.run(\"help.discord\", json!({}));"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/chrome/app_bar.rs"]
+contains = "// Always one click away: the ArtCraft community Discord."
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/app_bar.rs"]
+mode = "text"
+from = "                            if crate::about::discord_button(ui, \"Discord\", vec2(78.0, 22.0)) {"
+to = "                            {"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+contains = "command: \"help.discord\" },"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"help.discord\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"help.github\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"help.website\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+contains = "(\"help.app\", "
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+from = "{display} Website…"
+to = "{display} Help…"
+
+# Upstream's test that every Swedish menu label is translated: the renamed Help item keeps its row.
+[[replace]]
+files = ["crates/ui-egui/src/i18n/sv.rs"]
+mode = "text"
+from = "(\"{display} Website…\", \"{display}s webbplats…\"),"
+to = "(\"{display} Help…\", \"Hjälp för {display}…\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+from = "{} — opens https://getartcraft.com/apps/designcraft"
+to = "{} — opens Freehold's help page"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+from = "{} — opens the GitHub issue tracker"
+to = "{} — opens the page for reporting a problem"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tables.rs"]
+contains = "\"ui:help.discord\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tables.rs"]
+contains = "\"ui:help.github\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tables.rs"]
+contains = "\"ui:help.website\","
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/tests.rs"]
+mode = "text"
+from = "assert!(ids.contains(&\"help.discord\") && ids.contains(&\"help.github\"), \"{ids:?}\");"
+to = "assert!(ids.contains(&\"help.appPage\") && ids.contains(&\"help.issues\"), \"{ids:?}\");"
+
+# help.app opened another ArtCraft app's page; with no such pages it opens Freehold's help.
+[[replace]]
+files = ["crates/ui-egui/src/menus/run.rs"]
+mode = "text"
+from = "let url = format!(\"{}/apps/{slug}\", designcraft_engine::links::WEBSITE);"
+to = "let url = designcraft_engine::links::WEBSITE.to_string();"
+
+[[replace]]
+files = ["crates/ui-egui/src/about.rs"]
+mode = "text"
+from = "let url = format!(\"{}/apps/{slug}\", links::WEBSITE);"
+to = "let url = format!(\"{}#{slug}\", links::WEBSITE);"
+
+# The translations: rows whose text names ArtCraft or Discord belong to the strings removed above. The
+# per-language catalogs have one row a line and lose them; the shared table spans lines, so its rows stay
+# and stop naming either (no code asks for them any more).
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/ar.rs", "crates/ui-egui/src/i18n/cs.rs", "crates/ui-egui/src/i18n/de.rs", "crates/ui-egui/src/i18n/fr.rs", "crates/ui-egui/src/i18n/hu.rs", "crates/ui-egui/src/i18n/it.rs", "crates/ui-egui/src/i18n/ja.rs", "crates/ui-egui/src/i18n/ka.rs", "crates/ui-egui/src/i18n/pl.rs", "crates/ui-egui/src/i18n/pt_br.rs", "crates/ui-egui/src/i18n/ru.rs", "crates/ui-egui/src/i18n/sv.rs", "crates/ui-egui/src/i18n/uk.rs"]
+contains = "ArtCraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/ar.rs", "crates/ui-egui/src/i18n/cs.rs", "crates/ui-egui/src/i18n/de.rs", "crates/ui-egui/src/i18n/fr.rs", "crates/ui-egui/src/i18n/hu.rs", "crates/ui-egui/src/i18n/it.rs", "crates/ui-egui/src/i18n/ja.rs", "crates/ui-egui/src/i18n/ka.rs", "crates/ui-egui/src/i18n/pl.rs", "crates/ui-egui/src/i18n/pt_br.rs", "crates/ui-egui/src/i18n/ru.rs", "crates/ui-egui/src/i18n/sv.rs", "crates/ui-egui/src/i18n/uk.rs"]
+contains = "Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/ar.rs", "crates/ui-egui/src/i18n/cs.rs", "crates/ui-egui/src/i18n/de.rs", "crates/ui-egui/src/i18n/fr.rs", "crates/ui-egui/src/i18n/hu.rs", "crates/ui-egui/src/i18n/it.rs", "crates/ui-egui/src/i18n/ja.rs", "crates/ui-egui/src/i18n/ka.rs", "crates/ui-egui/src/i18n/pl.rs", "crates/ui-egui/src/i18n/pt_br.rs", "crates/ui-egui/src/i18n/ru.rs", "crates/ui-egui/src/i18n/sv.rs", "crates/ui-egui/src/i18n/uk.rs"]
+contains = "discord.gg/artcraft"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/table.rs"]
+from = "discord.gg/artcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/table.rs"]
+from = "ArtCraft"
+to = "{suite}"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/table.rs"]
+from = "Discord"
+to = "{suite}"
+
+# A test's made-up release names upstream's repository.
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "https://github.com/storytold/designcraft/releases/tag/v99.0.0"
+to = "https://example.org/releases/v99.0.0"
+
+# The error that ends the app on a graphics failure pointed at upstream's README.
+[[replace]]
+files = ["apps/designcraft/src/gpu.rs"]
+from = "to choose a graphics adapter or backend, see https://github.com/storytold/designcraft/blob/main/README.md#graphics-backend-and-processor"
+to = "to choose a graphics adapter or backend, see {help_url}"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "..craft_update::suite::DESIGNCRAFT"
+to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::DESIGNCRAFT"
+
+# Every craft-libs crate Design links comes from a Freehold branch: the updater from `craft-libs` (Grid's
+# c5a1cbf, the seam), craft-dialogs from the same branch (v0.18.0 pins 1a11a48, which that branch
+# contains; `crates/dialogs` is the same at both), and the rest from `craft-libs-92d392c`, the revision
+# v0.18.0 pins for them. The PDF crates upstream patches in from craft-libs' vendor folder by git come
+# from the same branch by path, so no git source at 92d392c is left.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs/crates/update" }
+craft-dialogs = { path = "../craft-libs/crates/dialogs" }
+craft-atomic = { path = "../craft-libs-92d392c/crates/atomic" }
+craft-cms = { path = "../craft-libs-92d392c/crates/cms" }
+craft-docpath = { path = "../craft-libs-92d392c/crates/docpath" }
+craft-fonts-build = { path = "../craft-libs-92d392c/crates/fonts-build" }
+craft-i18n = { path = "../craft-libs-92d392c/crates/i18n" }
+craft-keymap = { path = "../craft-libs-92d392c/crates/keymap" }
+craft-pdf = { path = "../craft-libs-92d392c/crates/pdf" }
+craft-prepress = { path = "../craft-libs-92d392c/crates/prepress" }
+craft-print = { path = "../craft-libs-92d392c/crates/print" }
+craft-ui = { path = "../craft-libs-92d392c/crates/ui" }
+craft-window = { path = "../craft-libs-92d392c/crates/window" }
+"""
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "krilla = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.8.2\" }"
+to = "krilla = { path = \"../craft-libs-92d392c/vendor/krilla\", version = \"=0.8.2\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.7.1\" }"
+to = "hayro = { path = \"../craft-libs-92d392c/vendor/hayro\", version = \"=0.7.1\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-interpret = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.7.0\" }"
+to = "hayro-interpret = { path = \"../craft-libs-92d392c/vendor/hayro-interpret\", version = \"=0.7.0\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-syntax = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.7.2\" }"
+to = "hayro-syntax = { path = \"../craft-libs-92d392c/vendor/hayro-syntax\", version = \"=0.7.2\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-jbig2 = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.3.0\" }"
+to = "hayro-jbig2 = { path = \"../craft-libs-92d392c/vendor/hayro-jbig2\", version = \"=0.3.0\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-cmap = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.1.0\" }"
+to = "hayro-cmap = { path = \"../craft-libs-92d392c/vendor/hayro-cmap\", version = \"=0.1.0\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-postscript = { git = \"https://github.com/storytold/craft-libs\", rev = \"92d392cff132eaf53e13afff77f38b5c11b73aa0\", version = \"=0.1.0\" }"
+to = "hayro-postscript = { path = \"../craft-libs-92d392c/vendor/hayro-postscript\", version = \"=0.1.0\" }"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/designcraft/Cargo.toml"]
+from = "default-run = \"designcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/designcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/designcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/designcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/designcraft/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/designcraft/build.rs"]
+from = "designcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/designcraft/build.rs"]
+mode = "whole"
+from = "designcraft"
+to = "{gui_bin}"
+
+# =====================================================================================================
+# What the programs call themselves, and their folders. Settings and recovery data live in the display-name
+# folder (`%APPDATA%\Freehold Design`, macOS the same name) through the common rule; on Linux the folder
+# is named after the program.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/designcraft/src/main.rs"]
+from = "designcraft {}"
+to = "{gui_bin} {}"
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+from = "designcraft: control server failed to bind 127.0.0.1:{port}: {e}"
+to = "{gui_bin}: control server failed to bind 127.0.0.1:{port}: {e}"
+
+[[replace]]
+files = ["apps/designcraft/src/logging.rs"]
+from = "designcraft.log"
+to = "{gui_bin}.log"
+
+[[replace]]
+files = ["apps/designcraft/src/logging.rs"]
+from = "designcraft.{n}.log"
+to = "{gui_bin}.{n}.log"
+
+[[replace]]
+files = ["apps/designcraft/src/logging.rs"]
+mode = "text"
+from = "dir.join(\"designcraft."
+to = "dir.join(\"{gui_bin}."
+
+[[replace]]
+files = ["apps/designcraft/src/main.rs"]
+from = "designcraft: couldn't preserve documents on exit: {e}"
+to = "{gui_bin}: couldn't preserve documents on exit: {e}"
+
+[[keep]]
+path = "apps/designcraft/src/logging.rs"
+contains = "designcraft"
+reason = "module names in log filters (`designcraft*=info`): internal, like crate names"
+
+[[replace]]
+files = ["apps/designcraft/src/profile.rs"]
+mode = "whole"
+from = "designcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["apps/designcraft/src/profile.rs"]
+from = "/xdg-config/designcraft"
+to = "/xdg-config/{gui_bin}"
+
+[[replace]]
+files = ["apps/designcraft/src/profile.rs"]
+from = "/user/.config/designcraft"
+to = "/user/.config/{gui_bin}"
+
+# The common rule glued the portable install's data folder to the display name.
+[[replace]]
+files = ["apps/designcraft/src/profile.rs"]
+from = "{display}Data"
+to = "{display} Data"
+
+[[replace]]
+files = ["crates/engine/src/recovery.rs"]
+from = "designcraft/recovery"
+to = "{gui_bin}/recovery"
+
+[[forbid]]
+files = ["apps/designcraft/src/profile.rs", "crates/engine/src/recovery.rs"]
+contains = "join(\"DesignCraft\")"
+reason = "Freehold Design's settings and recovery data must not sit in DesignCraft's folder"
+
+# An internal marker the PDF exporter puts in an optional-content dictionary and takes out again: a PDF
+# name can't hold a space, which the common rule gave it.
+[[replace]]
+files = ["crates/pdf/src/optional_content.rs", "crates/pdf/src/registration_tests.rs"]
+from = "{display}HiddenOCG"
+to = "FreeholdDesignHiddenOCG"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/designcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny must pass, and upstream Design has no config for it.
+[[write]]
+path = "deny.toml"
+template = "deny-designcraft.toml"
+
+# FH-21: cargo audit must pass. zip 3's four advisories are all in extract, which nothing here calls (the
+# format crates read entries into memory). Ignored in .cargo/audit.toml and deny.toml, and the guard fails
+# if code ever starts extracting.
+[[write]]
+path = ".cargo/audit.toml"
+template = "audit-zip3.toml"
+
+# The crates and files that use zip (Design's own `Story::extract` is another thing).
+[[forbid]]
+files = ["crates/epub/**/*.rs", "crates/format/**/*.rs", "crates/idml/**/*.rs", "crates/pptx/**/*.rs", "crates/textimport/**/*.rs", "crates/engine/src/cmd/export/formats.rs", "crates/engine/src/cmd/file_info.rs", "crates/engine/src/cmd/interchange.rs", "crates/engine/src/cmd/links.rs", "crates/engine/src/cmd/media.rs", "crates/engine/src/cmd/place_text.rs", "crates/engine/src/cmd/text/edit.rs", "crates/ui-egui/src/app/files.rs", "crates/ui-egui/src/panels/typography.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "the zip advisories ignored in .cargo/audit.toml and deny.toml apply once anything extracts an archive"
+
+# =====================================================================================================
+# FH-21, nothing in a file runs on open. Design's only automation is its command scripts, which run when a
+# person runs them (Scripts panel's Run, the CLI's `script`, MCP). Upstream behaves the same; these tests
+# count frames made by a script's steps, so they fail if that ever changes.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/tests/freehold_nothing_runs.rs"
+template = "design-nothing-runs.rs"
+
+[[append]]
+path = "crates/ui-egui/src/panels/library.rs"
+text = """
+#[cfg(test)]
+mod freehold_nothing_runs_tests {
+    use super::*;
+
+    /// Scripts › Load… adds a script to the list and runs nothing; Run does (Freehold, FH-21).
+    #[test]
+    fn loading_a_script_runs_nothing_and_run_does() {
+        let text = "frame.create {\\"rect\\": [72, 72, 172, 172]}\\nframe.create {\\"rect\\": [200, 72, 300, 172]}\\n";
+        let mut app = DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
+        app.session.execute("file.new", &json!({})).unwrap();
+        app.services.read = Some(Box::new(move |_| Ok(text.as_bytes().to_vec())));
+        let frames = |app: &DesignApp| app.session.doc().unwrap().doc.spreads.iter().map(|s| s.items.len()).sum::<usize>();
+        let listed = app.ui.scripts.len();
+        load_script(&mut app, "two-frames.free-design-script", egui::Id::unique("freehold-scripts"));
+        assert_eq!(app.ui.scripts.len(), listed + 1, "the script is listed");
+        assert_eq!(frames(&app), 0, "loading a script ran it");
+        let loaded = app.ui.scripts.last().unwrap().1.clone();
+        app.run("script.run", json!({"text": loaded})).unwrap();
+        assert_eq!(frames(&app), 2, "Run runs it");
+    }
+}
+"""
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Design has no token at all: anything on the machine could drive the
+# app. A web page POSTing text/plain to the port is already cut off at its first line (not JSON), but a
+# local program isn't. Same handshake as Freehold Grid, Sound, Deck and Fig. The shared code is in the
+# engine, which the app and the CLI's MCP client both link.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/control_auth.rs"
+template = "design-control-auth.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod file_access;"
+to = "pub mod control_auth;\npub mod file_access;"
+
+# Upstream's guard that every file a command reads or writes goes through `io`: the token's folder is
+# the app's own, never a path a command names.
+[[replace]]
+files = ["crates/engine/src/tests/file_guard.rs"]
+mode = "text"
+from = "    (\"engine/src/io.rs\", \"the checked gateway: every read and write a command makes\"),"
+to = "    (\"engine/src/io.rs\", \"the checked gateway: every read and write a command makes\"),\n    (\"engine/src/control_auth.rs\", \"Freehold: the control token's own folder, which the app makes and the CLI reads; never a path a command or document names\"),"
+
+[[replace]]
+files = ["apps/designcraft/Cargo.toml"]
+from = "designcraft-engine = { workspace = true }"
+to = "designcraft-engine = { workspace = true }\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "use designcraft_ui_egui::ControlRequest;"
+to = "use designcraft_engine::control_auth;\nuse designcraft_ui_egui::ControlRequest;"
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"
+to = """/// The secret of this run (Freehold): the one given in the token variable, else 256 random bits from
+/// the operating system, written to a file only this user can read.
+fn make_token(port: u16) -> std::io::Result<String> {
+    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(token) = chosen {
+        if token.len() < control_auth::MIN_TOKEN_LEN {
+            return Err(std::io::Error::other(format!("{} must have at least {} characters", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));
+        }
+        return Ok(token);
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!("no random numbers for the control token: {e}")))?;
+    let token = control_auth::hex(&bytes);
+    let path = control_auth::write_token_file(port, &token)?;
+    log::info!("the control token is in {}", path.display());
+    Ok(token)
+}
+
+pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"""
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "    eprintln!(\"designcraft: control server listening on 127.0.0.1:{port}\");"
+to = """    // Freehold: no token, no server.
+    let token: Arc<str> = match make_token(listener.local_addr().map_or(port, |a| a.port())) {
+        Ok(token) => token.into(),
+        Err(e) => {
+            log::error!("control server not started, as it has no token: {e}");
+            eprintln!("{gui_bin}: control server not started: {e}");
+            return rx;
+        }
+    };
+    eprintln!("{gui_bin}: control server listening on 127.0.0.1:{port}");"""
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "    std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+to = "    std::thread::spawn(move || accept_loop_with(listener, tx, ctx, Some(token)));"
+
+[[forbid]]
+files = ["apps/designcraft/src/control_server.rs"]
+contains = "std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+reason = "the app's control server must check the token on every connection"
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "fn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {"
+to = """/// Upstream's tests, which aren't about the handshake.
+#[cfg(test)]
+fn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {
+    accept_loop_with(listener, tx, ctx, None)
+}
+
+/// [`accept_loop`], with every connection's first line checked against `token` (Freehold).
+fn accept_loop_with(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context, token: Option<Arc<str>>) {"""
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "        let open = Arc::clone(&open);"
+to = "        let open = Arc::clone(&open);\n        let token = token.clone();"
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "            serve(stream, &tx, &ctx);"
+to = "            serve(stream, &tx, &ctx, token.as_deref());"
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "fn serve(stream: TcpStream, tx: &Sender<ControlRequest>, ctx: &egui::Context) {"
+to = "fn serve(stream: TcpStream, tx: &Sender<ControlRequest>, ctx: &egui::Context, token: Option<&str>) {"
+
+[[replace]]
+files = ["apps/designcraft/src/control_server.rs"]
+mode = "text"
+from = "    let Ok(read) = stream.try_clone() else { return };"
+to = """    let Ok(read) = stream.try_clone() else { return };
+    let mut read = BufReader::new(read);
+    let mut stream = stream;
+    // Freehold: the first line must be the handshake, and is read short; the long lines are for after
+    // it. Anything else (an HTTP request line, a request without it, nothing) is refused the same way.
+    if let Some(token) = token {
+        let mut first = Vec::new();
+        let _ = (&mut read).take(control_auth::MAX_AUTH_LINE as u64).read_until(b'\\n', &mut first);
+        let answer = control_auth::check_first_line(&String::from_utf8_lossy(&first), token);
+        let authenticated = answer.is_ok();
+        if writeln!(stream, "{}", answer.unwrap_or_else(|refused| refused)).and_then(|()| stream.flush()).is_err() {
+            return;
+        }
+        if !authenticated {
+            // Read what the peer sent on (briefly) before closing, so the refusal isn't lost to a reset.
+            let _ = stream.shutdown(std::net::Shutdown::Write);
+            let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+            let _ = std::io::copy(&mut (&mut read).take(64 * 1024), &mut std::io::sink());
+            return;
+        }
+    }"""
+
+[[append]]
+path = "apps/designcraft/src/control_server.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (tx, rx) = channel::<ControlRequest>();
+        let reached = Arc::new(AtomicUsize::new(0));
+        let count = reached.clone();
+        std::thread::spawn(move || {
+            for req in rx {
+                count.fetch_add(1, Ordering::SeqCst);
+                let _ = req.reply.send(json!({"ok": true, "result": {"method": req.method}}));
+            }
+        });
+        std::thread::spawn(move || accept_loop_with(listener, tx, egui::Context::default(), Some(Arc::from("the right token, long enough"))));
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(std::net::Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"document.inspect\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("document.inspect"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
+
+# The client: `freehold-design-cli mcp --connect`, `app` and `script --connect` send the handshake when
+# they know a token.
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "                    self.conn = Some((BufReader::new(read), s));"
+to = "                    self.conn = Some((BufReader::new(read), s));\n                    self.authenticate()?;"
+
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "    fn prepare_connection(&mut self) -> std::io::Result<()> {"
+to = """    /// The control channel's handshake (Freehold), when a token is known for this address. Only to this
+    /// machine: a token never goes to another host. Without one, the app refuses the first request and
+    /// says why.
+    fn authenticate(&mut self) -> std::io::Result<()> {
+        use std::io::Read as _;
+        let local = self.addr.starts_with("127.0.0.1:") || self.addr.starts_with("localhost:");
+        let token = if local { designcraft_engine::control_auth::client_token(&self.addr).ok() } else { None };
+        let (Some(token), Some((reader, writer))) = (token, self.conn.as_mut()) else { return Ok(()) };
+        writer.write_all(format!("{}\\n", designcraft_engine::control_auth::auth_line(0, &token)).as_bytes())?;
+        writer.flush()?;
+        let mut reply = Vec::new();
+        reader.by_ref().take(4096).read_until(b'\\n', &mut reply)?;
+        let v: Value = serde_json::from_slice(&reply).unwrap_or(Value::Null);
+        if v.get("ok").and_then(Value::as_bool) == Some(true) {
+            return Ok(());
+        }
+        self.conn = None;
+        let why = v.get("error").and_then(Value::as_str).unwrap_or("authentication required").to_string();
+        Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, why))
+    }
+
+    fn prepare_connection(&mut self) -> std::io::Result<()> {"""
+
+# =====================================================================================================
+# URL schemes move to Freehold (Tim, 2026-11-07): Design's only ones are MCP's resource addresses.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/mcp/src/*.rs", "crates/mcp/tests/**/*.rs"]
+from = "designcraft://"
+to = "{gui_bin}://"
+
+# =====================================================================================================
+# Names in saved files and Design's own file types move to Freehold (Tim, 2026-11-07 and 2026-11-08). The
+# build writes the new names and still reads the old; a file takes the new name only when a person saves
+# it, and nothing on disk is converted.
+#   .designcraft -> .free-design (documents and snippets)
+#   .dcbook -> .free-design-book, .dclib -> .free-design-library, .dcscript -> .free-design-script
+#   mimetype application/vnd.designcraft+zip -> application/vnd.mata.freehold-design+zip
+#   meta.json "format": "designcraft" -> "freehold-design" (no reader checks it, the old app's neither)
+#   recovery copies <uid>.designcraft -> <uid>.free-design; temp files .designcraft-* -> .free-design-*
+#   macOS document type: free-design first, designcraft still listed; MIME application/x-freehold-design
+# `templates/design-freehold-names.rs` proves it.
+# =====================================================================================================
+
+# Every string naming the file type, tests included, so they test the new name. Not the files that name
+# upstream's icon, which keeps its file name.
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub const MIME: &str = \"application/vnd.designcraft+zip\";"
+to = """pub const MIME: &str = "application/vnd.mata.freehold-design+zip";
+/// The mimetype the old app wrote. Still recognised, never written.
+pub const OLD_MIME: &str = "application/vnd.designcraft+zip";
+/// The format id in `meta.json`. No reader checks it (the old app's neither), so files open both ways.
+pub const FORMAT: &str = "freehold-design";
+/// The format id the old app wrote; kept here to say so.
+pub const OLD_FORMAT: &str = "designcraft";"""
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+skip = ["crates/format/src/lib.rs"]
+from = ".designcraft"
+to = ".free-design"
+
+# Upstream's icon keeps its file name.
+[[replace]]
+files = ["apps/designcraft/src/main.rs", "crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "apps/ai.storyteller.free-design.png"
+to = "apps/ai.storyteller.designcraft.png"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "let meta = json!({\"format\": \"designcraft\", \"version\": version,"
+to = "let meta = json!({\"format\": FORMAT, \"version\": version,"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "prefix.get(38 + extra..).is_some_and(|rest| rest.starts_with(MIME.as_bytes()))"
+to = "prefix.get(38 + extra..).is_some_and(|rest| rest.starts_with(MIME.as_bytes()) || rest.starts_with(OLD_MIME.as_bytes()))"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub const EXTENSION: &str = \"designcraft\";"
+to = """pub const EXTENSION: &str = "free-design";
+/// The extension the old app saved documents under. Still opened; written only when a person names a
+/// file that way.
+pub const OLD_EXTENSION: &str = "designcraft";
+/// A book's extension, and the old app's.
+pub const BOOK_EXTENSION: &str = "free-design-book";
+pub const OLD_BOOK_EXTENSION: &str = "dcbook";
+/// An Object Library's extension, and the old app's.
+pub const LIBRARY_EXTENSION: &str = "free-design-library";
+pub const OLD_LIBRARY_EXTENSION: &str = "dclib";"""
+
+[[keep]]
+path = "crates/format/src/lib.rs"
+contains = "pub const OLD_FORMAT: &str = \"designcraft\";"
+reason = "names the old format id, which no reader checks"
+
+[[keep]]
+path = "crates/format/src/lib.rs"
+contains = "pub const OLD_EXTENSION: &str = \"designcraft\";"
+reason = "the extension the old app saved under, still opened"
+
+[[forbid]]
+files = ["crates/format/src/lib.rs"]
+contains = "z.write_all(OLD_MIME"
+reason = "a file saved by Freehold Design must carry the Freehold mimetype"
+
+[[forbid]]
+files = ["crates/format/src/lib.rs"]
+contains = "\"format\": OLD_FORMAT"
+reason = "a file saved by Freehold Design must carry the Freehold format id"
+
+# The engine: a typed old name is kept (in Freehold's format), and Save on a file opened under an old
+# extension writes the new name beside it, for documents, books and libraries alike.
+[[replace]]
+files = ["crates/engine/src/cmd/file/bytes.rs"]
+mode = "text"
+from = "if p.file_name().is_none() || ext.is_some_and(|e| e.eq_ignore_ascii_case(designcraft_format::EXTENSION)) {"
+to = "if p.file_name().is_none() || ext.is_some_and(|e| e.eq_ignore_ascii_case(designcraft_format::EXTENSION) || e.eq_ignore_ascii_case(designcraft_format::OLD_EXTENSION)) {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/bytes.rs"]
+mode = "text"
+from = "Some((stem, ext)) if !stem.is_empty() && ext.eq_ignore_ascii_case(designcraft_format::EXTENSION) => stem,"
+to = "Some((stem, ext)) if !stem.is_empty() && (ext.eq_ignore_ascii_case(designcraft_format::EXTENSION) || ext.eq_ignore_ascii_case(designcraft_format::OLD_EXTENSION)) => stem,"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/bytes.rs"]
+mode = "text"
+from = "pub const DOCUMENT_SNIFF_BYTES: u64 = 64 << 10;"
+to = """pub const DOCUMENT_SNIFF_BYTES: u64 = 64 << 10;
+
+/// Where a save writes a file opened from `path` (Freehold): the same name under the new extension when
+/// `path` has one of the old app's (a document's, a book's or a library's) and that name is free, else
+/// `path` itself. The old file is never written.
+pub fn save_path_for(path: &str) -> String {
+    let p = std::path::Path::new(path);
+    let Some(ext) = p.extension().and_then(std::ffi::OsStr::to_str) else { return path.to_string() };
+    let renamed = [
+        (designcraft_format::OLD_EXTENSION, designcraft_format::EXTENSION),
+        (designcraft_format::OLD_BOOK_EXTENSION, designcraft_format::BOOK_EXTENSION),
+        (designcraft_format::OLD_LIBRARY_EXTENSION, designcraft_format::LIBRARY_EXTENSION),
+    ]
+    .iter()
+    .find(|(old, _)| ext.eq_ignore_ascii_case(old))
+    .map(|(_, new)| p.with_extension(new));
+    match renamed {
+        Some(new) if !crate::io::exists(&new) => new.to_string_lossy().into_owned(),
+        _ => path.to_string(),
+    }
+}"""
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "is_document, to_bytes, with_document_extension};"
+to = "is_document, save_path_for, to_bytes, with_document_extension};"
+
+[[replace]]
+files = ["crates/engine/src/cmd.rs"]
+mode = "text"
+from = "recent_preview, to_bytes, with_document_extension,"
+to = "recent_preview, save_path_for, to_bytes, with_document_extension,"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/save.rs"]
+mode = "text"
+from = "        .or_else(|| st.path.clone())"
+to = "        .or_else(|| st.path.as_deref().map(super::bytes::save_path_for))"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/file/save.rs"]
+contains = ".or_else(|| st.path.clone())"
+reason = "Save on a document opened under the old extension must write the new name, never over the old file"
+
+[[replace]]
+files = ["crates/engine/src/cmd/book.rs"]
+mode = "text"
+from = "            b.path = path;"
+to = "            b.path = crate::cmd::save_path_for(&path);"
+
+[[replace]]
+files = ["crates/engine/src/cmd/library.rs"]
+mode = "text"
+from = "            lib.path = path;"
+to = "            lib.path = path.as_deref().map(crate::cmd::save_path_for);"
+
+[[replace]]
+files = ["crates/engine/src/cmd/book.rs"]
+from = "{path} — an empty book file (.dcbook)"
+to = "{path} — an empty book file (.free-design-book)"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/open.rs"]
+mode = "text"
+from = "if !native && ext != designcraft_format::EXTENSION {"
+to = "if !native && ext != designcraft_format::EXTENSION && ext != designcraft_format::OLD_EXTENSION {"
+
+# The bare extension, where code compares or lists it.
+[[replace]]
+files = [
+  "crates/engine/src/recovery.rs",
+  "crates/engine/src/recovery/tests.rs",
+  "crates/engine/src/cmd/package.rs",
+  "crates/engine/src/cmd/package/tests.rs",
+  "crates/engine/src/cmd/file/open.rs",
+  "crates/ui-egui/src/app/file_dialogs.rs",
+  "apps/designcraft-cli/src/main.rs",
+  "apps/designcraft-web/src/web.rs",
+  "apps/designcraft-web/src/browser_policy.rs",
+]
+mode = "whole"
+from = "designcraft"
+to = "free-design"
+
+# Then the places that must still take the old one.
+[[replace]]
+files = ["apps/designcraft-cli/src/main.rs"]
+mode = "text"
+from = "Some(\"free-design\") => Export::Document,"
+to = "Some(\"free-design\" | \"designcraft\") => Export::Document,"
+
+[[replace]]
+files = ["apps/designcraft-web/src/browser_policy.rs"]
+mode = "text"
+from = "Some(\"free-design\") => designcraft_format::MIME,"
+to = "Some(\"free-design\" | \"designcraft\") => designcraft_format::MIME,"
+
+[[replace]]
+files = ["apps/designcraft-web/src/browser_policy.rs"]
+from = "日本語.multi.DEsignCraft"
+to = "日本語.multi.FREE-Design"
+
+[[replace]]
+files = ["apps/designcraft-web/src/web.rs"]
+mode = "text"
+from = "const DOC_EXTS: &[&str] = &[\"free-design\", \"idml\", \"indd\", \"indt\"];"
+to = "const DOC_EXTS: &[&str] = &[\"free-design\", \"designcraft\", \"idml\", \"indd\", \"indt\"];"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome/start_screen.rs"]
+mode = "text"
+from = "let name = label.strip_suffix(\".free-design\").unwrap_or(&label).to_string();"
+to = "let name = label.strip_suffix(\".free-design\").or_else(|| label.strip_suffix(\".designcraft\")).unwrap_or(&label).to_string();"
+
+# A dropped or picked file under the old extension opens as a document, not placed (upstream's
+# browser-import test caught this).
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "[\".free-design\", \".idml\", \".indd\", \".indt\"].iter().any(|ext| n.ends_with(ext))"
+to = "[\".free-design\", \".designcraft\", \".idml\", \".indd\", \".indt\"].iter().any(|ext| n.ends_with(ext))"
+
+[[replace]]
+files = ["apps/designcraft-web/src/web.rs"]
+mode = "text"
+from = "    \"free-design\","
+to = "    \"free-design\",\n    \"designcraft\","
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/place.rs"]
+mode = "text"
+from = "if lname.ends_with(\".idml\") || lname.ends_with(\".free-design\") {"
+to = "if lname.ends_with(\".idml\") || lname.ends_with(\".free-design\") || lname.ends_with(\".designcraft\") {"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/file_dialogs.rs"]
+mode = "text"
+from = "extensions: &[\"free-design\", \"idml\", \"indd\", \"indt\"] },"
+to = "extensions: &[\"free-design\", \"designcraft\", \"idml\", \"indd\", \"indt\"] },"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/file_dialogs.rs"]
+mode = "text"
+from = "OpenFilter { name: \"{display}\", extensions: &[\"free-design\"] },"
+to = "OpenFilter { name: \"{display}\", extensions: &[\"free-design\", \"designcraft\"] },"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/file_dialogs.rs"]
+mode = "text"
+from = "                    \"free-design\","
+to = "                    \"free-design\",\n                    \"designcraft\","
+
+[[replace]]
+files = ["crates/ui-egui/src/app/file_dialogs.rs"]
+mode = "text"
+from = "\"book\" => &[OpenFilter { name: \"Book\", extensions: &[\"dcbook\"] }],"
+to = "\"book\" => &[OpenFilter { name: \"Book\", extensions: &[\"free-design-book\", \"dcbook\"] }],"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/file_dialogs.rs"]
+mode = "text"
+from = "\"library\" => &[OpenFilter { name: \"Object Library\", extensions: &[\"dclib\"] }],"
+to = "\"library\" => &[OpenFilter { name: \"Object Library\", extensions: &[\"free-design-library\", \"dclib\"] }],"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/file_dialogs.rs"]
+mode = "text"
+from = "\"script\" => &[OpenFilter { name: \"Script\", extensions: &[\"dcscript\", \"txt\", \"json\"] }],"
+to = "\"script\" => &[OpenFilter { name: \"Script\", extensions: &[\"free-design-script\", \"dcscript\", \"txt\", \"json\"] }],"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/library.rs"]
+from = "Library.dclib"
+to = "Library.free-design-library"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/library.rs"]
+from = "Book.dcbook"
+to = "Book.free-design-book"
+
+[[forbid]]
+files = ["crates/ui-egui/src/panels/library.rs"]
+contains = ".dclib\""
+reason = "a new Object Library is suggested under Freehold's extension"
+
+[[forbid]]
+files = ["crates/ui-egui/src/panels/library.rs"]
+contains = ".dcbook\""
+reason = "a new book is suggested under Freehold's extension"
+
+# Tests that named the extension in another case, or as a bare word, test the new one.
+[[replace]]
+files = ["crates/engine/src/cmd/file/bytes.rs", "crates/engine/src/cmd/file/open.rs"]
+from = "Brochure.{display}"
+to = "Brochure.FREE-DESIGN"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file/open.rs"]
+from = "édesigncraft"
+to = "éfree-design"
+
+[[keep]]
+path = "crates/format/src/tests.rs"
+contains = "\"format\": \"designcraft\""
+reason = "documents as the old app wrote them (format 1 and the current version), which must still open"
+
+[[keep]]
+path = "crates/engine/src/tests/idml.rs"
+contains = "\"format\": \"designcraft\""
+reason = "a format-1 document as the old app wrote it, which must still open"
+
+[[keep]]
+path = "crates/engine/src/cmd/spelling.rs"
+contains = "\"designcraft\""
+reason = "a made-up word in a user-dictionary test"
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "design-freehold-names.rs"
+
+# Old names still read, on purpose.
+[[keep]]
+path = "apps/designcraft-cli/src/main.rs"
+contains = "\"free-design\" | \"designcraft\""
+reason = "the CLI still writes Freehold's format to a name a person gives with the old extension"
+
+[[keep]]
+path = "apps/designcraft-web/src/browser_policy.rs"
+contains = "\"free-design\" | \"designcraft\""
+reason = "the web build still names the document type of a file saved under the old extension"
+
+[[keep]]
+path = "apps/designcraft-web/src/web.rs"
+contains = "\"designcraft\""
+reason = "the web build still opens and places files saved under the old extension"
+
+[[keep]]
+path = "crates/ui-egui/src/app/file_dialogs.rs"
+contains = "\"designcraft\""
+reason = "File > Open and File > Place still list files saved under the old extension"
+
+# What MATA's Mac build registers (not built here): both extensions open, the new one is the type's.
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "        <array><string>designcraft</string></array>"
+to = "        <array><string>free-design</string><string>designcraft</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "application/x-designcraft"
+to = "application/x-{gui_bin}"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "saving writes a .designcraft file."
+to = "saving writes a .free-design file."
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "Copyright © the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+# async-executor 1.14.0 was yanked; 1.14.1 is semver-compatible (Linux accessibility stack).
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+# The hyphenation patterns are compiled in with their header, which names who made and released them
+# (CC0-1.0). Attribution, as Docs keeps its word list's.
+[[binary_allow]]
+text = "% {old_display} US English hyphenation patterns (Liang/TeX notation)."
+reason = "the header of the compiled-in hyphenation patterns, naming the authors who released them (CC0-1.0)"
+
+[[binary_allow]]
+text = "% Generated by crates/compose/examples/hyphgen.rs: trained with {old_display}'s patgen-style trainer"
+reason = "the header of the compiled-in hyphenation patterns, naming the authors who released them (CC0-1.0)"
+
+[[binary_allow]]
+text = "% Released into the public domain (CC0-1.0) by the {old_display} contributors."
+reason = "the header of the compiled-in hyphenation patterns, naming the authors who released them (CC0-1.0)"
