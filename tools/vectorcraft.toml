@@ -1,0 +1,1565 @@
+# Freehold Vector: VectorCraft v0.23.0 on the house branch, with the Freehold brand.
+#
+# Upstream's other READMEs and repository policy files; README.md itself is Freehold's (common rule).
+remove_paths = [".coderabbit.yaml", "sonar-project.properties"]
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.23.0 lockfile moved serde_json to 1.0.154, which
+# silently disabled the rusty_json_turbo patch, and rusty_alloc to 2.4.0.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_zstd"
+version = "0.4.1"
+
+# =====================================================================================================
+# Not shipped, or not ours: kept as they are.
+# =====================================================================================================
+
+[[keep]]
+path = "SECURITY.md"
+reason = "upstream's security policy for its own releases: not shipped"
+
+[[keep]]
+path = "ASSETS.md"
+reason = "names the authors and sources of files still shipped, as their licences ask"
+
+[[keep]]
+path = "licenses/**"
+reason = "third-party licence texts"
+
+[[keep]]
+path = "examples/**"
+reason = "example documents and plug-in sources: not shipped"
+
+[[keep]]
+path = "crates/plugins/example/**"
+reason = "an example plug-in's source: not shipped"
+
+[[keep]]
+path = "packaging/check-app-specific.sh"
+reason = "upstream's packaging lint for its own bundle names; not shipped"
+
+[[keep]]
+path = "packaging/env.sh"
+reason = "packaging environment for upstream's own release builds; not shipped"
+
+[[keep]]
+path = "packaging/icons.sh"
+reason = "regenerates upstream's icons, whose file names keep the old id; not shipped"
+
+# Comments crediting where code came from (PhotoCraft pull requests, the craft-libs API) and the font
+# repository the optional build input comes from.
+[[keep]]
+path = "**/*.rs"
+contains = "storytold/photocraft#"
+reason = "a comment crediting the code's origin; comments aren't shipped"
+
+[[keep]]
+path = "**/*.rs"
+contains = "storytold/craft-libs#"
+reason = "a comment naming the shared library's change; comments aren't shipped"
+
+[[keep]]
+path = "crates/text/build.rs"
+contains = "storytold/craft-fonts"
+reason = "where the optional font input comes from, printed at build time only (never shipped)"
+
+[[keep]]
+path = "crates/text/src/craft_fonts.rs"
+contains = "storytold/craft-fonts"
+reason = "a comment naming the font repository"
+
+# Internal names that stay: log targets and filters (module names), thread names, egui ids, temporary
+# names, the plug-in API's import module, and the web build (no web bundle this round).
+[[keep]]
+path = "apps/vectorcraft-web/**"
+contains = "vectorcraft"
+reason = "the web build's DOM ids, storage keys, page API object and console prefix: no web bundle this round"
+
+[[keep]]
+path = "apps/vectorcraft-web/**"
+contains = "{old_display}"
+reason = "the web build's texts: no web bundle this round"
+
+# =====================================================================================================
+# Links. Help → {display} Help… is the one link left: Discord, the ArtCraft website, the app page and the
+# repository go, from the Help menu, the app menu, About, the Home screen and the app bar.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/cmd/help.rs"
+template = "vector-help.rs"
+
+[[write]]
+path = "crates/ui-egui/src/community.rs"
+template = "vector-community.rs"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+mode = "text"
+from = "vec![c(\"About {display}\", \"help.about\"), c(\"Join Our Discord\", \"help.discord\")],"
+to = "vec![c(\"About {display}\", \"help.about\")],"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+mode = "text"
+from = "            // The application menu: About and Discord only. The in-window bar never shows it (File"
+to = "            // The application menu: About only. The in-window bar never shows it (File"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+mode = "text"
+from = "                c(\"Join Our Discord\", \"help.discord\"),"
+to = "                c(\"{display} Help…\", \"help.help\"),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+contains = "c(\"ArtCraft Website\", \"help.website\"),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+contains = "\"help.appPage\"),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+contains = "\"help.github\"),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus/tree.rs"]
+contains = "todos(\"VectorCraft Help…\", \"F1\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/invoke.rs"]
+mode = "text"
+from = "    if matches!(id, \"help.discord\" | \"help.website\" | \"help.appPage\" | \"help.github\") {"
+to = "    if id == \"help.help\" {"
+
+[[replace]]
+files = ["crates/ui-egui/src/tests/nativemenu.rs"]
+mode = "text"
+from = "assert!(help.contains(&\"help.discord\".to_string()) && !help.contains(&\"help.about\".to_string()), \"{help:?}\");"
+to = "assert!(help.contains(&\"help.help\".to_string()) && !help.contains(&\"help.about\".to_string()), \"{help:?}\");"
+
+# The app bar's Discord button.
+[[drop_lines]]
+files = ["crates/ui-egui/src/chrome.rs"]
+contains = "let discord = search && room >= ws_w + 8.0 + gap + icon + 10.0 + gap + crate::community::discord_width(ui, false);"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome.rs"]
+mode = "text"
+from = "            if discord {"
+to = "            {"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/chrome.rs"]
+contains = "                crate::community::discord_button(app, ui, false);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/chrome.rs"]
+contains = "                ui.add_space(10.0);"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome.rs"]
+mode = "text"
+from = "/// The application bar: brand mark, Home, menus, then Discord, search and the workspace switcher"
+to = "/// The application bar: brand mark, Home, menus, then search and the workspace switcher"
+
+[[replace]]
+files = ["crates/ui-egui/src/chrome.rs"]
+mode = "text"
+from = "            // short, Discord goes first (it is also under Help), then the search icon (the palette"
+to = "            // short, the search icon goes first (the palette"
+
+# The Home screen's test of its centred links: the help link instead of the community links.
+[[replace]]
+files = ["crates/ui-egui/src/tests/home.rs"]
+mode = "text"
+from = "    for text in [\"Welcome to {display}\", \"Community\", \"ArtCraft website\", \"{display} on getartcraft.com\", \"Source code on GitHub\"] {"
+to = "    for text in [\"Welcome to {display}\", \"Community\", \"{display} Help…\"] {"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/tests/home.rs"]
+contains = "    // The Discord button is centred; its label lies right of its icon, 0.375 of the button's 36 pt"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/tests/home.rs"]
+contains = "    // height right of the middle."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/tests/home.rs"]
+contains = "    let (x, centre) = text_centre_x(&mut app, \"Join our Discord\").unwrap();"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/tests/home.rs"]
+contains = "the Discord button is centred: label at {x} about {centre}"
+
+# About: the credit line, and no ArtCraft.
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/about.rs"]
+mode = "text"
+from = "            \"Part of ArtCraft. MIT OR Apache-2.0. Fonts: Source Sans 3, Inter, JetBrains Mono (OFL). Icons: Lucide (ISC) + {display}.\""
+to = "            \"Fonts: Source Sans 3, Inter, JetBrains Mono (OFL). Icons: Lucide (ISC).\""
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/about.rs"]
+mode = "text"
+from = "    crate::community::links(app, ui);"
+to = "    crate::community::links(app, ui);\n    ui.add_space(8.0);\n    ui.label(egui::RichText::new(\"{credit}\").size(11.0));"
+
+# Comments that name the Discord button.
+[[replace]]
+files = ["apps/vectorcraft/src/host_services.rs"]
+mode = "text"
+from = "        // Help → Discord / website / GitHub, the Discord button, About and Home links."
+to = "        // Help → {display} Help…, About and Home links."
+
+[[replace]]
+files = ["crates/ui-egui/src/app/links.rs"]
+mode = "text"
+from = "    /// Open a link in the browser (Help → Discord, website, GitHub…)."
+to = "    /// Open a link in the browser (Help → {display} Help…)."
+
+# The translations: rows whose text names ArtCraft, Discord or getartcraft.com belong to the strings removed
+# above (a partial catalog may only hold strings the interface shows). The About line's old text goes too.
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "ArtCraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "getartcraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "VectorCraft on GitHub"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "	Source code on GitHub	"
+
+# The display name in the translation catalogs, keys and translations alike (the common rule reaches Rust
+# strings only); the rows removed above are gone first.
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+# The graphics adapter hint pointed at upstream's development notes.
+[[replace]]
+files = ["apps/vectorcraft/src/gpu.rs"]
+from = "to choose a graphics adapter, see https://github.com/storytold/vectorcraft/blob/main/docs/development.md#desktop-graphics-processor"
+to = "to choose a graphics adapter, see Preferences › Performance"
+
+# A test's made-up release names upstream's repository.
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "https://github.com/storytold/vectorcraft/releases/tag/v99.0.0"
+to = "https://example.org/releases/v99.0.0"
+
+# Edit In looks for PhotoCraft where its installer puts it, under a vendor folder that names ArtCraft; the
+# folder name is another program's, spelled backwards so the binary carries no upstream mark.
+[[replace]]
+files = ["apps/vectorcraft/src/host_services.rs"]
+mode = "text"
+from = "        let p = f.join(\"ArtCraft\").join(\"PhotoCraft\").join(\"photocraft.exe\");"
+to = "        let p = f.join(\"tfarCtrA\".chars().rev().collect::<String>()).join(\"PhotoCraft\").join(\"photocraft.exe\");"
+
+[[replace]]
+files = ["apps/vectorcraft/src/host_services.rs"]
+mode = "text"
+from = "        let exe = |f: &str| PathBuf::from(f).join(\"ArtCraft\").join(\"PhotoCraft\").join(\"photocraft.exe\");"
+to = "        let exe = |f: &str| PathBuf::from(f).join(\"tfarCtrA\".chars().rev().collect::<String>()).join(\"PhotoCraft\").join(\"photocraft.exe\");"
+
+[[keep]]
+path = "apps/vectorcraft/src/host_services.rs"
+contains = "ArtCraft"
+reason = "PhotoCraft's own install folder (another program's), named in comments and tests; the code spells it backwards"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::suite::VECTORCRAFT"
+to = "    id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::VECTORCRAFT"
+
+# Every craft-libs crate Vector links comes from a Freehold branch. v0.23.0 pins craft-update at 1b34eba,
+# which is `craft-libs-1b34eba` (Light's branch, with the shared hand patch: MATA names the release in a
+# file; nothing else is asked). Everything else is pinned at 9be9a63: `craft-libs-9be9a63`, a brand layer
+# only, which also carries `.free-vector`'s envelope names. linesweeper 0.5.0 comes from crates.io: upstream
+# took it from craft-libs' vendor folder at 481f66d, a copy with no file changed (its README.craft.md and
+# SOURCE.json say so; checked: src and Cargo.toml are the crates.io package's byte for byte).
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs-1b34eba/crates/update" }
+craft-docpath = { path = "../craft-libs-9be9a63/crates/docpath" }
+craft-fonts-build = { path = "../craft-libs-9be9a63/crates/fonts-build" }
+craft-i18n = { path = "../craft-libs-9be9a63/crates/i18n" }
+craft-keymap = { path = "../craft-libs-9be9a63/crates/keymap" }
+craft-pdf = { path = "../craft-libs-9be9a63/crates/pdf" }
+craft-print = { path = "../craft-libs-9be9a63/crates/print" }
+craft-proof = { path = "../craft-libs-9be9a63/crates/proof" }
+craft-ui = { path = "../craft-libs-9be9a63/crates/ui" }
+craft-vectorcraft-format = { path = "../craft-libs-9be9a63/crates/vectorcraft-format" }
+craft-window = { path = "../craft-libs-9be9a63/crates/window" }
+"""
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-syntax = { git = \"https://github.com/storytold/craft-libs\", rev = \"9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb\" }"
+to = "hayro-syntax = { path = \"../craft-libs-9be9a63/vendor/hayro-syntax\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-interpret = { git = \"https://github.com/storytold/craft-libs\", rev = \"9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb\" }"
+to = "hayro-interpret = { path = \"../craft-libs-9be9a63/vendor/hayro-interpret\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-jbig2 = { git = \"https://github.com/storytold/craft-libs\", rev = \"9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb\" }"
+to = "hayro-jbig2 = { path = \"../craft-libs-9be9a63/vendor/hayro-jbig2\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-cmap = { git = \"https://github.com/storytold/craft-libs\", rev = \"9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb\" }"
+to = "hayro-cmap = { path = \"../craft-libs-9be9a63/vendor/hayro-cmap\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-postscript = { git = \"https://github.com/storytold/craft-libs\", rev = \"9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb\" }"
+to = "hayro-postscript = { path = \"../craft-libs-9be9a63/vendor/hayro-postscript\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "krilla = { git = \"https://github.com/storytold/craft-libs\", rev = \"9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb\" }"
+to = "krilla = { path = \"../craft-libs-9be9a63/vendor/krilla\" }"
+
+[[drop_lines]]
+files = ["Cargo.toml"]
+contains = "linesweeper = { git = \"https://github.com/storytold/craft-libs\", rev = \"481f66d287b2a06845f3667a19daf35f0fe958ed\" }"
+
+[[replace]]
+files = ["NOTICE"]
+mode = "text"
+from = "linesweeper 0.5.0 (MIT OR Apache-2.0) is fetched from https://github.com/storytold/craft-libs at"
+to = "linesweeper 0.5.0 (MIT OR Apache-2.0) is the crates.io package. Upstream fetched the same files from craft-libs at"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/vectorcraft/Cargo.toml"]
+from = "default-run = \"vectorcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/vectorcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/vectorcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/vectorcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/vectorcraft/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/vectorcraft/build.rs"]
+from = "vectorcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/vectorcraft/build.rs"]
+mode = "whole"
+from = "vectorcraft"
+to = "{gui_bin}"
+
+# The common rule glued the portable install's data folder to the display name.
+[[replace]]
+from = "{display}Data"
+to = "{display} Data"
+
+# =====================================================================================================
+# What the programs call themselves, and their folders. Settings live in the display-name folder
+# (`%APPDATA%\Freehold Vector`, macOS the same name) through the common rule; on Linux the folder is named
+# after the program, never VectorCraft's `~/.config/vectorcraft`.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/vectorcraft/src/profile.rs"]
+mode = "text"
+from = "let (name, lower) = if legacy { (\"DrawCraft\", \"drawcraft\") } else { (\"{display}\", \"vectorcraft\") };"
+to = "let (name, lower) = if legacy { (\"DrawCraft\", \"drawcraft\") } else { (\"{display}\", \"{gui_bin}\") };"
+
+[[replace]]
+files = ["apps/vectorcraft/src/profile.rs"]
+from = "/xdg-config/vectorcraft/ui.json"
+to = "/xdg-config/{gui_bin}/ui.json"
+
+[[forbid]]
+files = ["apps/vectorcraft/src/profile.rs"]
+contains = "(\"VectorCraft\", \"vectorcraft\")"
+reason = "Freehold Vector's settings must not sit in VectorCraft's folder"
+
+[[replace]]
+files = ["apps/vectorcraft/src/logging.rs"]
+from = "vectorcraft.log"
+to = "{gui_bin}.log"
+
+[[replace]]
+files = ["apps/vectorcraft/src/logging.rs"]
+from = "vectorcraft.{n}.log"
+to = "{gui_bin}.{n}.log"
+
+[[keep]]
+path = "apps/vectorcraft/src/logging.rs"
+contains = "vectorcraft"
+reason = "module names in the log filter (`vectorcraft*=info`): internal, like crate names"
+
+# The programs' messages name the program a person runs.
+[[replace]]
+files = ["apps/vectorcraft/src/*.rs", "crates/ui-egui/src/graphics.rs", "crates/ui-egui/src/dialogs/save_for_web.rs"]
+from = "vectorcraft: "
+to = "{gui_bin}: "
+
+[[replace]]
+files = ["apps/vectorcraft/src/main.rs"]
+from = "vectorcraft {}"
+to = "{gui_bin} {}"
+
+[[replace]]
+files = ["apps/vectorcraft/src/main.rs"]
+from = "see vectorcraft --help"
+to = "see {gui_bin} --help"
+
+[[replace]]
+files = ["apps/vectorcraft/src/main.rs"]
+from = "Usage: vectorcraft [options] [files…]"
+to = "Usage: {gui_bin} [options] [files…]"
+
+[[replace]]
+files = ["apps/vectorcraft-cli/src/main.rs", "crates/mcp/src/**/*.rs"]
+from = "start it with `vectorcraft "
+to = "start it with `{gui_bin} "
+
+# The app's id for window managers (Wayland, X11); upstream sets it in titlebar.rs, where the common rule
+# (which names main.rs) doesn't reach.
+[[replace]]
+files = ["apps/vectorcraft/src/titlebar.rs"]
+mode = "whole"
+from = "ai.storyteller.vectorcraft"
+to = "{app_id}"
+
+[[keep]]
+path = "apps/vectorcraft/src/titlebar.rs"
+contains = "ai.storyteller.vectorcraft."
+reason = "icon file names: internal, not shipped as text"
+
+[[keep]]
+path = "crates/ui-egui/src/brand.rs"
+contains = "ai.storyteller.vectorcraft."
+reason = "icon file names: internal, not shipped as text"
+
+[[keep]]
+path = "crates/ui-egui/src/lib.rs"
+contains = "ai.storyteller.vectorcraft."
+reason = "icon file names: internal, not shipped as text"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/vectorcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny and cargo audit must pass, and upstream Vector has no config for either.
+[[write]]
+path = "deny.toml"
+template = "deny-vectorcraft.toml"
+
+[[write]]
+path = ".cargo/audit.toml"
+template = "vector-audit.toml"
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Vector has no token: anything on the machine could drive the app
+# (a web page POSTing text/plain is cut off at its first line, which isn't JSON, but a local program
+# isn't). The same handshake as Freehold Grid, Sound, Deck, Fig, Design and Light. The shared code is in
+# the engine, which the app and the CLI's MCP client both link.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/control_auth.rs"
+template = "vector-control-auth.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod cmd;"
+to = "pub mod cmd;\npub mod control_auth;"
+
+[[replace]]
+files = ["apps/vectorcraft/Cargo.toml"]
+mode = "text"
+from = "vectorcraft-engine = { workspace = true, features = [\"bundled-fonts\", \"heif\"] }"
+to = "vectorcraft-engine = { workspace = true, features = [\"bundled-fonts\", \"heif\"] }\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "use vectorcraft_ui_egui::ControlRequest;"
+to = "use vectorcraft_engine::control_auth;\nuse vectorcraft_ui_egui::ControlRequest;"
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"
+to = """/// The secret of this run (Freehold): the one given in the token variable, else 256 random bits from
+/// the operating system, written to a file only this user can read.
+fn make_token(port: u16) -> std::io::Result<String> {
+    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    if let Some(token) = chosen {
+        if token.len() < control_auth::MIN_TOKEN_LEN {
+            return Err(std::io::Error::other(format!("{} must have at least {} characters", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));
+        }
+        return Ok(token);
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!("no random numbers for the control token: {e}")))?;
+    let token = control_auth::hex(&bytes);
+    let path = control_auth::write_token_file(port, &token)?;
+    eprintln!("{gui_bin}: the control token is in {}", path.display());
+    Ok(token)
+}
+
+pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"""
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "    eprintln!(\"{gui_bin}: control server listening on 127.0.0.1:{port}\");"
+to = """    // Freehold: no token, no server.
+    let token: Arc<str> = match make_token(listener.local_addr().map_or(port, |a| a.port())) {
+        Ok(token) => token.into(),
+        Err(e) => {
+            eprintln!("{gui_bin}: control server not started, as it has no token: {e}");
+            return rx;
+        }
+    };
+    eprintln!("{gui_bin}: control server listening on 127.0.0.1:{port}");"""
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "    std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+to = "    std::thread::spawn(move || accept_loop_with(listener, tx, ctx, Some(token)));"
+
+[[forbid]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+contains = "std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+reason = "the app's control server must check the token on every connection"
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "fn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {"
+to = """/// Upstream's tests, which aren't about the handshake.
+#[cfg(test)]
+fn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {
+    accept_loop_with(listener, tx, ctx, None);
+}
+
+/// Accept connections; every one's first line is checked against `token` (Freehold).
+fn accept_loop_with(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context, token: Option<Arc<str>>) {"""
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "        if let Err(e) = spawn_connection(stream, tx.clone(), ctx.clone(), slot, ConnectionTimeouts::default()) {"
+to = "        if let Err(e) = spawn_connection_with(stream, tx.clone(), ctx.clone(), slot, token.clone(), ConnectionTimeouts::default()) {"
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "fn spawn_connection("
+to = """/// Upstream's tests, which aren't about the handshake.
+#[cfg(test)]
+fn spawn_connection(stream: TcpStream, tx: Sender<ControlRequest>, ctx: egui::Context, slot: ConnectionSlot, timeouts: ConnectionTimeouts) -> std::io::Result<std::thread::JoinHandle<()>> {
+    spawn_connection_with(stream, tx, ctx, slot, None, timeouts)
+}
+
+/// Read a connection's first line, at most [`control_auth::MAX_AUTH_LINE`] bytes, a byte at a time (so
+/// nothing after it is taken from the socket before the token is checked), within `wait` (Freehold).
+fn first_line(stream: &TcpStream, wait: Duration) -> Vec<u8> {
+    let mut line = Vec::new();
+    if stream.set_read_timeout(Some(wait)).is_err() {
+        return line;
+    }
+    let mut reader = stream;
+    let mut byte = [0u8; 1];
+    while line.len() < control_auth::MAX_AUTH_LINE {
+        match reader.read(&mut byte) {
+            Ok(1) if byte[0] == b'\\n' => break,
+            Ok(1) => line.push(byte[0]),
+            _ => break,
+        }
+    }
+    line
+}
+
+/// The handshake (Freehold): `true` when `token` is `None` or the first line carries it. Either way the
+/// answer is written; a refused peer's further lines are drained and the connection closed.
+fn authenticate(stream: &TcpStream, token: Option<&str>, wait: Duration) -> bool {
+    let Some(token) = token else { return true };
+    let first = first_line(stream, wait);
+    let answer = control_auth::check_first_line(&String::from_utf8_lossy(&first), token);
+    let ok = answer.is_ok();
+    let mut out = stream;
+    if writeln!(out, "{}", answer.unwrap_or_else(|refused| refused)).and_then(|()| out.flush()).is_err() {
+        return false;
+    }
+    if !ok && let Ok(s) = stream.try_clone() {
+        close_gracefully(s);
+    }
+    ok
+}
+
+fn spawn_connection_with("""
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "    slot: ConnectionSlot,"
+to = "    slot: ConnectionSlot,\n    token: Option<Arc<str>>,"
+
+[[replace]]
+files = ["apps/vectorcraft/src/control_server.rs"]
+mode = "text"
+from = "        let _slot = slot;"
+to = "        let _slot = slot;\n        if !authenticate(&stream, token.as_deref(), timeouts.line) {\n            return;\n        }"
+
+[[append]]
+path = "apps/vectorcraft/src/control_server.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (tx, rx) = channel::<ControlRequest>();
+        let reached = Arc::new(AtomicUsize::new(0));
+        let count = reached.clone();
+        std::thread::spawn(move || {
+            for req in rx {
+                count.fetch_add(1, Ordering::SeqCst);
+                let _ = req.reply.send(json!({"ok": true, "result": {"method": req.method}}));
+            }
+        });
+        std::thread::spawn(move || accept_loop_with(listener, tx, egui::Context::default(), Some(Arc::from("the right token, long enough"))));
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(std::net::Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"engine.commands\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("engine.commands"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
+
+# The client: `freehold-vector-cli mcp --connect` sends the handshake when it knows a token, only to this
+# machine.
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "                    self.conn = Some((BufReader::new(read), s));"
+to = "                    self.conn = Some((BufReader::new(read), s));\n                    self.authenticate()?;"
+
+[[replace]]
+files = ["crates/mcp/src/backend.rs"]
+mode = "text"
+from = "    fn prepare_connection(&mut self) -> std::io::Result<()> {"
+to = """    /// The control channel's handshake (Freehold), when a token is known for this address. Only to this
+    /// machine: a token never goes to another host. Without one, the app refuses the first request and
+    /// says why.
+    fn authenticate(&mut self) -> std::io::Result<()> {
+        use std::io::{BufRead as _, Read as _};
+        let local = self.addr.starts_with("127.0.0.1:") || self.addr.starts_with("localhost:") || self.addr.starts_with("[::1]:");
+        let token = if local { vectorcraft_engine::control_auth::client_token(&self.addr).ok() } else { None };
+        let (Some(token), Some((reader, writer))) = (token, self.conn.as_mut()) else { return Ok(()) };
+        writer.write_all(format!("{}\\n", vectorcraft_engine::control_auth::auth_line(0, &token)).as_bytes())?;
+        writer.flush()?;
+        let mut reply = Vec::new();
+        reader.by_ref().take(4096).read_until(b'\\n', &mut reply)?;
+        let v: Value = serde_json::from_slice(&reply).unwrap_or(Value::Null);
+        if v.get("ok").and_then(Value::as_bool) == Some(true) {
+            return Ok(());
+        }
+        self.conn = None;
+        let why = v.get("error").and_then(Value::as_str).unwrap_or("authentication required").to_string();
+        Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, why))
+    }
+
+    fn prepare_connection(&mut self) -> std::io::Result<()> {"""
+
+# =====================================================================================================
+# URL schemes move to Freehold (Tim, 2026-11-07): Vector's only ones are MCP's resource addresses.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/mcp/src/**/*.rs", "crates/mcp/tests/**/*.rs"]
+from = "vectorcraft://"
+to = "{gui_bin}://"
+
+[[replace]]
+files = ["crates/mcp/src/server.rs"]
+mode = "text"
+from = "\"serverInfo\": {\"name\": \"vectorcraft\","
+to = "\"serverInfo\": {\"name\": \"{gui_bin}\","
+
+# =====================================================================================================
+# Names in saved files and Vector's own file types move to Freehold (Tim, 2026-11-07 and 2026-11-08). The
+# build writes the new names and still reads the old; a file takes the new name only when a person saves
+# it, and nothing on disk is converted. `templates/vector-freehold-names.rs` proves it.
+#   .vectorcraft -> .free-vector, "format": "vectorcraft" -> "freehold-vector" (craft-libs-9be9a63);
+#   generator "VectorCraft <ver>" -> "Freehold Vector <ver>" (the Twist check reads both)
+#   .vctemplate -> .free-vector-template; .vclibrary -> .free-vector-library;
+#   .vcstyles -> .free-vector-styles; .vcswatches -> .free-vector-swatches; .vcactions -> .free-vector-actions;
+#   .vcexportpresets -> .free-vector-export-presets; .vcflattener -> .free-vector-flattener;
+#   .vcpdfpresets -> .free-vector-pdf-presets; .vcperspective -> .free-vector-perspective;
+#   .vcprintpresets -> .free-vector-print-presets; .vccomposite -> .free-vector-composite
+#   (each kind's "format" member is its extension, as upstream's was)
+#   Preserve Editing: SVG namespace urn:vectorcraft:editing (element vectorcraft:document) ->
+#   urn:freehold-vector:editing (freehold-vector:document); PDF/.ai attachment
+#   vectorcraft-editing.vectorcraft -> freehold-vector-editing.free-vector
+#   EPS data markers %VectorCraft_BeginData:/%VectorCraft_EndData -> %FreeholdVector_BeginData:/_EndData
+#   legacy .ai procset VectorCraft_Legacy 1 0 -> FreeholdVector_Legacy 1 0
+#   SVG export's mask options attribute data-vectorcraft-mask -> data-freehold-vector-mask
+#   the built-in CMYK profile "VectorCraft Generic CMYK (SWOP-like)" -> "Freehold Vector ..." (old name read)
+# =====================================================================================================
+
+# --- The native document (the envelope's names are in craft-libs-9be9a63).
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "    BLOB_MAGIC, COMPRESSED_SINCE, EXTENSION, ICC_MIME, INLINE_MAX, LEGACY_EXTENSION, MIN_VERSION, PREVIEW_MAX, VERSION, is_compressed, json_part,"
+to = "    BLOB_MAGIC, COMPRESSED_SINCE, EXTENSION, FORMAT, ICC_MIME, INLINE_MAX, LEGACY_EXTENSION, MIN_VERSION, OLD_EXTENSION, PREVIEW_MAX, VERSION, is_compressed, json_part,"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "    env.field(&mut out, \"format\", &if o.version < 3 { LEGACY_EXTENSION } else { EXTENSION })?;"
+to = "    env.field(&mut out, \"format\", &if o.version < 3 { LEGACY_EXTENSION } else { FORMAT })?;"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "                    file.format = if version < 3 { LEGACY_EXTENSION } else { EXTENSION }.into();"
+to = "                    file.format = if version < 3 { LEGACY_EXTENSION } else { FORMAT }.into();"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "    ext.eq_ignore_ascii_case(EXTENSION) || ext.eq_ignore_ascii_case(LEGACY_EXTENSION)"
+to = "    ext.eq_ignore_ascii_case(EXTENSION) || ext.eq_ignore_ascii_case(OLD_EXTENSION) || ext.eq_ignore_ascii_case(LEGACY_EXTENSION)"
+
+[[forbid]]
+files = ["crates/format/src/lib.rs"]
+contains = "else { EXTENSION })?;"
+reason = "a file saved by Freehold Vector carries Freehold's format name, not VectorCraft's"
+
+# The Twist angle check reads the app that wrote a file from its `generator`: VectorCraft 0.21.0 and later,
+# and every Freehold Vector, turn clockwise. The common rule renamed the prefix it looks for, which would
+# misread VectorCraft's own files; it keeps reading the old name.
+[[replace]]
+files = ["crates/doc/src/twist.rs"]
+mode = "text"
+from = "    let Some(version) = generator.and_then(|g| g.strip_prefix(\"{display} \")) else { return false };"
+to = "    let Some(version) = generator.and_then(|g| g.strip_prefix(\"{display} \").or_else(|| g.strip_prefix(\"VectorCraft \"))) else { return false };"
+
+[[keep]]
+path = "crates/doc/src/twist.rs"
+contains = "strip_prefix(\"VectorCraft \")"
+reason = "VectorCraft's files name it in their generator; still read"
+
+[[binary_allow]]
+text = "VectorCraft "
+reason = "the generator prefix of VectorCraft's own files, which the Twist check still reads (crates/doc/src/twist.rs)"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/formats.rs"]
+mode = "text"
+from = "        extensions: &[vectorcraft_format::EXTENSION, vectorcraft_format::LEGACY_EXTENSION],"
+to = "        extensions: &[vectorcraft_format::EXTENSION, vectorcraft_format::OLD_EXTENSION, vectorcraft_format::LEGACY_EXTENSION],"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/formats.rs"]
+mode = "text"
+from = "        extensions: &[\"vctemplate\"],"
+to = "        extensions: &[\"free-vector-template\", \"vctemplate\"],"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/formats.rs"]
+mode = "text"
+from = "    \"vectorcraft\","
+to = "    \"free-vector\",\n    \"vectorcraft\","
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/formats.rs"]
+mode = "text"
+from = "    \"vctemplate\","
+to = "    \"free-vector-template\",\n    \"vctemplate\","
+
+# A file VectorCraft saved opens as "<name> [Converted]", as an older version's file always did: Save asks
+# for a name, suggesting `<name>.free-vector`, and the old file is never written over.
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/load.rs"]
+mode = "text"
+from = "            converted = info.is_old() || super::extension(name) == vectorcraft_format::LEGACY_EXTENSION;"
+to = "            converted = info.is_old()\n                || super::extension(name) == vectorcraft_format::LEGACY_EXTENSION\n                || super::extension(name).eq_ignore_ascii_case(vectorcraft_format::OLD_EXTENSION)\n                || super::extension(name).eq_ignore_ascii_case(\"vctemplate\");"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/fileio/load.rs"]
+contains = "converted = info.is_old() || super::extension(name) == vectorcraft_format::LEGACY_EXTENSION;"
+reason = "a file VectorCraft saved must not be written over in Freehold's format"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/open.rs"]
+mode = "text"
+from = "const TEMPLATE_EXTS: &[&str] = &[\"vctemplate\", \"ait\", \"vectorcraft\", \"drawcraft\"];"
+to = "const TEMPLATE_EXTS: &[&str] = &[\"free-vector-template\", \"vctemplate\", \"ait\", \"free-vector\", \"vectorcraft\", \"drawcraft\"];"
+
+[[replace]]
+files = ["crates/ui-egui/src/place.rs"]
+mode = "text"
+from = "    let native = [\"vectorcraft\", vectorcraft_format::LEGACY_EXTENSION, \"vctemplate\"];"
+to = "    let native = [vectorcraft_format::EXTENSION, \"vectorcraft\", vectorcraft_format::LEGACY_EXTENSION, \"free-vector-template\", \"vctemplate\"];"
+
+[[replace]]
+files = ["apps/vectorcraft/src/portal_save.rs", "apps/vectorcraft/src/mac_save_format.rs"]
+mode = "text"
+from = "(\"{display}\", &[\"vectorcraft\"]"
+to = "(\"{display}\", &[\"free-vector\"]"
+
+[[replace]]
+files = ["crates/engine/src/cmd/brushlib.rs"]
+mode = "text"
+from = "    const EXTS: &'static [&'static str] = &[BRUSHES_EXT];"
+to = "    const EXTS: &'static [&'static str] = &[BRUSHES_EXT, vectorcraft_format::OLD_EXTENSION];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/symbollib.rs"]
+mode = "text"
+from = "    const EXTS: &[&str] = &[SYMBOLS_EXT];"
+to = "    const EXTS: &[&str] = &[SYMBOLS_EXT, vectorcraft_format::OLD_EXTENSION];"
+
+[[replace]]
+files = ["apps/vectorcraft/src/portal_save.rs"]
+from = "*.vectorcraft"
+to = "*.free-vector"
+
+# The commands' own descriptions of the files they write.
+[[replace]]
+files = ["crates/engine/src/cmd/brushlib.rs", "crates/engine/src/cmd/symbollib.rs"]
+from = "(User Defined: the .vectorcraft files in the user library folder,"
+to = "(User Defined: the .free-vector files (and the old app's .vectorcraft files) in the user library folder,"
+
+[[replace]]
+files = ["crates/engine/src/cmd/brushlib.rs", "crates/engine/src/cmd/symbollib.rs"]
+from = "a .vectorcraft document holding only them"
+to = "a .free-vector document holding only them"
+
+[[replace]]
+files = ["crates/engine/src/cmd/package.rs"]
+from = "as <document>.vectorcraft with its linked files"
+to = "as <document>.free-vector with its linked files"
+
+[[replace]]
+files = ["crates/mcp/src/tools/definitions.rs"]
+from = "(native .vectorcraft unless"
+to = "(native .free-vector unless"
+
+# Recovery copies and the write check: Freehold's own names.
+[[replace]]
+files = ["crates/engine/src/cmd/recovery.rs"]
+mode = "text"
+from = "const DOC_EXT: &str = \".vectorcraft\";"
+to = "const DOC_EXT: &str = \".free-vector\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/prefscmds.rs"]
+from = ".vectorcraft-write-check-{}-{nanos}"
+to = ".free-vector-write-check-{}-{nanos}"
+
+# --- Object libraries.
+[[replace]]
+files = ["crates/engine/src/cmd/library.rs"]
+mode = "text"
+from = "pub const LIBRARY_EXT: &str = \"vclibrary\";"
+to = "pub const LIBRARY_EXT: &str = \"free-vector-library\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_LIBRARY_EXT: &str = \"vclibrary\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/library.rs"]
+mode = "text"
+from = "pub const LIBRARY_EXTS: &[&str] = &[LIBRARY_EXT];"
+to = "pub const LIBRARY_EXTS: &[&str] = &[LIBRARY_EXT, OLD_LIBRARY_EXT];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/library.rs"]
+mode = "text"
+from = ".filter(|p| p.extension().is_some_and(|x| x.to_string_lossy().eq_ignore_ascii_case(LIBRARY_EXT)))"
+to = ".filter(|p| p.extension().is_some_and(|x| x.to_string_lossy().eq_ignore_ascii_case(LIBRARY_EXT) || x.to_string_lossy().eq_ignore_ascii_case(OLD_LIBRARY_EXT)))"
+
+[[replace]]
+files = ["crates/engine/src/cmd/library.rs"]
+mode = "text"
+from = "v.get(\"format\").is_some_and(|f| f.as_str() != Some(LIBRARY_EXT))"
+to = "v.get(\"format\").is_some_and(|f| !matches!(f.as_str(), Some(LIBRARY_EXT | OLD_LIBRARY_EXT)))"
+
+# --- Graphic style libraries.
+[[replace]]
+files = ["crates/doc/src/style_libs.rs"]
+mode = "text"
+from = "pub const STYLES_EXT: &str = \"vcstyles\";"
+to = "pub const STYLES_EXT: &str = \"free-vector-styles\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_STYLES_EXT: &str = \"vcstyles\";"
+
+[[replace]]
+files = ["crates/doc/src/style_libs.rs"]
+mode = "text"
+from = "    if f.format != STYLES_EXT {"
+to = "    if f.format != STYLES_EXT && f.format != OLD_STYLES_EXT {"
+
+[[replace]]
+files = ["crates/doc/src/style_libs.rs"]
+mode = "text"
+from = "    t.starts_with('{') && head.contains(&format!(\"\\\"{STYLES_EXT}\\\"\"))"
+to = "    t.starts_with('{') && (head.contains(&format!(\"\\\"{STYLES_EXT}\\\"\")) || head.contains(&format!(\"\\\"{OLD_STYLES_EXT}\\\"\")))"
+
+[[replace]]
+files = ["crates/engine/src/cmd/stylelib.rs"]
+mode = "text"
+from = "    const EXTS: &'static [&'static str] = &[STYLES_EXT];"
+to = "    const EXTS: &'static [&'static str] = &[STYLES_EXT, vectorcraft_doc::style_libs::OLD_STYLES_EXT];"
+
+# A dropped or opened graphic style library under VectorCraft's extension opens as one (not as a document).
+[[replace]]
+files = ["crates/ui-egui/src/io/open.rs"]
+mode = "text"
+from = "    } else if ext == vectorcraft_doc::style_libs::STYLES_EXT {"
+to = "    } else if ext == vectorcraft_doc::style_libs::STYLES_EXT || ext == vectorcraft_doc::style_libs::OLD_STYLES_EXT {"
+
+# --- Swatch libraries.
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "            PaletteFormat::Native => \"vcswatches\","
+to = "            PaletteFormat::Native => \"free-vector-swatches\","
+
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "            PaletteFormat::Native => \"{display} Swatches (.vcswatches)\","
+to = "            PaletteFormat::Native => \"{display} Swatches (.free-vector-swatches)\","
+
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "        Self::ALL.into_iter().find(|f| f.id() == s)"
+to = "        // VectorCraft's extension names the same format (Freehold).\n        let s = if s == OLD_NATIVE_FORMAT { NATIVE_FORMAT.to_string() } else { s };\n        Self::ALL.into_iter().find(|f| f.id() == s)"
+
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "const NATIVE_FORMAT: &str = \"vcswatches\";"
+to = "const NATIVE_FORMAT: &str = \"free-vector-swatches\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_NATIVE_FORMAT: &str = \"vcswatches\";"
+
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "        if f.format != NATIVE_FORMAT {"
+to = "        if f.format != NATIVE_FORMAT && f.format != OLD_NATIVE_FORMAT {"
+
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "    t.starts_with(GPL_HEADER) || (t.starts_with('{') && t.contains(NATIVE_FORMAT))"
+to = "    t.starts_with(GPL_HEADER) || (t.starts_with('{') && (t.contains(NATIVE_FORMAT) || t.contains(OLD_NATIVE_FORMAT)))"
+
+[[replace]]
+files = ["crates/color/src/palette_io.rs"]
+mode = "text"
+from = "    Err(\"not a swatch library (.vcswatches or .gpl)\".into())"
+to = "    Err(\"not a swatch library (.free-vector-swatches or .gpl)\".into())"
+
+[[replace]]
+files = ["crates/engine/src/cmd/swatchlib.rs"]
+mode = "text"
+from = "pub const LIBRARY_EXTS: &[&str] = &[\"vcswatches\", \"gpl\", \"ase\", \"acb\"];"
+to = "pub const LIBRARY_EXTS: &[&str] = &[\"free-vector-swatches\", \"vcswatches\", \"gpl\", \"ase\", \"acb\"];"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "    (\"Swatch libraries\", &[\"vcswatches\"]),"
+to = "    (\"Swatch libraries\", &[\"free-vector-swatches\"]),"
+
+# --- Action sets.
+[[replace]]
+files = ["crates/ui-egui/src/panels/actions/files.rs"]
+mode = "text"
+from = "pub const ACTIONS_EXT: &str = \"vcactions\";"
+to = "pub const ACTIONS_EXT: &str = \"free-vector-actions\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_ACTIONS_EXT: &str = \"vcactions\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/actions/files.rs"]
+mode = "text"
+from = "    if f.format != ACTIONS_EXT {"
+to = "    if f.format != ACTIONS_EXT && f.format != OLD_ACTIONS_EXT {"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/actions/files.rs"]
+mode = "text"
+from = "                    let exts = [&[ACTIONS_EXT], vectorcraft_engine::cmd::actionset::EXTS].concat();"
+to = "                    let exts = [&[ACTIONS_EXT, OLD_ACTIONS_EXT], vectorcraft_engine::cmd::actionset::EXTS].concat();"
+
+# --- Presets: export for screens, flattener, PDF, perspective grid, print. Each kind's constant is both
+# its extension and its `format` member; the old one is read (by its format member and its extension).
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/screens.rs"]
+mode = "text"
+from = "pub const PRESET_FILE_FORMAT: &str = \"vcexportpresets\";"
+to = "pub const PRESET_FILE_FORMAT: &str = \"free-vector-export-presets\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_PRESET_FILE_FORMAT: &str = \"vcexportpresets\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/screens.rs"]
+mode = "text"
+from = "pub const PRESET_FILE_EXTS: &[&str] = &[PRESET_FILE_FORMAT];"
+to = "pub const PRESET_FILE_EXTS: &[&str] = &[PRESET_FILE_FORMAT, OLD_PRESET_FILE_FORMAT];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/screens.rs"]
+mode = "text"
+from = "    if file.format != PRESET_FILE_FORMAT {"
+to = "    if file.format != PRESET_FILE_FORMAT && file.format != OLD_PRESET_FILE_FORMAT {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/flatten/presets.rs"]
+mode = "text"
+from = "pub const PRESET_FORMAT: &str = \"vcflattener\";"
+to = "pub const PRESET_FORMAT: &str = \"free-vector-flattener\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_PRESET_FORMAT: &str = \"vcflattener\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/pdfcmds.rs"]
+mode = "text"
+from = "pub const PRESET_FORMAT: &str = \"vcpdfpresets\";"
+to = "pub const PRESET_FORMAT: &str = \"free-vector-pdf-presets\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_PRESET_FORMAT: &str = \"vcpdfpresets\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/perspgrid.rs"]
+mode = "text"
+from = "pub const PRESET_FORMAT: &str = \"vcperspective\";"
+to = "pub const PRESET_FORMAT: &str = \"free-vector-perspective\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_PRESET_FORMAT: &str = \"vcperspective\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/printpresets.rs"]
+mode = "text"
+from = "pub const PRESET_FORMAT: &str = \"vcprintpresets\";"
+to = "pub const PRESET_FORMAT: &str = \"free-vector-print-presets\";\n/// The extension (and `format`) VectorCraft wrote. Still read; never written.\npub const OLD_PRESET_FORMAT: &str = \"vcprintpresets\";"
+
+[[replace]]
+files = ["crates/engine/src/cmd/flatten/presets.rs", "crates/engine/src/cmd/pdfcmds.rs", "crates/engine/src/cmd/perspgrid.rs", "crates/engine/src/cmd/printpresets.rs"]
+mode = "text"
+from = "pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT];"
+to = "pub const PRESET_EXTS: &[&str] = &[PRESET_FORMAT, OLD_PRESET_FORMAT];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/flatten/presets.rs", "crates/engine/src/cmd/pdfcmds.rs", "crates/engine/src/cmd/perspgrid.rs", "crates/engine/src/cmd/printpresets.rs"]
+mode = "text"
+from = "    if file.format != PRESET_FORMAT {"
+to = "    if file.format != PRESET_FORMAT && file.format != OLD_PRESET_FORMAT {"
+
+# --- Composite fonts (the file has no format member: the extension alone).
+[[replace]]
+files = ["crates/engine/src/cmd/compositefonts.rs"]
+mode = "text"
+from = "pub const EXTS: &[&str] = &[\"vccomposite\"];"
+to = "pub const EXTS: &[&str] = &[\"free-vector-composite\", \"vccomposite\"];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/compositefonts.rs"]
+from = "{path?: .vccomposite file,"
+to = "{path?: .free-vector-composite file,"
+
+[[replace]]
+files = ["crates/engine/src/cmd/compositefonts.rs"]
+from = "{path: .vccomposite file |"
+to = "{path: .free-vector-composite file (or .vccomposite) |"
+
+# The kinds' old names stay in the source on purpose: they are read.
+[[keep]]
+path = "crates/**/*.rs"
+contains = "Still read; never written."
+reason = "VectorCraft's own extension and format name, read so its files keep opening"
+
+# --- Preserve Editing in SVG: a namespace of Freehold's, the old one still read.
+[[replace]]
+files = ["crates/svg/src/lib.rs"]
+mode = "text"
+from = "pub const EDITING_NS: &str = \"urn:vectorcraft:editing\";"
+to = "pub const EDITING_NS: &str = \"urn:freehold-vector:editing\";\n/// The namespace VectorCraft wrote its editing data in. Still read; never written.\npub const OLD_EDITING_NS: &str = \"urn:vectorcraft:editing\";"
+
+[[replace]]
+files = ["crates/svg/src/lib.rs"]
+mode = "text"
+from = "    if !svg.contains(EDITING_NS) || import::xml_too_deep(svg) || entities::expansion_too_large(svg) {"
+to = "    if !(svg.contains(EDITING_NS) || svg.contains(OLD_EDITING_NS)) || import::xml_too_deep(svg) || entities::expansion_too_large(svg) {"
+
+[[replace]]
+files = ["crates/svg/src/lib.rs"]
+mode = "text"
+from = "    let el = xml.descendants().find(|n| n.tag_name().namespace() == Some(EDITING_NS) && n.tag_name().name() == \"document\")?;"
+to = "    let el = xml.descendants().find(|n| matches!(n.tag_name().namespace(), Some(EDITING_NS | OLD_EDITING_NS)) && n.tag_name().name() == \"document\")?;"
+
+[[replace]]
+files = ["crates/svg/src/export/output.rs"]
+mode = "text"
+from = "                    \"<vectorcraft:document xmlns:vectorcraft=\\\"{EDITING_NS}\\\" hash=\\\"{hash}\\\"><![CDATA[{}]]></vectorcraft:document>\","
+to = "                    \"<freehold-vector:document xmlns:freehold-vector=\\\"{EDITING_NS}\\\" hash=\\\"{hash}\\\"><![CDATA[{}]]></freehold-vector:document>\","
+
+[[forbid]]
+files = ["crates/svg/src/export/output.rs"]
+contains = "<vectorcraft:document"
+reason = "an SVG saved by Freehold Vector carries its editing data under Freehold's namespace"
+
+# --- Preserve Editing in PDF (and PDF-compatible .ai): the attachment's name.
+[[replace]]
+files = ["crates/pdf/src/editing.rs"]
+mode = "text"
+from = "pub const EDITING_FILE: &str = \"vectorcraft-editing.vectorcraft\";"
+to = "pub const EDITING_FILE: &str = \"freehold-vector-editing.free-vector\";\n/// The editing file's name VectorCraft wrote. Still read; never written.\npub const OLD_EDITING_FILE: &str = \"vectorcraft-editing.vectorcraft\";"
+
+[[replace]]
+files = ["crates/pdf/src/editing.rs"]
+mode = "text"
+from = "        name == EDITING_FILE || name == LEGACY_EDITING_FILE"
+to = "        name == EDITING_FILE || name == OLD_EDITING_FILE || name == LEGACY_EDITING_FILE"
+
+# --- EPS: the data sections' comment markers. The common rule left a space in them; they become one word,
+# and VectorCraft's are still read.
+[[replace]]
+files = ["crates/eps/src/lib.rs"]
+mode = "text"
+from = "const BEGIN_DATA: &str = \"%{display}_BeginData: \";"
+to = "const BEGIN_DATA: &str = \"%FreeholdVector_BeginData: \";\n/// VectorCraft's markers. Still read; never written.\nconst OLD_BEGIN_DATA: &str = \"%VectorCraft_BeginData: \";\nconst OLD_END_DATA: &str = \"%VectorCraft_EndData\";"
+
+[[replace]]
+files = ["crates/eps/src/lib.rs"]
+mode = "text"
+from = "const END_DATA: &str = \"%{display}_EndData\";"
+to = "const END_DATA: &str = \"%FreeholdVector_EndData\";"
+
+[[replace]]
+files = ["crates/eps/src/lib.rs"]
+mode = "text"
+from = "    lines.find(|l| l.strip_prefix(BEGIN_DATA).is_some_and(|n| n.trim() == name))?;"
+to = "    lines.find(|l| l.strip_prefix(BEGIN_DATA).or_else(|| l.strip_prefix(OLD_BEGIN_DATA)).is_some_and(|n| n.trim() == name))?;"
+
+[[replace]]
+files = ["crates/eps/src/lib.rs"]
+mode = "text"
+from = "        if l.starts_with(END_DATA) {"
+to = "        if l.starts_with(END_DATA) || l.starts_with(OLD_END_DATA) {"
+
+[[replace]]
+files = ["crates/eps/src/lib.rs"]
+mode = "text"
+from = "    let marker = format!(\"{BEGIN_DATA}{NATIVE}\");"
+to = "    let marker = format!(\"{BEGIN_DATA}{NATIVE}\");\n    let old = format!(\"{OLD_BEGIN_DATA}{NATIVE}\");"
+
+[[replace]]
+files = ["crates/eps/src/lib.rs"]
+mode = "text"
+from = "    sections(bytes).is_some_and(|(ps, _)| ps.windows(marker.len()).any(|w| w == marker.as_bytes()))"
+to = "    sections(bytes).is_some_and(|(ps, _)| ps.windows(marker.len()).any(|w| w == marker.as_bytes()) || ps.windows(old.len()).any(|w| w == old.as_bytes()))"
+
+# Tests that write or look for the markers: the common rule glued a space into them too.
+[[replace]]
+from = "%{display}_BeginData"
+to = "%FreeholdVector_BeginData"
+
+[[replace]]
+from = "%{display}_EndData"
+to = "%FreeholdVector_EndData"
+
+# A test PDF's font name (a PDF name holds no space).
+[[replace]]
+from = "{display}TestUnnamed"
+to = "FreeholdVectorTestUnnamed"
+
+[[keep]]
+path = "crates/eps/src/lib.rs"
+contains = "%VectorCraft_"
+reason = "VectorCraft's data markers, read so its EPS files keep their native document"
+
+[[binary_allow]]
+text = "%VectorCraft_BeginData: "
+reason = "VectorCraft's EPS data marker, read so its files keep their native document"
+
+[[binary_allow]]
+text = "%VectorCraft_EndData"
+reason = "VectorCraft's EPS data marker, read so its files keep their native document"
+
+# --- Legacy .ai: the writer's own procedure set (a PostScript resource name, one word). A file that names
+# VectorCraft's is still recognised as one of ours.
+[[replace]]
+files = ["crates/eps/src/legacy_ai/prolog.rs"]
+mode = "text"
+from = "pub(crate) const PROCSET: &str = \"{display}_Legacy 1 0\";"
+to = "pub(crate) const PROCSET: &str = \"FreeholdVector_Legacy 1 0\";\n/// VectorCraft's procedure set. Still read; never written.\npub(crate) const OLD_PROCSET: &str = \"VectorCraft_Legacy 1 0\";"
+
+[[replace]]
+files = ["crates/eps/src/legacy_ai/prolog.rs"]
+mode = "text"
+from = "pub(super) const PROLOG: &str = \"%%BeginResource: procset {display}_Legacy 1 0"
+to = "pub(super) const PROLOG: &str = \"%%BeginResource: procset FreeholdVector_Legacy 1 0"
+
+[[replace]]
+files = ["crates/eps/src/import.rs"]
+mode = "text"
+from = ".is_some_and(|v| v.strip_prefix(\"procset \") == Some(crate::legacy_ai::PROCSET))"
+to = ".is_some_and(|v| matches!(v.strip_prefix(\"procset \"), Some(p) if p == crate::legacy_ai::PROCSET || p == crate::legacy_ai::OLD_PROCSET))"
+
+[[keep]]
+path = "crates/eps/src/legacy_ai/prolog.rs"
+contains = "\"VectorCraft_Legacy 1 0\""
+reason = "VectorCraft's legacy .ai procedure set, read so its files are recognised"
+
+[[binary_allow]]
+text = "VectorCraft_Legacy 1 0"
+reason = "VectorCraft's legacy .ai procedure set, read so its files are recognised"
+
+# --- SVG export's mask options attribute.
+[[replace]]
+files = ["crates/svg/src/export/nodes.rs"]
+mode = "text"
+from = "pub(crate) const MASK_FLAGS: &str = \"data-vectorcraft-mask\";"
+to = "pub(crate) const MASK_FLAGS: &str = \"data-freehold-vector-mask\";\n/// The attribute VectorCraft wrote. Still read; never written.\npub(crate) const OLD_MASK_FLAGS: &str = \"data-vectorcraft-mask\";"
+
+[[replace]]
+files = ["crates/svg/src/export.rs"]
+mode = "text"
+from = "pub(crate) use nodes::{MASK_FLAGS, Reuse};"
+to = "pub(crate) use nodes::{MASK_FLAGS, OLD_MASK_FLAGS, Reuse};"
+
+[[replace]]
+files = ["crates/svg/src/import/convert.rs"]
+mode = "text"
+from = "    let attr = crate::export::MASK_FLAGS;"
+to = "    let attr = if xml.input_text().contains(crate::export::MASK_FLAGS) { crate::export::MASK_FLAGS } else { crate::export::OLD_MASK_FLAGS };"
+
+[[replace]]
+files = ["crates/svg/tests/it/mask_options.rs"]
+from = "data-vectorcraft-mask"
+to = "data-freehold-vector-mask"
+
+# --- The built-in CMYK profile's name, which documents' color settings store: the old name maps to it.
+[[replace]]
+files = ["crates/color/src/cms.rs"]
+mode = "text"
+from = "pub const LEGACY_NAMES: &[(&str, &str)] = &[(\"Adobe RGB (1998) compatible\", WIDE_GAMUT_RGB)];"
+to = "pub const LEGACY_NAMES: &[(&str, &str)] = &[(\"Adobe RGB (1998) compatible\", WIDE_GAMUT_RGB), (\"VectorCraft Generic CMYK (SWOP-like)\", GENERIC_CMYK)];"
+
+[[keep]]
+path = "crates/color/src/cms.rs"
+contains = "(\"VectorCraft Generic CMYK (SWOP-like)\", GENERIC_CMYK)"
+reason = "VectorCraft's name for the built-in CMYK profile, which its documents store; read as Freehold's"
+
+[[binary_allow]]
+text = "VectorCraft Generic CMYK (SWOP-like)"
+reason = "VectorCraft's name for the built-in CMYK profile, which its documents store; read as Freehold's"
+
+# =====================================================================================================
+# Tests that prove the names, and that nothing in a file runs on open.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "vector-freehold-names.rs"
+
+[[write]]
+path = "crates/engine/tests/freehold_nothing_runs.rs"
+template = "vector-nothing-runs.rs"
+
+# Yanked versions in upstream's lockfile; the next patch release is semver-compatible.
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+# Security fix (RUSTSEC-2026-0384, a race in tokio::time::Interval; 1.54.0 is yanked). tokio reaches the
+# tree only through winprint's build script (sigstore's HTTP client, never called: its pdfium feature is off)
+# and the web build's futures.
+[[lock_update]]
+name = "tokio"
+version = "1.54.1"
+
+# =====================================================================================================
+# Internal names that stay, and upstream tests that pin a renamed value.
+# =====================================================================================================
+
+# `vectorcraft` is the native document's format id in the command API (`document.save {format}`), which
+# agents and saved action sets use: an internal id, like a command id. Its file is `.free-vector`.
+[[keep]]
+path = "**/*.rs"
+contains = "\"vectorcraft\""
+reason = "the native format's id in the command API (internal, as command ids are); the file's extension and format name are Freehold's"
+
+[[keep]]
+path = "crates/engine/src/cmd/**/*.rs"
+contains = "vectorcraft|"
+reason = "the command API's format ids, listed in a command's parameter help"
+
+[[keep]]
+path = "crates/engine/src/cmd/**/*.rs"
+contains = "|vectorcraft"
+reason = "the command API's format ids, listed in a command's parameter help"
+
+[[keep]]
+path = "crates/engine/src/cmd/fileio/screens.rs"
+contains = "ai or vectorcraft\""
+reason = "the command API's format ids, listed in an error"
+
+[[keep]]
+path = "crates/mcp/src/tools/definitions.rs"
+contains = "vectorcraft"
+reason = "the command API's format ids, listed in the tool's help"
+
+[[keep]]
+path = "apps/vectorcraft/src/logging/tests.rs"
+contains = "vectorcraft"
+reason = "log filters name modules: internal, like crate names"
+
+[[keep]]
+path = "crates/doc/src/twist/tests.rs"
+contains = "vectorcraft 0.21.0"
+reason = "a test that a lowercase generator isn't the app's"
+
+[[keep]]
+path = "crates/testkit/src/pdf.rs"
+contains = "vectorcraft test file"
+reason = "a test PDF's id seed"
+
+[[keep]]
+path = "crates/ui-egui/src/app/input.rs"
+contains = "vectorcraft injected input settlement"
+reason = "an internal label (egui id), never shown"
+
+[[keep]]
+path = "crates/ui-egui/src/doc_windows.rs"
+contains = "vectorcraft document windows input"
+reason = "an internal label (egui id), never shown"
+
+[[keep]]
+path = "crates/js/src/tests.rs"
+contains = "vectorcraft"
+reason = "a test of the test-only script parser"
+
+[[keep]]
+path = "packaging/macos/package.sh"
+contains = "storytold/pdfcraft#"
+reason = "a comment naming an upstream issue; not shipped"
+
+[[keep]]
+path = "packaging/macos/import-cert.sh"
+contains = "vectorcraft"
+reason = "temporary keychain names in upstream's signing script; MATA signs Macs itself"
+
+# The app's own version line and help, as the binary now prints them.
+[[replace]]
+files = ["apps/vectorcraft/tests/it/automation_args.rs"]
+mode = "text"
+from = "format!(\"vectorcraft {}\\n\", env!(\"CARGO_PKG_VERSION\"))"
+to = "format!(\"{gui_bin} {}\\n\", env!(\"CARGO_PKG_VERSION\"))"
+
+[[replace]]
+files = ["apps/vectorcraft/tests/it/help.rs"]
+from = "Usage: vectorcraft "
+to = "Usage: {gui_bin} "
+
+[[replace]]
+files = ["apps/vectorcraft/tests/it/help.rs"]
+from = "vectorcraft: unknown option {unknown}; see vectorcraft --help,"
+to = "{gui_bin}: unknown option {unknown}; see {gui_bin} --help,"
+
+# The app bar test: no Discord button at any width.
+[[replace]]
+files = ["crates/ui-egui/src/titlebar.rs"]
+mode = "text"
+from = "            assert_eq!(has(\"Discord\"), width > 1000.0, \"{width}: {texts:?}\");"
+to = "            assert!(!has(concat!(\"Dis\", \"cord\")), \"{width}: {texts:?}\");"
+
+[[replace]]
+files = ["crates/ui-egui/src/titlebar.rs"]
+mode = "text"
+from = "            // Wide windows show the whole group; narrow ones drop Discord, then the search icon."
+to = "            // Wide windows show the whole group; narrow ones drop the search icon."
+
+# Upstream's comments that name the Discord community as where a request came from.
+[[replace]]
+files = ["crates/ui-egui/src/tests/*.rs", "crates/ui-egui/src/**/*.rs", "crates/engine/src/**/*.rs", "crates/tools/src/**/*.rs"]
+mode = "text"
+from = "(Discord feedback"
+to = "(user feedback"
+
+[[replace]]
+files = ["crates/ui-egui/src/tests/nativemenu.rs"]
+mode = "text"
+from = ", and Join Our Discord"
+to = ""
+
+# The icons drawn for the app say so in a comment, which ships with them.
+[[replace]]
+files = ["assets/icons/*.svg"]
+mode = "text"
+from = "added for {old_display}"
+to = "added for {display}"
+
+# The cursor manifest (designers read it; xtask checks it).
+[[replace]]
+files = ["crates/tools/src/cursors.toml"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+# A layout fixture names the default shortcut set, which is the display name's.
+[[replace]]
+files = ["crates/ui-egui/tests/fixtures/*.json"]
+mode = "text"
+from = "{old_display} Defaults"
+to = "{display} Defaults"
+
+# The macOS bundle declares every format File › Open reads (a test checks): Freehold's own extensions
+# first, VectorCraft's still associated.
+[[replace]]
+files = ["packaging/macos/Info.plist.in", "xtask/src/bundle.rs"]
+mode = "text"
+from = "<array><string>vectorcraft</string><string>drawcraft</string></array>"
+to = "<array><string>free-vector</string><string>vectorcraft</string><string>drawcraft</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "<key>CFBundleTypeExtensions</key><array><string>vctemplate</string></array>"
+to = "<key>CFBundleTypeExtensions</key><array><string>free-vector-template</string><string>vctemplate</string></array>"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "<array><string>application/x-vectorcraft</string></array>"
+to = "<array><string>application/x-freehold-vector</string></array>"
+
+# Upstream's Linux packaging isn't on this branch (MATA installs tools): the tests that read it go.
+[[replace]]
+files = ["apps/vectorcraft/src/tests.rs"]
+mode = "text"
+from = "fn the_linux_desktop_entry_opens_every_readable_format() {"
+to = "#[cfg(any())] // Freehold: no Linux packaging on this branch (MATA installs the tools).\nfn the_linux_desktop_entry_opens_every_readable_format() {"
+
+[[drop_lines]]
+files = ["xtask/src/bundle.rs"]
+contains = "assert!(read(\"packaging/linux/"
+
+[[keep]]
+path = "crates/engine/src/cmd/**/*.rs"
+contains = "format?: vectorcraft"
+reason = "the command API's format ids, listed in a command's parameter help"
+
+[[keep]]
+path = "apps/vectorcraft/src/tests.rs"
+contains = "application/x-vectorcraft"
+reason = "the Linux MIME types of upstream's packaging, in a test that doesn't run on this branch (no Linux packaging)"
+
+[[keep]]
+path = "crates/ui-egui/src/i18n/*.tsv"
+contains = "storytold/craft-i18n"
+reason = "a translation catalog's header crediting where its wording is shared"

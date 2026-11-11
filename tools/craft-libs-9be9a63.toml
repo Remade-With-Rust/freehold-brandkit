@@ -1,0 +1,108 @@
+# The revision VectorCraft v0.23.0 pins for craft-pdf, craft-print, craft-docpath, craft-ui, craft-keymap,
+# craft-proof, craft-window, craft-i18n, craft-fonts-build, craft-vectorcraft-format and the vendored
+# krilla and hayro crates. It needs no hand patch: Vector's updater comes from `craft-libs-1b34eba`
+# (v0.23.0 pins craft-update at 1b34eba), and Vector doesn't use the font pack.
+[repo]
+library = true
+base = "9be9a63782298ab59cd9b7a42ee9cba4f42a5ccb"
+
+# =====================================================================================================
+# Vector's own file (Tim, 2026-11-07/08): Freehold Vector saves `.free-vector` with `"format":
+# "freehold-vector"`, and still reads VectorCraft's `.vectorcraft` (`"format": "vectorcraft"`) and
+# DrawCraft's `drawcraft`. The envelope lives here, so its names move here; only Vector reads this crate.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/vectorcraft-format/src/lib.rs"]
+mode = "text"
+from = "pub const EXTENSION: &str = \"vectorcraft\";"
+to = "pub const EXTENSION: &str = \"free-vector\";\n/// The `format` name Freehold Vector writes in versions 3 and later (Freehold).\npub const FORMAT: &str = \"freehold-vector\";\n/// VectorCraft's extension and `format` name, still read and never written (Freehold).\npub const OLD_EXTENSION: &str = \"vectorcraft\";"
+
+[[replace]]
+files = ["crates/vectorcraft-format/src/lib.rs"]
+mode = "text"
+from = "            format: EXTENSION.into(),"
+to = "            format: FORMAT.into(),"
+
+[[replace]]
+files = ["crates/vectorcraft-format/src/lib.rs"]
+mode = "text"
+from = "    if format != EXTENSION && format != LEGACY_EXTENSION {"
+to = "    if format != FORMAT && format != OLD_EXTENSION && format != LEGACY_EXTENSION {"
+
+[[replace]]
+files = ["crates/vectorcraft-format/src/lib.rs"]
+mode = "text"
+from = "    format_member(head).is_some_and(|f| f == EXTENSION || f == LEGACY_EXTENSION)"
+to = "    format_member(head).is_some_and(|f| f == FORMAT || f == OLD_EXTENSION || f == LEGACY_EXTENSION)"
+
+[[replace]]
+files = ["crates/vectorcraft-format/src/lib.rs"]
+mode = "text"
+from = "    #[error(\"not a VectorCraft file: format is `{0}`\")]"
+to = "    #[error(\"not a Freehold Vector file: format is `{0}`\")]"
+
+[[forbid]]
+files = ["crates/vectorcraft-format/src/lib.rs"]
+contains = "            format: EXTENSION.into(),"
+reason = "a new file's `format` is Freehold Vector's name, not an extension"
+
+[[keep]]
+path = "crates/vectorcraft-format/src/lib.rs"
+contains = "pub const OLD_EXTENSION: &str = \"vectorcraft\";"
+reason = "VectorCraft's own files, still opened"
+
+[[append]]
+path = "crates/vectorcraft-format/src/lib.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// A file VectorCraft wrote (`"format": "vectorcraft"`) and one DrawCraft wrote still read; a new
+    /// file says Freehold Vector's name (Freehold).
+    #[test]
+    fn freehold_names_are_written_and_the_old_ones_still_read() {
+        assert!(check(FORMAT, VERSION).is_ok());
+        assert!(check(OLD_EXTENSION, VERSION).is_ok(), "VectorCraft's files must still open");
+        assert!(check(LEGACY_EXTENSION, 1).is_ok());
+        assert!(check("other", VERSION).is_err());
+        assert!(sniff(br#"{"format":"freehold-vector","version":4,"document":{}}"#));
+        assert!(sniff(br#"{"format":"vectorcraft","version":4,"document":{}}"#), "VectorCraft's files must still be recognised");
+        assert_eq!(File::new(0u8).format, FORMAT);
+        assert_eq!(EXTENSION, "free-vector");
+    }
+}
+"""
+
+# The crate's tests of what a new file says, and of the old name read back.
+[[replace]]
+files = ["crates/vectorcraft-format/tests/envelope.rs"]
+mode = "text"
+from = "    BLOB_MAGIC, Contents, EXTENSION, Entries, Error, File, Head, INLINE_MAX, Image, LEGACY_EXTENSION, MAX_ENTRY, ReadError, Tail, VERSION, base64,"
+to = "    BLOB_MAGIC, Contents, Entries, Error, FORMAT, File, Head, INLINE_MAX, Image, LEGACY_EXTENSION, MAX_ENTRY, OLD_EXTENSION, ReadError, Tail, VERSION, base64,"
+
+[[replace]]
+files = ["crates/vectorcraft-format/tests/envelope.rs"]
+mode = "text"
+from = "    let mut expected = br#\"{\"format\":\"vectorcraft\",\"version\":4,\"generator\""
+to = "    let mut expected = br#\"{\"format\":\"freehold-vector\",\"version\":4,\"generator\""
+
+[[replace]]
+files = ["crates/vectorcraft-format/tests/envelope.rs"]
+mode = "text"
+from = "  \"format\": \"vectorcraft\","
+to = "  \"format\": \"freehold-vector\","
+
+[[replace]]
+files = ["crates/vectorcraft-format/tests/envelope.rs"]
+mode = "text"
+from = "check(EXTENSION, VERSION"
+to = "check(FORMAT, VERSION"
+
+[[replace]]
+files = ["crates/vectorcraft-format/tests/envelope.rs"]
+mode = "text"
+from = ".unwrap().format, EXTENSION);"
+to = ".unwrap().format, OLD_EXTENSION);"
