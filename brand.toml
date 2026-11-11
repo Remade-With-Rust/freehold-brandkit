@@ -154,3 +154,32 @@ app_id = "network.mata.freehold.solid"
 data_folder = "Freehold Solid"
 old_display = "SolidCraft"
 old_id = "solidcraft"
+
+# Added 2026-11-11 (user: "pull all 3 down ... convert into freehold"). Names follow the pattern above;
+# placeholders like the rest until Tim confirms them.
+[tools.texturecraft]
+display = "Freehold Texture"
+gui_bin = "freehold-texture"
+cli_bin = "freehold-texture-cli"
+app_id = "network.mata.freehold.texture"
+data_folder = "Freehold Texture"
+old_display = "TextureCraft"
+old_id = "texturecraft"
+
+[tools.materialcraft]
+display = "Freehold Material"
+gui_bin = "freehold-material"
+cli_bin = "freehold-material-cli"
+app_id = "network.mata.freehold.material"
+data_folder = "Freehold Material"
+old_display = "MaterialCraft"
+old_id = "materialcraft"
+
+[tools.anicraft]
+display = "Freehold Ani"
+gui_bin = "freehold-ani"
+cli_bin = "freehold-ani-cli"
+app_id = "network.mata.freehold.ani"
+data_folder = "Freehold Ani"
+old_display = "AniCraft"
+old_id = "anicraft"
