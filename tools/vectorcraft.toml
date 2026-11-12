@@ -1868,6 +1868,14 @@ mode = "text"
 from = "\"/art/Untitled-1.VCTemplate\""
 to = "\"/art/Untitled-1.Free-Vector-Template\""
 
+# Opening a .vcstyles file opens the graphic style library (as .free-vector-styles does), so an importer plug-in
+# can't claim it either.
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/formats.rs"]
+mode = "text"
+from = "        std::slice::from_ref(&vectorcraft_doc::style_libs::STYLES_EXT),"
+to = "        &[vectorcraft_doc::style_libs::STYLES_EXT, vectorcraft_doc::style_libs::OLD_STYLES_EXT],"
+
 # =====================================================================================================
 # Tests that prove the names, and that nothing in a file runs on open.
 # =====================================================================================================
