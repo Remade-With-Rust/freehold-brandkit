@@ -1,0 +1,458 @@
+# Freehold Texture: the brand layer on TextureCraft's house branch (v0.6.0 + house swaps).
+# Names come from brand.toml ([tools.texturecraft], placeholders until Tim confirms them).
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.6.0 lockfile has serde_json 1.0.154, which
+# leaves the rusty_json_turbo patch (1.0.151) unused; the house branch pins these.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+# Upstream's code-review bot settings: not shipped, and nothing here runs it.
+[[keep]]
+path = ".coderabbit.yaml"
+reason = "upstream's review-bot settings: not shipped"
+
+# Upstream's packaging helpers stay for MATA's Mac build (packaging/macos); env.sh is sourced by them.
+[[keep]]
+path = "packaging/env.sh"
+reason = "packaging helper (version and build-commit variables): not shipped"
+
+# The web build: no web bundle this round. Its page ids, storage and console names stay.
+[[keep]]
+path = "apps/texturecraft-web/**"
+contains = "texturecraft"
+reason = "the web build's element ids and console names: no web bundle this round"
+
+# The common app-id rule renames a whole "ai.storyteller.texturecraft" literal in the app's main.rs. Texture's
+# has none (eframe takes the app name), only the icon's file name inside a longer literal, which the rule
+# would stop on. The icon line is set aside here (drop_lines run before every replace) and put back below,
+# unchanged: upstream's icon keeps its file name.
+[[drop_lines]]
+files = ["apps/texturecraft/src/main.rs"]
+contains = "const ICON_PNG: &[u8] = include_bytes!("
+
+[[replace]]
+files = ["apps/texturecraft/src/main.rs"]
+mode = "text"
+from = "const MIN_SIZE: [f32; 2] = [960.0, 600.0];"
+to = "const MIN_SIZE: [f32; 2] = [960.0, 600.0];\n\nconst ICON_PNG: &[u8] = include_bytes!(\"../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.texturecraft.png\");"
+
+# =====================================================================================================
+# Help menu and About: no Discord, no ArtCraft website; Documentation and Report a bug go to MATA's help.
+# =====================================================================================================
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus.rs"]
+contains = "\"ui.help.discord\""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus.rs"]
+contains = "\"ui.help.website\""
+
+[[replace]]
+files = ["crates/ui-egui/src/menus.rs"]
+from = "https://github.com/storytold/texturecraft#readme"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus.rs"]
+from = "https://github.com/storytold/texturecraft/issues"
+to = "{report_url}"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/windows.rs"]
+contains = "https://discord.gg/artcraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/windows.rs"]
+contains = "https://getartcraft.com/apps/texturecraft"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.rs"]
+mode = "text"
+from = "ui.label(RichText::new(tr(\"Made by the ArtCraft team and community.\")).color(tk.text_dim));"
+to = "ui.label(RichText::new(\"{credit}\").color(tk.text_dim));"
+
+# The translations of the removed items and the old credit line.
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Join the community (Discord)...\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Join the ArtCraft community on Discord\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"ArtCraft website...\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Made by the ArtCraft team and community.\","
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel. Upstream names
+# its own GitHub repository here; Freehold names its own (only a release MATA names is ever read).
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::App::new(\"texturecraft\", \"{display}\", \"3D texture painting\", \"storytold/texturecraft\")"
+to = "    developer: \"{company}\",\n    ..craft_update::App::new(\"{gui_bin}\", \"{display}\", \"3D texture painting\", \"freehold/{gui_bin}\")"
+
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "https://github.com/storytold/texturecraft/releases/tag/v99.0.0"
+to = "https://example.org/releases/v99.0.0"
+
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "storytold/texturecraft"
+to = "freehold/{gui_bin}"
+
+# Every craft-libs crate Texture links (all pinned at 1b34eba upstream) comes from the Freehold branch at that
+# revision, which carries the shared hand patch (MATA names the release in a file; nothing else is asked).
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-1b34eba/crates/ui" }
+craft-window = { path = "../craft-libs-1b34eba/crates/window" }
+craft-update = { path = "../craft-libs-1b34eba/crates/update" }
+craft-dialogs = { path = "../craft-libs-1b34eba/crates/dialogs" }
+craft-keymap = { path = "../craft-libs-1b34eba/crates/keymap" }
+craft-quit = { path = "../craft-libs-1b34eba/crates/quit" }
+craft-menu = { path = "../craft-libs-1b34eba/crates/menu" }
+"""
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/texturecraft/Cargo.toml"]
+from = "default-run = \"texturecraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/texturecraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[replace]]
+files = ["apps/texturecraft-cli/Cargo.toml"]
+from = "build = \"build.rs\""
+to = "build = \"build.rs\"\nautobins = false"
+
+[[append]]
+path = "apps/texturecraft-cli/Cargo.toml"
+text = """
+[[bin]]
+name = "{cli_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/texturecraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/texturecraft/build.rs"]
+from = "Copyright (c) the {display} contributors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/texturecraft/build.rs"]
+mode = "whole"
+from = "texturecraft"
+to = "{gui_bin}"
+
+# FH-21: the CLI (the engine MATA runs) uses rusty_alloc's hardened mode; the desktop app doesn't.
+[[replace]]
+files = ["apps/texturecraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# =====================================================================================================
+# What the programs call themselves. Settings, the error log and the data folder use the display name
+# through the common rule (eframe's folder `Freehold Texture`, `Documents/Freehold Texture`).
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/texturecraft/src/*.rs"]
+from = "texturecraft: "
+to = "{gui_bin}: "
+
+[[replace]]
+files = ["apps/texturecraft/src/main.rs"]
+from = "Usage: texturecraft ["
+to = "Usage: {gui_bin} ["
+
+# The control channel's token file is named after the program, so Freehold Texture and TextureCraft on one
+# port never replace each other's token (CAD's lesson).
+[[replace]]
+files = ["crates/automation/src/security.rs"]
+from = "texturecraft-control-{port}.token"
+to = "{gui_bin}-control-{port}.token"
+
+# The MCP server's name.
+[[replace]]
+files = ["crates/automation/src/server.rs"]
+mode = "whole"
+from = "texturecraft"
+to = "{gui_bin}"
+
+# =====================================================================================================
+# MaterialCraft is Freehold Material in Freehold: the name a person reads, and the programs Texture starts to
+# open and re-cook a linked material (next to this program or on PATH). The env vars that point at them keep
+# their names (internal, rule 1).
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+from = "MaterialCraft"
+to = "Freehold Material"
+
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "whole"
+from = "materialcraft"
+to = "freehold-material"
+
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "whole"
+from = "materialcraft-cli"
+to = "freehold-material-cli"
+
+# FH-21: cargo deny must pass, and upstream Texture has no config for it.
+[[write]]
+path = "deny.toml"
+template = "deny-texturecraft.toml"
+
+# =====================================================================================================
+# Texture's own file types move to Freehold (Tim, 2026-11-07 and 2026-11-08). The build writes the new
+# names and still reads the old; a file takes the new name only when a person saves it, and nothing on disk
+# is converted.
+#   .tcraft -> .free-texture (projects; autosave copies too)
+#   .tcmat -> .free-texture-material (smart materials)
+#   .tcbrush -> .free-texture-brush (brush presets)
+# A typed old name is kept (the file is written in the project format, which hasn't changed), and Save on a
+# project opened under the old extension writes the new name beside it. The project zip's pixel-tile magic
+# `TCTX` is a format header, not a name a person reads, and stays (old files must keep opening).
+# `templates/texture-freehold-names.rs` proves it.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/core/src/lib.rs"]
+mode = "text"
+from = "pub const PROJECT_EXT: &str = \"tcraft\";"
+to = """pub const PROJECT_EXT: &str = "free-texture";
+/// The extension the old app saved projects under. Still opened; written only when a person names a file
+/// that way.
+pub const OLD_PROJECT_EXT: &str = "tcraft";
+
+/// Whether `ext` (no dot, any case) is a project's: Freehold's extension or the old app's.
+pub fn is_project_ext(ext: &str) -> bool {
+    ext.eq_ignore_ascii_case(PROJECT_EXT) || ext.eq_ignore_ascii_case(OLD_PROJECT_EXT)
+}
+
+/// Where Save writes a project opened from `path` (Freehold): the same name under the new extension when
+/// `path` has the old app's and that name is free, else `path` itself. The old file is left as it was.
+pub fn save_path_for(path: &str) -> String {
+    let p = std::path::Path::new(path);
+    match p.extension().and_then(std::ffi::OsStr::to_str) {
+        Some(ext) if ext.eq_ignore_ascii_case(OLD_PROJECT_EXT) => {
+            let new = p.with_extension(PROJECT_EXT);
+            if new.exists() { path.to_string() } else { new.to_string_lossy().into_owned() }
+        }
+        _ => path.to_string(),
+    }
+}"""
+
+[[replace]]
+files = ["crates/engine/src/material_lib.rs"]
+mode = "text"
+from = "pub const SMART_MATERIAL_EXT: &str = \"tcmat\";"
+to = """pub const SMART_MATERIAL_EXT: &str = "free-texture-material";
+/// The extension the old app saved smart materials under. Still read (by content: any name loads).
+pub const OLD_SMART_MATERIAL_EXT: &str = "tcmat";"""
+
+[[replace]]
+files = ["crates/engine/src/brush_preset_cmds.rs"]
+mode = "text"
+from = "pub const BRUSH_EXT: &str = \"tcbrush\";"
+to = """pub const BRUSH_EXT: &str = "free-texture-brush";
+/// The extension the old app saved brush presets under. Still read (any name loads) and listed.
+pub const OLD_BRUSH_EXT: &str = "tcbrush";"""
+
+[[keep]]
+path = "crates/core/src/lib.rs"
+contains = "pub const OLD_PROJECT_EXT: &str = \"tcraft\";"
+reason = "the extension the old app saved projects under, still opened"
+
+# Every string naming the file types, tests and help text included, so they test and say the new names. The
+# constants above and the readers below keep the old ones.
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".tcraft"
+to = ".free-texture"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".tcmat"
+to = ".free-texture-material"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".tcbrush"
+to = ".free-texture-brush"
+
+# Opening: either extension is a project.
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "        if ext_of(path) == PROJECT_EXT {"
+to = "        if texturecraft_core::is_project_ext(&ext_of(path)) {"
+
+[[replace]]
+files = ["crates/automation/src/headless.rs"]
+mode = "text"
+from = "        if ext_of(path) != PROJECT_EXT {"
+to = "        if !texturecraft_engine::core::is_project_ext(&ext_of(path)) {"
+
+[[replace]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+mode = "text"
+from = "Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(PROJECT_EXT))"
+to = "Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(PROJECT_EXT) || e.eq_ignore_ascii_case(texturecraft_engine::core::OLD_PROJECT_EXT))"
+
+[[replace]]
+files = ["crates/ui-egui/src/web_files.rs"]
+mode = "text"
+from = "pub const OPEN_EXTS: &[&str] = &[PROJECT_EXT, \"glb\","
+to = "pub const OPEN_EXTS: &[&str] = &[PROJECT_EXT, texturecraft_engine::core::OLD_PROJECT_EXT, \"glb\","
+
+[[replace]]
+files = ["crates/ui-egui/src/web_files.rs"]
+mode = "text"
+from = "let next = if ext == PROJECT_EXT {"
+to = "let next = if texturecraft_engine::core::is_project_ext(&ext) {"
+
+[[replace]]
+files = ["crates/ui-egui/src/web_files.rs"]
+mode = "text"
+from = "pub const MATERIAL_EXTS: &[&str] = &[\"tcmat\", \"mcmat\", \"mcraft\"];"
+to = "pub const MATERIAL_EXTS: &[&str] = &[texturecraft_engine::material_lib::SMART_MATERIAL_EXT, texturecraft_engine::material_lib::OLD_SMART_MATERIAL_EXT, \"mcmat\", \"free-material\", \"mcraft\"];"
+
+# The updater's bundle id follows the program's id in the Freehold craft-update (network.mata.<id>).
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+mode = "whole"
+from = "ai.storyteller.texturecraft"
+to = "{app_id}"
+
+# The viewport shaders are compiled in with their comments.
+[[replace]]
+files = ["crates/render/src/shaders/*.wgsl"]
+from = "{old_display}"
+to = "{display}"
+
+# Saving: a name with either extension is kept; another gets the new one. Save (no name given) on a project
+# opened under the old extension writes the new name beside it.
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "        let path = if ext_of(path) == PROJECT_EXT { path.to_string() } else { format!(\"{path}.{PROJECT_EXT}\") };"
+to = "        let path = if texturecraft_core::is_project_ext(&ext_of(path)) { path.to_string() } else { format!(\"{path}.{PROJECT_EXT}\") };"
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "        None => s.path.clone().ok_or_else(|| bad(\"file.save\", \"the project has no file yet: give `path` (Save as)\"))?,"
+to = "        None => texturecraft_core::save_path_for(&s.path.clone().ok_or_else(|| bad(\"file.save\", \"the project has no file yet: give `path` (Save as)\"))?),"
+
+[[replace]]
+files = ["crates/automation/src/headless.rs"]
+mode = "text"
+from = "            Some(p) if ext_of(p) == PROJECT_EXT => p.to_string(),"
+to = "            Some(p) if texturecraft_engine::core::is_project_ext(&ext_of(p)) => p.to_string(),"
+
+[[replace]]
+files = ["crates/engine/src/material_lib.rs"]
+mode = "text"
+from = "    let path = if path.ends_with(&format!(\".{SMART_MATERIAL_EXT}\")) { path.to_string() } else { format!(\"{path}.{SMART_MATERIAL_EXT}\") };"
+to = "    let path = if path.ends_with(&format!(\".{SMART_MATERIAL_EXT}\")) || path.ends_with(&format!(\".{OLD_SMART_MATERIAL_EXT}\")) { path.to_string() } else { format!(\"{path}.{SMART_MATERIAL_EXT}\") };"
+
+# The shelves list both extensions from the user's folders.
+[[replace]]
+files = ["crates/ui-egui/src/shelf.rs"]
+mode = "text"
+from = "x == \"tcmat\" || x == MCMAT_EXT"
+to = "x == texturecraft_engine::material_lib::SMART_MATERIAL_EXT || x == texturecraft_engine::material_lib::OLD_SMART_MATERIAL_EXT || x == MCMAT_EXT"
+
+[[replace]]
+files = ["crates/ui-egui/src/shelf.rs"]
+mode = "text"
+from = "    use texturecraft_engine::brush_preset_cmds::BRUSH_EXT;"
+to = "    use texturecraft_engine::brush_preset_cmds::{BRUSH_EXT, OLD_BRUSH_EXT};"
+
+[[replace]]
+files = ["crates/ui-egui/src/shelf.rs"]
+mode = "text"
+from = "p.extension().is_some_and(|x| x == BRUSH_EXT)"
+to = "p.extension().is_some_and(|x| x == BRUSH_EXT || x == OLD_BRUSH_EXT)"
+
+[[forbid]]
+files = ["crates/core/src/lib.rs"]
+contains = "pub const PROJECT_EXT: &str = \"tcraft\";"
+reason = "Freehold Texture saves projects under its own extension"
+
+[[forbid]]
+files = ["crates/engine/src/material_lib.rs"]
+contains = "pub const SMART_MATERIAL_EXT: &str = \"tcmat\";"
+reason = "Freehold Texture saves smart materials under its own extension"
+
+[[forbid]]
+files = ["crates/engine/src/brush_preset_cmds.rs"]
+contains = "pub const BRUSH_EXT: &str = \"tcbrush\";"
+reason = "Freehold Texture saves brush presets under its own extension"
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "texture-freehold-names.rs"
+
+# Yanked versions in upstream's lockfile; the next patch releases are semver-compatible (async-executor:
+# the Linux accessibility stack; clipboard-win: the Windows clipboard behind eframe).
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
