@@ -1876,6 +1876,13 @@ mode = "text"
 from = "        std::slice::from_ref(&vectorcraft_doc::style_libs::STYLES_EXT),"
 to = "        &[vectorcraft_doc::style_libs::STYLES_EXT, vectorcraft_doc::style_libs::OLD_STYLES_EXT],"
 
+# The presets' save panels offer only the extension the app writes (the first; the old one is read).
+[[replace]]
+files = ["crates/ui-egui/src/tests/saveext.rs"]
+mode = "text"
+from = "    for (save, params, export, label, exts) in presets {"
+to = "    for (save, params, export, label, exts) in presets {\n        let exts = &exts[..1];"
+
 # =====================================================================================================
 # Tests that prove the names, and that nothing in a file runs on open.
 # =====================================================================================================
