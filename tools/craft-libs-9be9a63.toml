@@ -106,3 +106,8 @@ files = ["crates/vectorcraft-format/tests/envelope.rs"]
 mode = "text"
 from = ".unwrap().format, EXTENSION);"
 to = ".unwrap().format, OLD_EXTENSION);"
+
+# The spell-checker's word list has an entry for the brand itself, which would ship in the binaries.
+[[drop_lines]]
+files = ["crates/proof/data/en-extra.txt"]
+contains = "artcraft"

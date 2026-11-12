@@ -1345,6 +1345,21 @@ reason = "VectorCraft's legacy .ai procedure set, read so its files are recognis
 text = "VectorCraft_Legacy 1 0"
 reason = "VectorCraft's legacy .ai procedure set, read so its files are recognised"
 
+# The compiler compares the old markers 16 bytes at a time, so the binary holds those pieces of them
+# (`%VectorCraft_End` of `%VectorCraft_EndData`, `VectorCraft_Lega` of `VectorCraft_Legacy 1 0`).
+[[binary_allow]]
+text = "%VectorCraft_End"
+reason = "the first 16 bytes of VectorCraft's EPS end-of-data marker, as the compiled comparison holds it"
+
+[[binary_allow]]
+text = "VectorCraft_Lega"
+reason = "the first 16 bytes of VectorCraft's legacy .ai procedure set, as the compiled comparison holds it"
+
+# A translator's note naming upstream's catalog repository (the catalogs are embedded).
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "storytold/craft-i18n"
+
 # Proves the read-old rule above: the old procedure set reads as ours, another app's doesn't.
 [[append]]
 path = "crates/eps/src/legacy_ai/tests.rs"
