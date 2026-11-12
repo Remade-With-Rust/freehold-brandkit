@@ -1106,7 +1106,7 @@ to = "                    let exts = [&[ACTIONS_EXT, OLD_ACTIONS_EXT], vectorcra
 # Proves the read-old rule above: the old app's action set file still reads.
 [[append]]
 path = "crates/ui-egui/src/panels/actions/files.rs"
-text = """
+text = '''
 #[cfg(test)]
 mod freehold_old_names {
     /// An action set file the old app wrote (its `format` name) still reads; another kind doesn't
@@ -1120,7 +1120,7 @@ mod freehold_old_names {
         assert!(super::read_set(&text.replace("\"free-vector-actions\"", "\"other\""), "x").is_err());
     }
 }
-"""
+'''
 
 # --- Presets: export for screens, flattener, PDF, perspective grid, print. Each kind's constant is both
 # its extension and its `format` member; the old one is read (by its format member and its extension).
