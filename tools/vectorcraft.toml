@@ -1103,6 +1103,25 @@ mode = "text"
 from = "                    let exts = [&[ACTIONS_EXT], vectorcraft_engine::cmd::actionset::EXTS].concat();"
 to = "                    let exts = [&[ACTIONS_EXT, OLD_ACTIONS_EXT], vectorcraft_engine::cmd::actionset::EXTS].concat();"
 
+# Proves the read-old rule above: the old app's action set file still reads.
+[[append]]
+path = "crates/ui-egui/src/panels/actions/files.rs"
+text = """
+#[cfg(test)]
+mod freehold_old_names {
+    /// An action set file the old app wrote (its `format` name) still reads; another kind doesn't
+    /// (Freehold). The old name is spelled in pieces so the brand layer can't rename it here.
+    #[test]
+    fn the_old_action_set_format_still_reads() {
+        let text = super::write_set(&super::ActionSet::new("Set", vec![]));
+        assert!(text.contains("\"free-vector-actions\""), "{text}");
+        let old = text.replace("\"free-vector-actions\"", concat!("\"vc", "actions\""));
+        assert!(super::read_set(&old, "x").is_ok(), "the old app's action set must still read");
+        assert!(super::read_set(&text.replace("\"free-vector-actions\"", "\"other\""), "x").is_err());
+    }
+}
+"""
+
 # --- Presets: export for screens, flattener, PDF, perspective grid, print. Each kind's constant is both
 # its extension and its `format` member; the old one is read (by its format member and its extension).
 [[replace]]
@@ -1305,6 +1324,12 @@ from = "pub(super) const PROLOG: &str = \"%%BeginResource: procset {display}_Leg
 to = "pub(super) const PROLOG: &str = \"%%BeginResource: procset FreeholdVector_Legacy 1 0"
 
 [[replace]]
+files = ["crates/eps/src/legacy_ai.rs"]
+mode = "text"
+from = "pub(crate) use prolog::PROCSET;"
+to = "pub(crate) use prolog::{OLD_PROCSET, PROCSET};"
+
+[[replace]]
 files = ["crates/eps/src/import.rs"]
 mode = "text"
 from = ".is_some_and(|v| v.strip_prefix(\"procset \") == Some(crate::legacy_ai::PROCSET))"
@@ -1318,6 +1343,24 @@ reason = "VectorCraft's legacy .ai procedure set, read so its files are recognis
 [[binary_allow]]
 text = "VectorCraft_Legacy 1 0"
 reason = "VectorCraft's legacy .ai procedure set, read so its files are recognised"
+
+# Proves the read-old rule above: the old procedure set reads as ours, another app's doesn't.
+[[append]]
+path = "crates/eps/src/legacy_ai/tests.rs"
+text = """
+/// A legacy `.ai` that names the old app's procedure set is still read as one of ours, as its
+/// program (Freehold). The old name is spelled in pieces so the brand layer can't rename it here.
+#[test]
+fn the_old_procedure_set_is_still_read_as_ours() {
+    let text = String::from_utf8(write(&sample()).bytes).unwrap();
+    let read = |t: &str| format!("{:?}", crate::import(t.as_bytes()).unwrap().document.layers);
+    let old = text.replace(PROCSET, concat!("Vector", "Craft_Legacy 1 0"));
+    let other = text.replace(PROCSET, "Other_Legacy 1 0");
+    assert!(old != text && other != text);
+    assert_eq!(read(&old), read(&text), "a file naming the old procedure set reads as ours");
+    assert_ne!(read(&other), read(&text), "another procedure set is read by printing it");
+}
+"""
 
 # --- SVG export's mask options attribute.
 [[replace]]
@@ -1342,6 +1385,23 @@ to = "    let attr = if xml.input_text().contains(crate::export::MASK_FLAGS) { c
 files = ["crates/svg/tests/it/mask_options.rs"]
 from = "data-vectorcraft-mask"
 to = "data-freehold-vector-mask"
+
+# Proves the read-old rule above: an SVG with the old attribute keeps its mask options.
+[[append]]
+path = "crates/svg/tests/it/mask_options.rs"
+text = """
+/// The attribute the old app wrote its mask options in is still read (Freehold). Spelled in pieces
+/// so the brand layer can't rename it here.
+#[test]
+fn the_old_mask_attribute_is_still_read() {
+    let old = concat!("data-", "vector", "craft-mask");
+    let s = export(&masked(false, true), &ExportOptions::default()).replace("data-freehold-vector-mask", old);
+    assert!(s.contains(old), "{s}");
+    let (back, _) = import_with_report(&s).unwrap();
+    let [m] = &masks(&back)[..] else { panic!("one masked object: {s}") };
+    assert_eq!((m.clip, m.invert), (false, true), "the old attribute's options: {s}");
+}
+"""
 
 # --- The built-in CMYK profile's name, which documents' color settings store: the old name maps to it.
 [[replace]]
@@ -1544,6 +1604,24 @@ files = ["apps/vectorcraft/src/tests.rs"]
 mode = "text"
 from = "fn the_linux_desktop_entry_opens_every_readable_format() {"
 to = "#[cfg(any())] // Freehold: no Linux packaging on this branch (MATA installs the tools).\nfn the_linux_desktop_entry_opens_every_readable_format() {"
+
+[[replace]]
+files = ["apps/vectorcraft/src/tests.rs"]
+mode = "text"
+from = "const LINUX_TYPES: &[(&str, &str)] = &["
+to = "#[cfg(any())]\nconst LINUX_TYPES: &[(&str, &str)] = &["
+
+[[replace]]
+files = ["apps/vectorcraft/src/tests.rs"]
+mode = "text"
+from = "const LINUX_SHARED_TYPES: &[&str] = &["
+to = "#[cfg(any())]\nconst LINUX_SHARED_TYPES: &[&str] = &["
+
+[[replace]]
+files = ["apps/vectorcraft/src/tests.rs"]
+mode = "text"
+from = "const LINUX_BY_CONTENT: &[(&str, &str)] = &["
+to = "#[cfg(any())]\nconst LINUX_BY_CONTENT: &[(&str, &str)] = &["
 
 [[drop_lines]]
 files = ["xtask/src/bundle.rs"]

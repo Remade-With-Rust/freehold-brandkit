@@ -12,7 +12,9 @@ use serde_json::{Value, json};
 use vectorcraft_engine::Session;
 
 const OLD_EXT: &str = concat!("vector", "craft");
-const OLD_FORMAT: &str = concat!("\"format\":\"", "vector", "craft\"");
+/// Saves are pretty-printed JSON: `"format": "<name>"`.
+const NEW_FORMAT: &str = "\"format\": \"freehold-vector\"";
+const OLD_FORMAT: &str = concat!("\"format\": \"", "vector", "craft\"");
 const OLD_GENERATOR: &str = concat!("Vector", "Craft 0.22.0");
 const OLD_DISPLAY: &str = concat!("Vector", "Craft");
 const OLD_SVG_NS: &str = concat!("urn:", "vector", "craft:editing");
@@ -71,7 +73,7 @@ fn a_saved_document_carries_only_freehold_names() {
     let path = dir.join("fresh.free-vector");
     s.execute("document.save", &json!({"path": ps(&path), "compress": false})).unwrap();
     let text = String::from_utf8_lossy(&std::fs::read(&path).unwrap()).into_owned();
-    assert!(text.contains("\"format\":\"freehold-vector\""), "{}", &text[..200.min(text.len())]);
+    assert!(text.contains(NEW_FORMAT), "{}", &text[..200.min(text.len())]);
     assert!(text.contains("Freehold Vector 0."), "the generator names Freehold Vector");
     assert!(!text.contains(OLD_FORMAT) && !text.contains(OLD_DISPLAY), "an upstream name in a fresh save");
     assert_eq!(vectorcraft_format::EXTENSION, "free-vector");
@@ -93,7 +95,7 @@ fn an_old_file_opens_and_is_saved_under_the_new_name() {
     let fresh = dir.join("made.free-vector");
     s.execute("document.save", &json!({"path": ps(&fresh), "compress": false})).unwrap();
     let text = String::from_utf8(std::fs::read(&fresh).unwrap()).unwrap();
-    let old_text = text.replacen("\"format\":\"freehold-vector\"", OLD_FORMAT, 1).replacen("Freehold Vector 0.", &OLD_GENERATOR[..OLD_GENERATOR.len() - 4], 1);
+    let old_text = text.replacen(NEW_FORMAT, OLD_FORMAT, 1).replacen("Freehold Vector 0.", &OLD_GENERATOR[..OLD_GENERATOR.len() - 4], 1);
     assert!(old_text.contains(OLD_FORMAT));
     let old = dir.join(format!("drawing.{OLD_EXT}"));
     std::fs::write(&old, &old_text).unwrap();
@@ -106,7 +108,7 @@ fn an_old_file_opens_and_is_saved_under_the_new_name() {
     let again = dir.join("drawing.free-vector");
     o.execute("document.save", &json!({"path": ps(&again), "compress": false})).unwrap();
     let saved = String::from_utf8_lossy(&std::fs::read(&again).unwrap()).into_owned();
-    assert!(saved.contains("\"format\":\"freehold-vector\"") && !saved.contains(OLD_FORMAT) && !saved.contains(OLD_DISPLAY));
+    assert!(saved.contains(NEW_FORMAT) && !saved.contains(OLD_FORMAT) && !saved.contains(OLD_DISPLAY));
     // A compressed old file is recognised by its first bytes too.
     assert!(vectorcraft_format::sniff(old_text.as_bytes()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -174,7 +176,7 @@ fn eps_data_markers_are_written_new_and_read_old() {
     let dir = folder("eps");
     let mut s = session();
     let n = objects(&s);
-    let eps = String::from_utf8(serialize(&mut s, json!({"format": "eps", "preview": "none"}))).unwrap();
+    let eps = String::from_utf8(serialize(&mut s, json!({"format": "eps", "previewFormat": "none"}))).unwrap();
     assert!(eps.contains("%FreeholdVector_BeginData: native") && eps.contains("%FreeholdVector_EndData"), "no native data");
     assert!(!eps.contains(OLD_EPS_BEGIN) && !eps.contains(OLD_DISPLAY));
     let old_eps = eps.replace("%FreeholdVector_BeginData: ", OLD_EPS_BEGIN).replace("%FreeholdVector_EndData", OLD_EPS_END);
@@ -209,6 +211,16 @@ fn preset_files_are_written_new_and_read_old() {
     }
     assert_eq!(cmd::compositefonts::EXTS, &["free-vector-composite", concat!("vc", "composite")]);
     assert_eq!(cmd::library::LIBRARY_EXTS, &["free-vector-library", concat!("vc", "library")]);
+}
+
+/// A library the old app wrote (its `format` name) still imports; a file of another kind doesn't.
+#[test]
+fn library_files_are_read_old() {
+    let mut s = session();
+    for (format, ok) in [("free-vector-library", true), (concat!("vc", "library"), true), ("free-vector-swatches", false)] {
+        let r = s.execute("library.import", &json!({"data": format!("{{\"format\":\"{format}\",\"name\":\"L\"}}")}));
+        assert_eq!(r.is_ok(), ok, "library.import of a `{format}` file: {r:?}");
+    }
 }
 
 /// Swatch and graphic style libraries: written new, read old.

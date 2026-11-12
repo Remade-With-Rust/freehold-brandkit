@@ -54,7 +54,7 @@ fn opening_files_installs_and_runs_no_plug_in() {
     s.execute("document.save", &json!({"path": path.to_string_lossy(), "compress": false})).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
     // The live effect as a document stores it, on the rectangle's appearance.
-    let with_effect = text.replacen("\"appearance\":{", &format!("\"appearance\":{{\"effects\":[{{\"id\":\"{effect}\",\"params\":{{}}}}],"), 1);
+    let with_effect = text.replacen("\"appearance\": {", &format!("\"appearance\": {{\"effects\":[{{\"id\":\"{effect}\",\"params\":{{}}}}],"), 1);
     assert_ne!(with_effect, text, "the rectangle carries the plug-in's effect");
     std::fs::write(&path, &with_effect).unwrap();
     let mut o = Session::new();
