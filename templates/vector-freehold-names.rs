@@ -109,6 +109,8 @@ fn an_old_file_opens_and_is_saved_under_the_new_name() {
     o.execute("document.save", &json!({"path": ps(&again), "compress": false})).unwrap();
     let saved = String::from_utf8_lossy(&std::fs::read(&again).unwrap()).into_owned();
     assert!(saved.contains(NEW_FORMAT) && !saved.contains(OLD_FORMAT) && !saved.contains(OLD_DISPLAY));
+    // Its extension is a native document extension (File › Open, links, Batch).
+    assert!(vectorcraft_format::is_native_ext(OLD_EXT) && vectorcraft_format::is_native_ext("free-vector"));
     // A compressed old file is recognised by its first bytes too.
     assert!(vectorcraft_format::sniff(old_text.as_bytes()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -231,6 +233,9 @@ fn swatch_and_style_libraries_are_written_new_and_read_old() {
     let old = format!("{{\"format\":\"{}\",\"version\":1,\"name\":\"x\",\"swatches\":[]}}", concat!("vc", "swatches"));
     assert!(vectorcraft_color::palette_io::read(&old, "x").is_ok(), "the old app's swatch library must still read");
     assert!(vectorcraft_color::palette_io::sniff(&old));
+    // The old format name, given as a library format, names the same format.
+    let id = |s: &str| vectorcraft_color::palette_io::PaletteFormat::parse(s).map(|f| f.id());
+    assert_eq!(id(concat!("vc", "swatches")), Some("free-vector-swatches"));
     let styles = vectorcraft_doc::style_libs::write(&vectorcraft_doc::style_libs::StyleLibrary::default());
     assert!(styles.contains("\"free-vector-styles\""), "{styles}");
     let old_styles = styles.replace("\"free-vector-styles\"", concat!("\"vc", "styles\""));
