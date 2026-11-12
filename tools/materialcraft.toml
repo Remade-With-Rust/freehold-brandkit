@@ -1,0 +1,419 @@
+# Freehold Material: the brand layer on MaterialCraft's house branch (v0.4.0 + house swaps).
+# Names come from brand.toml ([tools.materialcraft], placeholders until Tim confirms them).
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.4.0 lockfile has serde_json 1.0.154, which
+# leaves the rusty_json_turbo patch (1.0.151) unused; the house branch pins these.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[keep]]
+path = ".coderabbit.yaml"
+reason = "upstream's review-bot settings: not shipped"
+
+[[keep]]
+path = "packaging/env.sh"
+reason = "packaging helper (version and build-commit variables): not shipped"
+
+[[keep]]
+path = "apps/materialcraft-web/**"
+contains = "materialcraft"
+reason = "the web build's element ids and console names: no web bundle this round"
+
+# Examples are developer tools (a standard function library generator), never shipped.
+[[keep]]
+path = "examples/**"
+reason = "example packages and their notes: not shipped"
+
+# The common app-id rule renames a whole "ai.storyteller.materialcraft" literal in the app's main.rs. Material's
+# has none (eframe takes the app name), only the icon's file name inside a longer literal, which the rule
+# would stop on. The icon line is set aside here (drop_lines run before every replace) and put back below,
+# unchanged: upstream's icon keeps its file name.
+[[drop_lines]]
+files = ["apps/materialcraft/src/main.rs"]
+contains = "const ICON_PNG: &[u8] = include_bytes!("
+
+[[replace]]
+files = ["apps/materialcraft/src/main.rs"]
+mode = "text"
+from = "const MIN_SIZE: [f32; 2] = [960.0, 600.0];"
+to = "const MIN_SIZE: [f32; 2] = [960.0, 600.0];\n\nconst ICON_PNG: &[u8] = include_bytes!(\"../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.materialcraft.png\");"
+
+# =====================================================================================================
+# Help menu, About and the home screen: no Discord, no ArtCraft website; Documentation and Report a bug go
+# to MATA's help.
+# =====================================================================================================
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus.rs"]
+contains = "\"ui.help.discord\""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/menus.rs"]
+contains = "\"ui.help.website\""
+
+[[replace]]
+files = ["crates/ui-egui/src/menus.rs", "crates/ui-egui/src/windows.rs"]
+from = "https://github.com/storytold/materialcraft#readme"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus.rs"]
+from = "https://github.com/storytold/materialcraft/issues"
+to = "{report_url}"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/windows.rs"]
+contains = "https://discord.gg/artcraft"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/windows.rs"]
+contains = "https://getartcraft.com/apps/materialcraft"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.rs"]
+mode = "text"
+from = "ui.label(tr(\"An open-source Crafting App by the ArtCraft team and community.\"));"
+to = "ui.label(\"{credit}\");"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Join the community (Discord)...\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Community (Discord)\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"ArtCraft website...\","
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"An open-source Crafting App by the ArtCraft team and community.\","
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::app::App::new(\"materialcraft\", \"{display}\", \"Procedural material design\", \"storytold/materialcraft\")"
+to = "    developer: \"{company}\",\n    ..craft_update::app::App::new(\"{gui_bin}\", \"{display}\", \"Procedural material design\", \"freehold/{gui_bin}\")"
+
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.test.rs"]
+from = "https://github.com/storytold/materialcraft/releases/tag/v99.0.0"
+to = "https://example.org/releases/v99.0.0"
+
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.test.rs"]
+from = "storytold/materialcraft"
+to = "freehold/{gui_bin}"
+
+# Every craft-libs crate Material links (all pinned at 1b34eba upstream) comes from the Freehold branch at that
+# revision, which carries the shared hand patch.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-1b34eba/crates/ui" }
+craft-window = { path = "../craft-libs-1b34eba/crates/window" }
+craft-update = { path = "../craft-libs-1b34eba/crates/update" }
+craft-dialogs = { path = "../craft-libs-1b34eba/crates/dialogs" }
+craft-keymap = { path = "../craft-libs-1b34eba/crates/keymap" }
+craft-quit = { path = "../craft-libs-1b34eba/crates/quit" }
+craft-menu = { path = "../craft-libs-1b34eba/crates/menu" }
+"""
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/materialcraft/Cargo.toml"]
+from = "default-run = \"materialcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/materialcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[replace]]
+files = ["apps/materialcraft-cli/Cargo.toml"]
+from = "build = \"build.rs\""
+to = "build = \"build.rs\"\nautobins = false"
+
+[[append]]
+path = "apps/materialcraft-cli/Cargo.toml"
+text = """
+[[bin]]
+name = "{cli_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/materialcraft/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/materialcraft/build.rs"]
+from = "Copyright (c) the {display} contributors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/materialcraft/build.rs"]
+mode = "whole"
+from = "materialcraft"
+to = "{gui_bin}"
+
+# FH-21: the CLI (the engine MATA runs) uses rusty_alloc's hardened mode; the desktop app doesn't.
+[[replace]]
+files = ["apps/materialcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# =====================================================================================================
+# What the programs call themselves. Settings and the data folder use the display name through the common
+# rule (eframe's folder `Freehold Material`, `Documents/Freehold Material`).
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/materialcraft/src/*.rs", "crates/automation/src/rpc.rs"]
+from = "materialcraft: "
+to = "{gui_bin}: "
+
+[[replace]]
+files = ["apps/materialcraft/src/main.rs"]
+from = "Usage: materialcraft ["
+to = "Usage: {gui_bin} ["
+
+# The control channel's token file is named after the program, so Freehold Material and MaterialCraft on one
+# port never replace each other's token (CAD's lesson).
+[[replace]]
+files = ["crates/automation/src/security.rs"]
+from = "materialcraft-control-{port}.token"
+to = "{gui_bin}-control-{port}.token"
+
+[[replace]]
+files = ["crates/automation/src/server/material_craft_mcp.rs"]
+mode = "whole"
+from = "materialcraft"
+to = "{gui_bin}"
+
+# =====================================================================================================
+# TextureCraft is Freehold Texture in Freehold: the name a person reads, and the library folder Send to
+# Freehold Texture writes into (`Documents/Freehold Texture/library`, where Freehold Texture's shelf reads).
+# The command id `file.sendToTextureCraft` stays (internal, rule 1).
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+from = "TextureCraft"
+to = "Freehold Texture"
+
+[[write]]
+path = "deny.toml"
+template = "deny-materialcraft.toml"
+
+# =====================================================================================================
+# Material's own archive moves to Freehold (Tim, 2026-11-07 and 2026-11-08). The build writes the new name and
+# still reads the old; a file takes the new name only when a person saves it.
+#   .mcraft -> .free-material (the self-contained package archive)
+# Stays: .sbs (the Substance package format, a conventional format and the default save), and .mcmat (the
+# portable material that TextureCraft and Freehold Texture both read: renaming it is a cross-tool decision,
+# asked of Tim; it carries no ArtCraft name).
+# `templates/material-freehold-names.rs` proves it.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/formats/src/project.rs"]
+mode = "text"
+from = "pub const EXT: &str = \"mcraft\";"
+to = """pub const EXT: &str = "free-material";
+/// The extension the old app saved package archives under. Still opened; written only when a person names
+/// a file that way.
+pub const OLD_EXT: &str = "mcraft";"""
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "    has_extension(path, materialcraft_formats::project::EXT)\n}"
+to = """    has_extension(path, materialcraft_formats::project::EXT) || has_extension(path, materialcraft_formats::project::OLD_EXT)
+}
+
+/// Where Save writes a package opened from `path` (Freehold): the same name under the new extension when
+/// `path` is an archive under the old app's extension and that name is free, else `path` itself.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn save_path_for(path: &str) -> String {
+    let p = std::path::Path::new(path);
+    if !has_extension(path, materialcraft_formats::project::OLD_EXT) {
+        return path.to_string();
+    }
+    let new = p.with_extension(materialcraft_formats::project::EXT);
+    if new.exists() { path.to_string() } else { new.to_string_lossy().into_owned() }
+}"""
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "        None => s.path.clone().ok_or_else(|| bad(\"file.save\", \"the package has no file yet (new, or opened from another program): give a `path`\"))?,"
+to = "        None => save_path_for(&s.path.clone().ok_or_else(|| bad(\"file.save\", \"the package has no file yet (new, or opened from another program): give a `path`\"))?),"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.rs"]
+mode = "text"
+from = "pub const OPEN_EXTS: &[&str] = &[\"sbs\", \"mcraft\"];"
+to = "pub const OPEN_EXTS: &[&str] = &[\"sbs\", \"free-material\", \"mcraft\"];"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.rs"]
+mode = "text"
+from = "(\"{display} Project (*.mcraft)\", &[\"mcraft\"])"
+to = "(\"{display} Project (*.free-material)\", &[\"free-material\"])"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.rs"]
+from = "All formats (*.sbs *.mcraft)"
+to = "All formats (*.sbs *.free-material *.mcraft)"
+
+[[keep]]
+path = "crates/formats/src/project.rs"
+contains = "pub const OLD_EXT: &str = \"mcraft\";"
+reason = "the extension the old app saved archives under, still opened"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".mcraft"
+to = ".free-material"
+
+[[forbid]]
+files = ["crates/formats/src/project.rs"]
+contains = "pub const EXT: &str = \"mcraft\";"
+reason = "Freehold Material saves archives under its own extension"
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "material-freehold-names.rs"
+
+# Yanked versions in upstream's lockfile; the next patch releases are semver-compatible (async-executor:
+# the Linux accessibility stack; clipboard-win: the Windows clipboard behind eframe).
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
+
+# The updater test pins the program's id and bundle id: Freehold's (network.mata.<id> in the Freehold
+# craft-update).
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.test.rs"]
+mode = "whole"
+from = "materialcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.test.rs"]
+mode = "whole"
+from = "ai.storyteller.materialcraft"
+to = "{app_id}"
+
+# The broad TextureCraft rule above also reaches the command id `file.sendToTextureCraft`, which stays (rule 1:
+# command ids are internal; keymaps and agents name it).
+[[replace]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+from = "file.sendToFreehold Texture"
+to = "file.sendToTextureCraft"
+
+# Names Material writes into the .sbs packages it saves move to Freehold and the old ones are still read:
+#   option names materialcraft.previewImage.* / materialcraft.previewLinear.* -> freehold-material.*
+#   the cached function-instance interface element <materialcraftInterface> -> <freeholdMaterialInterface>
+[[replace]]
+files = ["crates/formats/src/sbs/preview_binding.rs"]
+mode = "text"
+from = "const IMAGE_PREFIX: &str = \"materialcraft.previewImage.\";"
+to = "const IMAGE_PREFIX: &str = \"freehold-material.previewImage.\";\n/// The option names the old app wrote; still read, never written.\nconst OLD_IMAGE_PREFIX: &str = \"materialcraft.previewImage.\";"
+
+[[replace]]
+files = ["crates/formats/src/sbs/preview_binding.rs"]
+mode = "text"
+from = "const LINEAR_PREFIX: &str = \"materialcraft.previewLinear.\";"
+to = "const LINEAR_PREFIX: &str = \"freehold-material.previewLinear.\";\nconst OLD_LINEAR_PREFIX: &str = \"materialcraft.previewLinear.\";"
+
+[[replace]]
+files = ["crates/formats/src/sbs/preview_binding.rs"]
+mode = "text"
+from = "    if let Some(identifier) = name.strip_prefix(IMAGE_PREFIX) {"
+to = "    if let Some(identifier) = name.strip_prefix(IMAGE_PREFIX).or_else(|| name.strip_prefix(OLD_IMAGE_PREFIX)) {"
+
+[[replace]]
+files = ["crates/formats/src/sbs/preview_binding.rs"]
+mode = "text"
+from = "    } else if let Some(identifier) = name.strip_prefix(LINEAR_PREFIX)"
+to = "    } else if let Some(identifier) = name.strip_prefix(LINEAR_PREFIX).or_else(|| name.strip_prefix(OLD_LINEAR_PREFIX))"
+
+[[replace]]
+files = ["crates/formats/src/sbs/function_instance.rs"]
+mode = "text"
+from = "child_element(element, \"materialcraftInterface\")"
+to = "child_element(element, \"freeholdMaterialInterface\").or_else(|| child_element(element, \"materialcraftInterface\"))"
+
+[[replace]]
+files = ["crates/formats/src/sbs/function_instance.rs"]
+mode = "text"
+from = "xml.push_str(\"<materialcraftInterface>\");"
+to = "xml.push_str(\"<freeholdMaterialInterface>\");"
+
+[[replace]]
+files = ["crates/formats/src/sbs/function_instance.rs"]
+mode = "text"
+from = "xml.push_str(\"</materialcraftInterface>\");"
+to = "xml.push_str(\"</freeholdMaterialInterface>\");"
+
+[[keep]]
+path = "crates/formats/src/sbs/preview_binding.rs"
+contains = "materialcraft.preview"
+reason = "the option names the old app wrote, still read"
+
+[[forbid]]
+files = ["crates/formats/src/sbs/function_instance.rs"]
+contains = "xml.push_str(\"<materialcraftInterface>\");"
+reason = "a package saved by Freehold Material carries the Freehold element name"
+
+# FH-21: cargo audit must pass, with the same reasoned exceptions as deny.toml.
+[[write]]
+path = ".cargo/audit.toml"
+template = "material-audit.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "zip 2's advisories are in extract: Material reads archive members by name and never extracts"
