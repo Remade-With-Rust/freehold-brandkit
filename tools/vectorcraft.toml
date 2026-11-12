@@ -470,6 +470,7 @@ reason = "module names in the log filter (`vectorcraft*=info`): internal, like c
 # The programs' messages name the program a person runs.
 [[replace]]
 files = ["apps/vectorcraft/src/*.rs", "crates/ui-egui/src/graphics.rs", "crates/ui-egui/src/dialogs/save_for_web.rs"]
+skip = ["apps/vectorcraft/src/logging/tests.rs"]
 from = "vectorcraft: "
 to = "{gui_bin}: "
 
@@ -1418,6 +1419,283 @@ reason = "VectorCraft's name for the built-in CMYK profile, which its documents 
 [[binary_allow]]
 text = "VectorCraft Generic CMYK (SWOP-like)"
 reason = "VectorCraft's name for the built-in CMYK profile, which its documents store; read as Freehold's"
+
+
+# =====================================================================================================
+# The new names in the text people and agents read (help, usage, command descriptions) and in upstream's tests,
+# which name the files the app writes. Files that read the old names on purpose are skipped (their tests are in
+# templates/vector-freehold-names.rs and the read-old appends above).
+# =====================================================================================================
+
+# The Preserve Editing attachment, then every file name with the native extension.
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+skip = ["crates/pdf/src/editing.rs"]
+from = "vectorcraft-editing.vectorcraft"
+to = "freehold-vector-editing.free-vector"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+skip = ["crates/pdf/src/editing.rs", "crates/engine/src/cmd/brushlib.rs", "crates/engine/src/cmd/symbollib.rs", "apps/vectorcraft-web/**", "apps/vectorcraft/src/titlebar.rs", "apps/vectorcraft/src/tests.rs", "crates/ui-egui/src/brand.rs", "crates/ui-egui/src/lib.rs", "crates/plugins/**", "crates/engine/src/tests/plugins.rs", "crates/ui-egui/src/tests/plugins.rs"]
+from = ".vectorcraft"
+to = ".free-vector"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vectorcraft"
+to = ".free-vector"
+
+# .vctemplate
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vctemplate"
+to = ".free-vector-template"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vctemplate"
+to = ".free-vector-template"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcexportpresets"
+to = ".free-vector-export-presets"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcexportpresets"
+to = ".free-vector-export-presets"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcswatches"
+to = ".free-vector-swatches"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcswatches"
+to = ".free-vector-swatches"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcstyles"
+to = ".free-vector-styles"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcstyles"
+to = ".free-vector-styles"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcperspective"
+to = ".free-vector-perspective"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcperspective"
+to = ".free-vector-perspective"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcpdfpresets"
+to = ".free-vector-pdf-presets"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcpdfpresets"
+to = ".free-vector-pdf-presets"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcflattener"
+to = ".free-vector-flattener"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcflattener"
+to = ".free-vector-flattener"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcprintpresets"
+to = ".free-vector-print-presets"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcprintpresets"
+to = ".free-vector-print-presets"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vclibrary"
+to = ".free-vector-library"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vclibrary"
+to = ".free-vector-library"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vcactions"
+to = ".free-vector-actions"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vcactions"
+to = ".free-vector-actions"
+
+[[replace]]
+files = ["apps/**/*.rs", "crates/**/*.rs"]
+from = ".vccomposite"
+to = ".free-vector-composite"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = ".vccomposite"
+to = ".free-vector-composite"
+
+# Format members and extensions in tests.
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vctemplate"
+to = "free-vector-template"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vcexportpresets"
+to = "free-vector-export-presets"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs", "crates/doc/src/style_libs.rs"]
+from = "vcswatches"
+to = "free-vector-swatches"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs", "crates/ui-egui/src/panels/actions.rs"]
+from = "vcstyles"
+to = "free-vector-styles"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vcperspective"
+to = "free-vector-perspective"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vcpdfpresets"
+to = "free-vector-pdf-presets"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vcflattener"
+to = "free-vector-flattener"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vcprintpresets"
+to = "free-vector-print-presets"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vclibrary"
+to = "free-vector-library"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs", "crates/ui-egui/src/panels/actions.rs"]
+from = "vcactions"
+to = "free-vector-actions"
+
+[[replace]]
+files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs"]
+from = "vccomposite"
+to = "free-vector-composite"
+
+# The swatch library format option the command help and its error name.
+[[replace]]
+files = ["crates/engine/src/cmd/swatchlib.rs"]
+mode = "text"
+from = "format?: \\\"vcswatches\\\" (lossless"
+to = "format?: \\\"free-vector-swatches\\\" (lossless"
+
+[[replace]]
+files = ["crates/engine/src/cmd/swatchlib.rs"]
+from = "(vcswatches, gpl, ase or css)"
+to = "(free-vector-swatches, gpl, ase or css)"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+from = "(vcswatches, gpl, ase"
+to = "(free-vector-swatches, gpl, ase"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/ui_commands.rs"]
+from = "format: vcswatches|gpl|ase|css"
+to = "format: free-vector-swatches|gpl|ase|css"
+
+# Export extensions: Freehold's native extension first; the rest as upstream lists them (the list's first entry is the
+# format id line upstream shares with the writable-formats test).
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/tests.rs"]
+mode = "text"
+from = "    let exts = export_extensions();"
+to = "    let exts = export_extensions();\n    assert_eq!(exts[0], \"free-vector\", \"Freehold: the native extension\");\n    let exts: Vec<&str> = exts.into_iter().map(|e| if e == \"free-vector\" { concat!(\"vector\", \"craft\") } else { e }).collect();"
+
+# The editing copy in a PDF names Freehold's format.
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/tests_pdfedit.rs"]
+mode = "text"
+from = "patched(&pdf, b\"{\\\"format\\\":\\\"vectorcraft\\\"\", b\"{\\\"format\\\":\\\"vectorcrafX\\\"\");"
+to = "patched(&pdf, b\"{\\\"format\\\":\\\"freehold-vector\\\"\", b\"{\\\"format\\\":\\\"freehold-vectoX\\\"\");"
+
+# The test PDF's font is named after the app (the brand layer renamed it).
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/tests_aiimport.rs"]
+from = "text in Vector Craft Test Unnamed"
+to = "text in Freehold Vector Test Unnamed"
+
+# The desktop program names itself in its messages.
+[[replace]]
+files = ["apps/vectorcraft/tests/it/automation_args.rs"]
+from = "vectorcraft: "
+to = "{gui_bin}: "
+
+# The MCP server's name.
+[[replace]]
+files = ["apps/vectorcraft-cli/tests/it/cli.rs", "apps/vectorcraft-cli/tests/it/mcp_e2e.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"vectorcraft\")"
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\")"
+
+# Plug-ins are off in the CLI unless --allow-plugins comes first: the test of the grant flag turns them on.
+[[replace]]
+files = ["apps/vectorcraft-cli/tests/it/cli.rs"]
+mode = "text"
+from = "Command::new(BIN).env(\"VECTORCRAFT_CONFIG_DIR\", &config).args([\"run\""
+to = "Command::new(BIN).arg(\"--allow-plugins\").env(\"VECTORCRAFT_CONFIG_DIR\", &config).args([\"run\""
+
+[[replace]]
+files = ["apps/vectorcraft-cli/tests/it/cli.rs"]
+mode = "text"
+from = "            .env(\"VECTORCRAFT_CONFIG_DIR\", &mcp_config)"
+to = "            .arg(\"--allow-plugins\")\n            .env(\"VECTORCRAFT_CONFIG_DIR\", &mcp_config)"
+
+# The log files are named after the program; the log's targets stay module names.
+[[replace]]
+files = ["apps/vectorcraft/src/logging/tests.rs"]
+from = "vectorcraft.1.log"
+to = "{gui_bin}.1.log"
+
+[[replace]]
+files = ["apps/vectorcraft/src/logging/tests.rs"]
+from = "vectorcraft.2.log"
+to = "{gui_bin}.2.log"
+
+[[replace]]
+files = ["apps/vectorcraft/src/logging/tests.rs"]
+from = "vectorcraft.3.log"
+to = "{gui_bin}.3.log"
 
 # =====================================================================================================
 # Tests that prove the names, and that nothing in a file runs on open.
