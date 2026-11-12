@@ -1574,6 +1574,7 @@ to = "free-vector-swatches"
 
 [[replace]]
 files = ["crates/**/tests*.rs", "crates/**/tests/**/*.rs", "apps/**/tests*.rs", "apps/**/tests/**/*.rs", "crates/ui-egui/src/panels/actions.rs"]
+skip = ["crates/engine/tests/plugin_import.rs"]
 from = "vcstyles"
 to = "free-vector-styles"
 
@@ -1696,6 +1697,176 @@ to = "{gui_bin}.2.log"
 files = ["apps/vectorcraft/src/logging/tests.rs"]
 from = "vectorcraft.3.log"
 to = "{gui_bin}.3.log"
+
+# Batch Actions: a document with no file of its own is saved with the native extension, and a step that names the
+# command API's format id (`vectorcraft`) writes Freehold's extension, not the old one the format still reads.
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/action_batch.rs"]
+mode = "text"
+from = "rewrite_paths(run.steps, run.override_save, run.override_export, run.dest_folder, stem, \"vectorcraft\");"
+to = "rewrite_paths(run.steps, run.override_save, run.override_export, run.dest_folder, stem, vectorcraft_format::EXTENSION);"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/action_batch.rs"]
+mode = "text"
+from = "finish_destination(s, run, stem, \"vectorcraft\", \"\", false)?;"
+to = "finish_destination(s, run, stem, vectorcraft_format::EXTENSION, \"\", false)?;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/action_batch.rs"]
+mode = "text"
+from = "let out_ext = if ext.is_empty() { \"vectorcraft\" } else { ext };"
+to = "let out_ext = if ext.is_empty() { vectorcraft_format::EXTENSION } else { ext };"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/action_batch.rs"]
+mode = "text"
+from = "let outputs = dataset_output_extensions(run, doc, \"vectorcraft\");"
+to = "let outputs = dataset_output_extensions(run, doc, vectorcraft_format::EXTENSION);"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/action_batch.rs"]
+mode = "text"
+from = "let default_ext = if default_ext.is_empty() { \"vectorcraft\" } else { default_ext };"
+to = "let default_ext = if default_ext.is_empty() { vectorcraft_format::EXTENSION } else { default_ext };"
+
+[[replace]]
+files = ["crates/engine/src/cmd/fileio/action_batch.rs"]
+mode = "text"
+from = "        Some(f) if f.extensions.contains(&written.as_str()) => written,"
+to = "        Some(f) if f.extensions.contains(&written.as_str()) && written != vectorcraft_format::OLD_EXTENSION => written,"
+
+# Save panels offer only the extension the app writes (the old ones stay in Open's filters).
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"Libraries\", vectorcraft_engine::cmd::library::LIBRARY_EXTS),"
+to = "(\"Libraries\", &[\"free-vector-library\"]),"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"Flattener presets\", vectorcraft_engine::cmd::flatten::PRESET_EXTS),"
+to = "(\"Flattener presets\", &[\"free-vector-flattener\"]),"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"PDF presets\", vectorcraft_engine::cmd::pdfcmds::PRESET_EXTS),"
+to = "(\"PDF presets\", &[\"free-vector-pdf-presets\"]),"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"Perspective grid presets\", vectorcraft_engine::cmd::perspgrid::PRESET_EXTS),"
+to = "(\"Perspective grid presets\", &[\"free-vector-perspective\"]),"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"Print presets\", vectorcraft_engine::cmd::printpresets::PRESET_EXTS),"
+to = "(\"Print presets\", &[\"free-vector-print-presets\"]),"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"Export presets\", fileio::SCREEN_EXPORT_PRESET_EXTS),"
+to = "(\"Export presets\", &[\"free-vector-export-presets\"]),"
+
+[[replace]]
+files = ["crates/ui-egui/src/io/save.rs"]
+mode = "text"
+from = "(\"Composite fonts\", vectorcraft_engine::cmd::compositefonts::EXTS),"
+to = "(\"Composite fonts\", &[\"free-vector-composite\"]),"
+
+# The recovery store lists its files sorted: the native copy now sorts before its details.
+[[replace]]
+files = ["crates/engine/src/tests/recovery.rs"]
+mode = "text"
+from = "[format!(\"{area}/Untitled-1-1.json\"), format!(\"{area}/Untitled-1-1.free-vector\")]"
+to = "[format!(\"{area}/Untitled-1-1.free-vector\"), format!(\"{area}/Untitled-1-1.json\")]"
+
+[[replace]]
+files = ["crates/engine/src/tests/recovery.rs"]
+mode = "text"
+from = "[format!(\"{mine}/Untitled-1-1.json\"), format!(\"{mine}/Untitled-1-1.free-vector\")]"
+to = "[format!(\"{mine}/Untitled-1-1.free-vector\"), format!(\"{mine}/Untitled-1-1.json\")]"
+
+# The native JSON an exporter is given names Freehold's format.
+[[replace]]
+files = ["crates/engine/tests/plugin_export.rs"]
+mode = "text"
+from = "(&json!(\"vectorcraft\"), &json!(vectorcraft_format::VERSION))"
+to = "(&json!(\"freehold-vector\"), &json!(vectorcraft_format::VERSION))"
+
+# The format crate's tests: saves name Freehold's format (old files are made from them by replacing it).
+[[replace]]
+files = ["crates/format/src/lib.rs", "crates/format/tests/**/*.rs"]
+mode = "text"
+from = "\"\\\"format\\\":\\\"vectorcraft\\\""
+to = "\"\\\"format\\\":\\\"freehold-vector\\\""
+
+[[replace]]
+files = ["crates/format/tests/it/native_v3.rs"]
+mode = "text"
+from = "\"\\\"format\\\":\\\"vectorcraft\\\",\\\"version\\\":{VERSION}\""
+to = "\"\\\"format\\\":\\\"freehold-vector\\\",\\\"version\\\":{VERSION}\""
+
+[[replace]]
+files = ["crates/format/tests/it/native_v3.rs"]
+mode = "text"
+from = "\"{\\n  \\\"format\\\": \\\"vectorcraft\\\",\\n  \\\"version\\\": \""
+to = "\"{\\n  \\\"format\\\": \\\"freehold-vector\\\",\\n  \\\"version\\\": \""
+
+[[replace]]
+files = ["crates/format/tests/it/native_v3.rs", "crates/format/tests/it/native_v4.rs"]
+mode = "text"
+from = "(Some(\"vectorcraft\"), Some("
+to = "(Some(\"freehold-vector\"), Some("
+
+[[replace]]
+files = ["crates/format/tests/prop_format.rs"]
+mode = "text"
+from = "assert_eq!(v[\"format\"], \"vectorcraft\");"
+to = "assert_eq!(v[\"format\"], \"freehold-vector\");"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "serde_json::json!([EXTENSION, VERSION, value[\"document\"]"
+to = "serde_json::json!([FORMAT, VERSION, value[\"document\"]"
+
+# The MCP server's name.
+[[replace]]
+files = ["crates/mcp/src/tests.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"vectorcraft\")"
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\")"
+
+# MCP resource URIs.
+[[replace]]
+files = ["apps/vectorcraft-cli/tests/**/*.rs"]
+from = "vectorcraft://"
+to = "{gui_bin}://"
+
+# The native and template extensions typed in another case.
+[[replace]]
+files = ["crates/ui-egui/src/tests/saveext.rs"]
+mode = "text"
+from = "\"/art/Untitled-1.VECTORCRAFT\""
+to = "\"/art/Untitled-1.FREE-VECTOR\""
+
+[[replace]]
+files = ["crates/ui-egui/src/tests/saveext.rs"]
+mode = "text"
+from = "\"/art/Untitled-1.Freehold Vector\""
+to = "\"/art/Untitled-1.Free-Vector\""
+
+[[replace]]
+files = ["crates/ui-egui/src/tests/saveext.rs"]
+mode = "text"
+from = "\"/art/Untitled-1.VCTemplate\""
+to = "\"/art/Untitled-1.Free-Vector-Template\""
 
 # =====================================================================================================
 # Tests that prove the names, and that nothing in a file runs on open.
