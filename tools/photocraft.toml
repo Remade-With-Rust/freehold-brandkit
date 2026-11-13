@@ -1,7 +1,8 @@
 # Freehold Photo: PhotoCraft v0.23.1 on the house branch, with the Freehold brand.
 #
 # Upstream's repository policy files; README.md itself is Freehold's (common rule).
-remove_paths = [".coderabbit.yaml", "sonar-project.properties", "Dockerfile"]
+# The Flatpak manifests' test goes with them (common rule: no upstream Linux packaging on this branch).
+remove_paths = [".coderabbit.yaml", "sonar-project.properties", "Dockerfile", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
 base = "house/remade-with-rust"
