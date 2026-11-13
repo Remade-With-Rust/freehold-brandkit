@@ -1087,3 +1087,24 @@ files = ["crates/engine/src/cmd/slice_cmds/tests.rs"]
 mode = "text"
 from = "    for ext in [\"psd\", \"pcraft\"] {"
 to = "    for ext in [\"psd\", \"free-photo\"] {"
+
+# =====================================================================================================
+# The binary guard: clap shows doc comments in `--help`, which a string rule can't see.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/photocraft/src/launch_args.rs", "apps/photocraft-cli/src/args.rs"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+[[replace]]
+files = ["apps/photocraft-cli/src/args.rs"]
+mode = "text"
+from = "/// photocraft-cli: headless"
+to = "/// {cli_bin}: headless"
+
+# Edit In finds VectorCraft, another program, by its own bundle and Flatpak id.
+[[binary_allow]]
+text = "ai.storyteller.vectorcraft"
+reason = "VectorCraft's own bundle and Flatpak id, which Edit In uses to find that program (apps/photocraft/src/external_svg.rs)"
