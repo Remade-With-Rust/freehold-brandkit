@@ -1069,3 +1069,15 @@ files = ["xtask/src/scorecard.rs"]
 mode = "text"
 from = "    fn staleness_check_and_determinism() {"
 to = "    #[ignore = \"Freehold: docs/scorecard.md is upstream's, generated from the unbranded tree\"]\n    fn staleness_check_and_determinism() {"
+
+[[replace]]
+files = ["apps/photocraft/src/services/tests.rs"]
+mode = "text"
+from = "        \"pcraft jpeg gif bmp psd\",        // Save As opened .pcraft .jpeg .gif .bmp .dng"
+to = "        \"free-photo jpeg gif bmp psd\",    // Save As opened .free-photo .jpeg .gif .bmp .dng"
+
+[[replace]]
+files = ["apps/photocraft/src/services/tests.rs"]
+mode = "text"
+from = "        \"csv pcpresets\",                  // Measurement Log, Export Presets"
+to = "        \"csv free-photo-presets\",         // Measurement Log, Export Presets"
