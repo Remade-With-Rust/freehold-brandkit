@@ -913,3 +913,60 @@ files = ["crates/format/src/store.rs"]
 mode = "text"
 from = "Manifest::new(format!(\"photocraft-format {}\", env!(\"CARGO_PKG_VERSION\")), document)"
 to = "Manifest::new(format!(\"{gui_bin} {}\", env!(\"CARGO_PKG_VERSION\")), document)"
+
+# =====================================================================================================
+# FH-21: cargo deny and cargo audit. Semver-compatible fixes for the advisories and yanked versions in
+# upstream's v0.23.1 lockfile; the rest are named in deny.toml with their reasons.
+# =====================================================================================================
+
+# RUSTSEC-2026-0457 and -0462 (the MCP crate's OAuth client and Streamable HTTP client; Photo serves
+# MCP over stdio and uses neither, but the fixed release is semver-compatible).
+[[lock_update]]
+name = "rmcp"
+version = "3.8.0"
+
+# RUSTSEC-2026-0486 (rustix): the app's exact pin moves to 1.1.6 (rule at the end), which moves the lock.
+
+# RUSTSEC-2026-0382 and -0383 (TLS certificate checks, through the updater's HTTP client).
+[[lock_update]]
+name = "rustls-webpki"
+version = "0.103.16"
+
+[[lock_update]]
+name = "webpki-root-certs"
+version = "1.0.11"
+
+# Yanked versions; the next patch release is semver-compatible.
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
+
+[[lock_update]]
+name = "yoke-derive"
+version = "0.8.4"
+
+# The shared updater hand patch (FH-14) checks only the release MATA names and opens no connection, so
+# its check takes no HTTP client (Light's port, cherry-picked onto craft-libs-6e03f65). Photo's caller
+# follows it.
+[[replace]]
+files = ["apps/photocraft/src/updates.rs"]
+mode = "text"
+from = "    let http = craft_update::Http::new(\"{display}/Update\")?;"
+to = "    // Freehold: the update MATA names is read from a file; no HTTP client, no connection."
+
+[[replace]]
+files = ["apps/photocraft/src/updates.rs"]
+mode = "text"
+from = "craft_update::check_for_update(&photocraft_ui_egui::UPDATE_APP, &http, photocraft_engine::build_info::VERSION)?;"
+to = "craft_update::check_for_update(&photocraft_ui_egui::UPDATE_APP, photocraft_engine::build_info::VERSION)?;"
+
+# The app pins rustix exactly (Unix only); RUSTSEC-2026-0486's fix is the next patch release.
+[[replace]]
+files = ["apps/photocraft/Cargo.toml"]
+mode = "text"
+from = "rustix = { version = \"=1.1.5\", features = [\"fs\"] }"
+to = "rustix = { version = \"=1.1.6\", features = [\"fs\"] }"
