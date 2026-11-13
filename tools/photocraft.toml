@@ -1081,3 +1081,9 @@ files = ["apps/photocraft/src/services/tests.rs"]
 mode = "text"
 from = "        \"csv pcpresets\",                  // Measurement Log, Export Presets"
 to = "        \"csv free-photo-presets\",         // Measurement Log, Export Presets"
+
+[[replace]]
+files = ["crates/engine/src/cmd/slice_cmds/tests.rs"]
+mode = "text"
+from = "    for ext in [\"psd\", \"pcraft\"] {"
+to = "    for ext in [\"psd\", \"free-photo\"] {"
