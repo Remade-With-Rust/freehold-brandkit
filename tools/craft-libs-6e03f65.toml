@@ -1,0 +1,9 @@
+# The revision PhotoCraft v0.23.1 pins for craft-ui, craft-print, craft-pdf, craft-docpath, craft-jpeg,
+# craft-i18n, craft-fonts-build, craft-update and the vendored hayro crates. craft-heif is pinned at
+# 081078b, whose `crates/heif` is the same here (no file differs), so it comes from this branch too.
+# Photo's code uses this updater's newer API (app-specific pretend versions), so the older branches
+# don't build with it. The hand patch is the shared one (FH-14), cherry-picked from Light's port on
+# `freehold/rev-1b34eba` (an ancestor of this revision); see the hand patch commit.
+[repo]
+library = true
+base = "6e03f65bf45181db77ba6229716e6624db9eb25b"

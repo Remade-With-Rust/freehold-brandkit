@@ -1,0 +1,70 @@
+# The revision PhotoCraft v0.23.1 pins for craft-pcraft-format, the envelope of Photo's native bundle.
+# Only that crate comes from here (everything else Photo links is on `craft-libs-6e03f65`, whose
+# crates/pcraft-format differs), so no hand patch: the updater is not linked from this branch.
+[repo]
+library = true
+base = "b8f7d93b00dfb8f172938f3d2d796ae62dcfe123"
+
+# =====================================================================================================
+# Photo's own file (Tim, 2026-11-07/08): Freehold Photo saves `.free-photo` and still reads PhotoCraft's
+# `.pcraft`. The extension lives here, so its name moves here; only Photo reads this crate.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/pcraft-format/src/lib.rs"]
+mode = "text"
+from = "pub const EXTENSION: &str = \"pcraft\";"
+to = "pub const EXTENSION: &str = \"free-photo\";\n/// PhotoCraft's extension, still read and never written (Freehold).\npub const OLD_EXTENSION: &str = \"pcraft\";"
+
+[[replace]]
+files = ["crates/pcraft-format/src/lib.rs"]
+from = "corrupt .pcraft bundle: {0}"
+to = "corrupt .free-photo bundle: {0}"
+
+[[replace]]
+files = ["crates/pcraft-format/src/lib.rs"]
+from = "unsupported .pcraft feature: {0}"
+to = "unsupported .free-photo feature: {0}"
+
+[[forbid]]
+files = ["crates/pcraft-format/src/lib.rs"]
+contains = "pub const EXTENSION: &str = \"pcraft\";"
+reason = "Freehold Photo writes its own extension, not PhotoCraft's"
+
+[[keep]]
+path = "crates/pcraft-format/src/lib.rs"
+contains = "pub const OLD_EXTENSION: &str = \"pcraft\";"
+reason = "PhotoCraft's own files, still opened"
+
+[[append]]
+path = "crates/pcraft-format/src/lib.rs"
+text = """
+
+#[cfg(test)]
+mod freehold_tests {
+    /// Freehold Photo writes `.free-photo` and keeps PhotoCraft's `.pcraft` as the one it reads.
+    #[test]
+    fn the_new_extension_is_written_and_the_old_one_named() {
+        assert_eq!(super::EXTENSION, "free-photo");
+        assert_eq!(super::OLD_EXTENSION, "pcraft");
+        assert!(super::Error::Corrupt("x".into()).to_string().contains(".free-photo"));
+    }
+}
+"""
+
+# The crate's own test of its messages.
+[[replace]]
+files = ["crates/pcraft-format/tests/limits.rs"]
+from = "corrupt .pcraft bundle: x"
+to = "corrupt .free-photo bundle: x"
+
+[[replace]]
+files = ["crates/pcraft-format/tests/limits.rs"]
+from = "unsupported .pcraft feature: x"
+to = "unsupported .free-photo feature: x"
+
+[[replace]]
+files = ["crates/pcraft-format/tests/manifest.rs"]
+mode = "text"
+from = "    assert_eq!(EXTENSION, \"pcraft\");"
+to = "    assert_eq!(EXTENSION, \"free-photo\");"

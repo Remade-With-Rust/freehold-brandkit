@@ -1,0 +1,821 @@
+# Freehold Photo: PhotoCraft v0.23.1 on the house branch, with the Freehold brand.
+#
+# Upstream's repository policy files; README.md itself is Freehold's (common rule).
+remove_paths = [".coderabbit.yaml", "sonar-project.properties", "Dockerfile"]
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build. Upstream's v0.23.1 lockfile moved serde_json to 1.0.154, which
+# silently disabled the rusty_json_turbo patch, and rusty_alloc to 2.5.0; cargo picks rusty_jpeg 0.4.8
+# and rusty_zstd 0.4.2 when left alone.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_zstd"
+version = "0.4.1"
+
+# =====================================================================================================
+# Not shipped, or not ours: kept as they are.
+# =====================================================================================================
+
+[[keep]]
+path = "SECURITY.md"
+reason = "upstream's security policy for its own releases: not shipped"
+
+[[keep]]
+path = "examples/**"
+reason = "example plug-in sources and scripts: not shipped"
+
+[[keep]]
+path = "scorecard/**"
+reason = "upstream's parity scorecard data: not shipped"
+
+[[keep]]
+path = "perf/**"
+reason = "upstream's performance baselines: not shipped"
+
+[[keep]]
+path = "scripts/**"
+reason = "upstream's developer scripts: not shipped"
+
+[[keep]]
+path = "book/**"
+reason = "upstream's user book sources: not shipped"
+
+[[keep]]
+path = "packaging/env.sh"
+reason = "packaging environment for upstream's own release builds; not shipped"
+
+[[keep]]
+path = "packaging/icons.sh"
+reason = "regenerates upstream's icons, whose file names keep the old id; not shipped"
+
+[[keep]]
+path = "**/*.rs"
+contains = "storytold/photocraft#"
+reason = "a comment crediting the code's origin; comments aren't shipped"
+
+[[keep]]
+path = "**/*.rs"
+contains = "storytold/craft-libs#"
+reason = "a comment naming the shared library's change; comments aren't shipped"
+
+[[keep]]
+path = "apps/photocraft-web/**"
+contains = "photocraft"
+reason = "the web build's DOM ids, storage keys and console prefix: no web bundle this round"
+
+[[keep]]
+path = "apps/photocraft-web-boot/**"
+contains = "photocraft"
+reason = "the web build's loader: no web bundle this round"
+
+[[keep]]
+path = "apps/photocraft-web/**"
+contains = "{old_display}"
+reason = "the web build's texts: no web bundle this round"
+
+[[keep]]
+path = "apps/photocraft-web-boot/**"
+contains = "{old_display}"
+reason = "the web build's texts: no web bundle this round"
+
+# =====================================================================================================
+# Links. Help → {display} Help… and Report an Issue… are what's left: Discord, the ArtCraft website,
+# the app page and the repository go, from the Help menu, About and the start screen.
+# =====================================================================================================
+
+[[write]]
+path = "crates/ui-egui/src/links.rs"
+template = "photo-links.rs"
+
+[[replace]]
+files = ["crates/engine/src/shell_commands.rs"]
+mode = "text"
+from = "    (\"help.discord\", \"Join the ArtCraft Discord…\", &[\"Help\"], None),"
+to = "    (\"help.help\", \"{display} Help…\", &[\"Help\"], None),"
+
+[[drop_lines]]
+files = ["crates/engine/src/shell_commands.rs"]
+contains = "(\"help.website\", "
+
+[[drop_lines]]
+files = ["crates/engine/src/shell_commands.rs"]
+contains = "(\"help.artcraftWebsite\", "
+
+[[drop_lines]]
+files = ["crates/engine/src/shell_commands.rs"]
+contains = "(\"help.github\", "
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs.rs"]
+mode = "text"
+from = "                crate::links::discord_button(app, ui, 220.0);"
+to = "                ui.label(egui::RichText::new(\"{credit}\").size(11.0));"
+
+[[replace]]
+files = ["crates/ui-egui/src/canvas/start_screen.rs"]
+mode = "text"
+from = "    render_rail_link(app, ui, rail_w, tl!(\"Website\"), \"link\", crate::links::APP_PAGE);"
+to = "    render_rail_link(app, ui, rail_w, tl!(\"Help\"), \"link\", crate::links::HELP);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/canvas/start_screen.rs"]
+contains = "crate::links::DISCORD);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/canvas/start_screen.rs"]
+contains = "crate::links::GITHUB);"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/invoke.rs"]
+mode = "text"
+from = "    // Help › Discord, website, GitHub, Report an Issue."
+to = "    // Help › {display} Help…, Report an Issue."
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/titlebar/tests.rs"]
+mode = "text"
+from = "    // and About buttons and Help › Discord remain available."
+to = "    // and About buttons and Help remain available."
+
+# The Arabic layout test measures a translated sample string; tests aren't shipped.
+[[keep]]
+path = "crates/ui-egui/src/i18n/live_tests.rs"
+contains = "Discord"
+reason = "a right-to-left layout test's sample string; not shipped"
+
+# The update check's release page and a test's made-up release named upstream's repository.
+[[replace]]
+files = ["crates/engine/src/cmd/updates_cmds.rs"]
+from = "https://github.com/storytold/photocraft/releases"
+to = "{help_url}"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::suite::PHOTOCRAFT"
+to = "    id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::PHOTOCRAFT"
+
+[[keep]]
+path = "crates/ui-egui/src/lib.rs"
+contains = "ai.storyteller.photocraft."
+reason = "icon file names: internal, not shipped as text"
+
+# Every craft-libs crate Photo links comes from a Freehold branch. v0.23.1 pins 6e03f65 for everything but
+# craft-heif (081078b, whose crates/heif is the same at 6e03f65) and craft-pcraft-format (b8f7d93, whose
+# envelope carries `.free-photo`'s names on `craft-libs-b8f7d93`). `craft-libs-6e03f65` has the shared
+# hand patch (the updater asks nobody, and the font pack).
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-6e03f65/crates/ui" }
+craft-print = { path = "../craft-libs-6e03f65/crates/print" }
+craft-heif = { path = "../craft-libs-6e03f65/crates/heif" }
+craft-pdf = { path = "../craft-libs-6e03f65/crates/pdf" }
+craft-docpath = { path = "../craft-libs-6e03f65/crates/docpath" }
+craft-jpeg = { path = "../craft-libs-6e03f65/crates/jpeg" }
+craft-i18n = { path = "../craft-libs-6e03f65/crates/i18n" }
+craft-update = { path = "../craft-libs-6e03f65/crates/update" }
+craft-fonts-build = { path = "../craft-libs-6e03f65/crates/fonts-build" }
+craft-pcraft-format = { path = "../craft-libs-b8f7d93/crates/pcraft-format" }
+"""
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro = { git = \"https://github.com/storytold/craft-libs\", rev = \"6e03f65bf45181db77ba6229716e6624db9eb25b\" }"
+to = "hayro = { path = \"../craft-libs-6e03f65/vendor/hayro\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-syntax = { git = \"https://github.com/storytold/craft-libs\", rev = \"6e03f65bf45181db77ba6229716e6624db9eb25b\" }"
+to = "hayro-syntax = { path = \"../craft-libs-6e03f65/vendor/hayro-syntax\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-interpret = { git = \"https://github.com/storytold/craft-libs\", rev = \"6e03f65bf45181db77ba6229716e6624db9eb25b\" }"
+to = "hayro-interpret = { path = \"../craft-libs-6e03f65/vendor/hayro-interpret\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-jbig2 = { git = \"https://github.com/storytold/craft-libs\", rev = \"6e03f65bf45181db77ba6229716e6624db9eb25b\" }"
+to = "hayro-jbig2 = { path = \"../craft-libs-6e03f65/vendor/hayro-jbig2\" }"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/photocraft/Cargo.toml"]
+from = "default-run = \"photocraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/photocraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/photocraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[replace]]
+files = ["apps/photocraft/build.rs", "apps/photocraft-cli/build.rs"]
+from = "Learning Machines LLC"
+to = "{company}"
+
+[[replace]]
+files = ["apps/photocraft/build.rs", "apps/photocraft-cli/build.rs"]
+from = "Copyright (c) the {display} authors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/photocraft/build.rs"]
+from = "photocraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/photocraft/build.rs"]
+mode = "whole"
+from = "photocraft"
+to = "{gui_bin}"
+
+# =====================================================================================================
+# What the programs call themselves, and their folders. Upstream names its settings folder `Photocraft`
+# (lower-case c), which the common rule doesn't match.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/photocraft/src/app_dirs.rs"]
+from = "Library/Application Support/Photocraft"
+to = "Library/Application Support/{display}"
+
+[[replace]]
+files = ["apps/photocraft/src/app_dirs.rs"]
+mode = "text"
+from = ".map(|a| PathBuf::from(a).join(\"Photocraft\"))"
+to = ".map(|a| PathBuf::from(a).join(\"{display}\"))"
+
+[[replace]]
+files = ["apps/photocraft/src/app_dirs.rs"]
+mode = "text"
+from = "return Some(PathBuf::from(local).join(\"Photocraft\").join(RECOVERY));"
+to = "return Some(PathBuf::from(local).join(\"{display}\").join(RECOVERY));"
+
+[[replace]]
+files = ["apps/photocraft/src/app_dirs.rs"]
+mode = "text"
+from = "return Some(state.join(\"photocraft\").join(RECOVERY));"
+to = "return Some(state.join(\"{gui_bin}\").join(RECOVERY));"
+
+[[replace]]
+files = ["apps/photocraft/src/app_dirs.rs"]
+mode = "text"
+from = ".map(|c| c.join(\"photocraft\"))"
+to = ".map(|c| c.join(\"{gui_bin}\"))"
+
+[[forbid]]
+files = ["apps/photocraft/src/app_dirs.rs"]
+contains = "join(\"Photocraft\")"
+reason = "Freehold Photo's settings must not sit in PhotoCraft's folder"
+
+# The app's id for window managers (Wayland, X11).
+[[replace]]
+files = ["crates/ui-egui/src/os_window.rs"]
+mode = "whole"
+from = "ai.storyteller.photocraft"
+to = "{app_id}"
+
+[[replace]]
+files = ["apps/photocraft/src/startup_report.rs"]
+from = "photocraft.log"
+to = "{gui_bin}.log"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/photocraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny and cargo audit must pass, and upstream Photo has no config for either.
+[[write]]
+path = "deny.toml"
+template = "deny-photocraft.toml"
+
+[[write]]
+path = ".cargo/audit.toml"
+template = "photo-audit.toml"
+
+# =====================================================================================================
+# URL schemes move to Freehold (Tim, 2026-11-07): Photo's only ones are MCP's resource addresses.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/automation/src/**/*.rs", "crates/automation/tests/**/*.rs", "apps/photocraft-cli/src/**/*.rs", "apps/photocraft-cli/tests/**/*.rs"]
+from = "photocraft://"
+to = "{gui_bin}://"
+
+# =====================================================================================================
+# Names in saved files and Photo's own file types move to Freehold (Tim, 2026-11-07 and 2026-11-08).
+# The build writes the new names and still reads the old; a file takes the new name only when a person
+# saves it, and nothing on disk is converted. `templates/photo-freehold-names.rs` proves it.
+#   .pcraft -> .free-photo (the bundle, ZIP or folder alike, as upstream; craft-libs-b8f7d93)
+#   .pcdroplet -> .free-photo-droplet, "photocraftDroplet" -> "freeholdPhotoDroplet"
+#   .pcpresets -> .free-photo-presets, "format": "photocraft-presets" -> "freehold-photo-presets"
+# =====================================================================================================
+
+# Every string naming a `.pcraft` file names a `.free-photo` one (tests included); the places that read
+# the old name are restored below.
+[[replace]]
+files = ["crates/**/*.rs", "apps/photocraft/**/*.rs", "apps/photocraft-cli/**/*.rs"]
+skip = ["crates/engine/tests/freehold_names.rs"]
+from = ".pcraft"
+to = ".free-photo"
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "pub use craft_pcraft_format::EXTENSION;"
+to = "pub use craft_pcraft_format::{EXTENSION, OLD_EXTENSION};"
+
+# Opening: by name, the old extension still means a bundle (its content is sniffed anyway).
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = "has_extension(name, photocraft_format::EXTENSION)"
+to = "(has_extension(name, photocraft_format::EXTENSION) || has_extension(name, photocraft_format::OLD_EXTENSION))"
+
+[[replace]]
+files = ["crates/automation/src/files.rs"]
+mode = "text"
+from = "extension.eq_ignore_ascii_case(photocraft_format::EXTENSION))"
+to = "extension.eq_ignore_ascii_case(photocraft_format::EXTENSION) || extension.eq_ignore_ascii_case(photocraft_format::OLD_EXTENSION))"
+
+# The automation API's format id `pcraft` (agents and saved actions name it) still means the native
+# bundle; the caller names the file.
+[[replace]]
+files = ["crates/automation/src/files.rs"]
+mode = "text"
+from = "    if ext == photocraft_format::EXTENSION {"
+to = "    if ext == photocraft_format::EXTENSION || ext == photocraft_format::OLD_EXTENSION {"
+
+[[replace]]
+files = ["crates/automation/src/workspace.rs"]
+mode = "text"
+from = "[\"psd\", \"psb\", \"ora\", \"pdf\", photocraft_format::EXTENSION].contains(&ext.as_str())"
+to = "[\"psd\", \"psb\", \"ora\", \"pdf\", photocraft_format::EXTENSION, photocraft_format::OLD_EXTENSION].contains(&ext.as_str())"
+
+[[replace]]
+files = ["apps/photocraft-cli/src/batch.rs"]
+mode = "text"
+from = "matches!(e, \"pcraft\" | \"psd\""
+to = "matches!(e, \"free-photo\" | \"pcraft\" | \"psd\""
+
+[[replace]]
+files = ["apps/photocraft/src/services.rs"]
+mode = "text"
+from = "    \"pcraft\", \"pdn\", \"ora\","
+to = "    \"free-photo\", \"pcraft\", \"pdn\", \"ora\","
+
+# Open lists both extensions; Save offers only the new one.
+[[replace]]
+files = ["apps/photocraft/src/services.rs"]
+mode = "text"
+from = "    (\"{display}\", &[\"pcraft\"]),"
+to = "    (\"{display}\", &[\"free-photo\"]),"
+
+[[replace]]
+files = ["apps/photocraft/src/services.rs"]
+mode = "text"
+from = "    (\"Affinity\", &[\"af\", \"afdesign\", \"afphoto\", \"afpub\"]),"
+to = "    (\"{display} (.pcraft)\", &[\"pcraft\"]),\n    (\"Affinity\", &[\"af\", \"afdesign\", \"afphoto\", \"afpub\"]),"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file_cmds/batch_run.rs"]
+mode = "text"
+from = "matches!(ext.as_str(), \"psd\" | \"psb\" | \"pcraft\" | \"ora\")"
+to = "matches!(ext.as_str(), \"psd\" | \"psb\" | \"free-photo\" | \"pcraft\" | \"ora\")"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file_cmds/paths.rs"]
+mode = "text"
+from = "\"psdt\", \"pcraft\", \"svg\""
+to = "\"psdt\", \"free-photo\", \"pcraft\", \"svg\""
+
+[[replace]]
+files = ["crates/engine/src/cmd/file_cmds/paths.rs"]
+mode = "text"
+from = "    matches!(ext, \"psd\" | \"psb\" | \"pcraft\" | \"ora\")"
+to = "    matches!(ext, \"psd\" | \"psb\" | \"free-photo\" | \"pcraft\" | \"ora\")"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file_cmds/paths.rs"]
+mode = "text"
+from = "        \"psd\" | \"psb\" | \"pcraft\" => true,"
+to = "        \"psd\" | \"psb\" | \"free-photo\" | \"pcraft\" => true,"
+
+[[replace]]
+files = ["crates/engine/src/cmd/video_cmds.rs"]
+mode = "text"
+from = "| \"exr\" | \"pcraft\" | \"psd\")"
+to = "| \"exr\" | \"free-photo\" | \"pcraft\" | \"psd\")"
+
+[[replace]]
+files = ["crates/io/src/export_estimate.rs"]
+mode = "text"
+from = "    matches!(ext, \"psd\" | \"psb\" | \"pcraft\" | \"ora\" | \"kra\" | \"xcf\")"
+to = "    matches!(ext, \"psd\" | \"psb\" | \"free-photo\" | \"pcraft\" | \"ora\" | \"kra\" | \"xcf\")"
+
+[[replace]]
+files = ["crates/ui-egui/src/home_recent_ui.rs"]
+mode = "text"
+from = "    if ext.eq_ignore_ascii_case(\"pcraft\") {"
+to = "    if ext.eq_ignore_ascii_case(\"free-photo\") || ext.eq_ignore_ascii_case(\"pcraft\") {"
+
+# Package (File › Package…): the native package is a `.free-photo`; `pcraft` stays the API's alias.
+[[replace]]
+files = ["crates/engine/src/cmd/print_cmds.rs"]
+mode = "text"
+from = "        Some(f @ (\"psd\" | \"psb\" | \"pcraft\")) => f.to_string(),"
+to = "        Some(\"free-photo\" | \"pcraft\") => \"free-photo\".into(),\n        Some(f @ (\"psd\" | \"psb\")) => f.to_string(),"
+
+[[replace]]
+files = ["crates/engine/src/cmd/print_cmds.rs"]
+mode = "text"
+from = "        None => \"pcraft\".into(),"
+to = "        None => \"free-photo\".into(),"
+
+# A file PhotoCraft saved isn't written over: Save asks for a name, suggesting `<name>.free-photo`.
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "                    Some(\"pdn\") => \"pcraft\","
+to = "                    Some(\"pdn\" | \"pcraft\") => photocraft_format::EXTENSION,"
+
+[[forbid]]
+files = ["crates/ui-egui/src/app/files.rs"]
+contains = "Some(\"pdn\") => \"pcraft\","
+reason = "a file PhotoCraft saved must be saved under Freehold's name, not written over"
+
+# --- Droplets.
+[[replace]]
+files = ["crates/**/*.rs", "apps/photocraft/**/*.rs", "apps/photocraft-cli/**/*.rs"]
+skip = ["crates/engine/tests/freehold_names.rs"]
+from = ".pcdroplet"
+to = ".free-photo-droplet"
+
+[[replace]]
+files = ["crates/ui-egui/src/dialogs/file_ui.rs"]
+mode = "text"
+from = "\"json\", \"txt\", \"pcdroplet\"];"
+to = "\"json\", \"txt\", \"free-photo-droplet\", \"pcdroplet\"];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/automate_cmds.rs"]
+mode = "text"
+from = "    let mut droplet = json!({\"photocraftDroplet\": 1,"
+to = "    let mut droplet = json!({\"freeholdPhotoDroplet\": 1,"
+
+[[replace]]
+files = ["crates/engine/src/cmd/automate_cmds.rs"]
+mode = "text"
+from = "    if v.get(\"photocraftDroplet\").is_none() {"
+to = "    if v.get(\"freeholdPhotoDroplet\").is_none() && v.get(\"photocraftDroplet\").is_none() {"
+
+[[keep]]
+path = "crates/engine/src/cmd/automate_cmds.rs"
+contains = "v.get(\"photocraftDroplet\")"
+reason = "droplets PhotoCraft wrote, still read"
+
+# Upstream's droplet test reads the marker it wrote.
+[[replace]]
+files = ["crates/engine/src/cmd/automate_cmds/tests.rs"]
+mode = "text"
+from = "    assert_eq!(v[\"photocraftDroplet\"], 1);"
+to = "    assert_eq!(v[\"freeholdPhotoDroplet\"], 1);"
+
+[[keep]]
+path = "crates/engine/tests/freehold_names.rs"
+reason = "Freehold's own test of the old names it still reads"
+
+# --- Exported presets.
+[[replace]]
+files = ["crates/**/*.rs"]
+skip = ["crates/engine/tests/freehold_names.rs"]
+from = ".pcpresets"
+to = ".free-photo-presets"
+
+[[replace]]
+files = ["crates/engine/src/cmd/edit_menu_cmds/presets.rs"]
+mode = "text"
+from = "pub const PRESET_FORMAT: &str = \"photocraft-presets\";"
+to = "pub const PRESET_FORMAT: &str = \"freehold-photo-presets\";\n/// The `format` PhotoCraft wrote. Still read; never written.\npub const OLD_PRESET_FORMAT: &str = \"photocraft-presets\";"
+
+[[keep]]
+path = "crates/engine/src/cmd/edit_menu_cmds/presets.rs"
+contains = "OLD_PRESET_FORMAT: &str = \"photocraft-presets\""
+reason = "preset files PhotoCraft wrote, still read"
+
+[[replace]]
+files = ["crates/engine/src/cmd/edit_menu_cmds.rs"]
+mode = "text"
+from = "pub use presets::{PRESET_FORMAT, PresetFile};"
+to = "pub use presets::{OLD_PRESET_FORMAT, PRESET_FORMAT, PresetFile};"
+
+[[replace]]
+files = ["crates/engine/src/cmd/edit_menu_cmds.rs"]
+mode = "text"
+from = "            if file.format != PRESET_FORMAT {"
+to = "            if file.format != PRESET_FORMAT && file.format != OLD_PRESET_FORMAT {"
+
+# The tests that prove all of the above, each read-old rule included.
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "photo-freehold-names.rs"
+
+# =====================================================================================================
+# FH-21: nothing in a file runs on open. Upstream's defaults already keep Script Events and the
+# plug-in folder off (Freehold settings start fresh, so no saved `true` carries over); this test
+# counts what runs, off and on, so it fails if either default ever changes.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/tests/freehold_nothing_runs.rs"
+template = "photo-nothing-runs.rs"
+
+# =====================================================================================================
+# Tests that read upstream's packaging, which this branch removes (common rule): the Linux desktop
+# entry and flatpak manifests and the Windows installer source.
+# =====================================================================================================
+
+# The house branch names the old app id in these tests through concat! (the common app-id rule takes
+# only whole strings, and refuses a file where the id sits inside a longer one).
+[[replace]]
+files = ["apps/photocraft/src/main.rs"]
+mode = "text"
+from = "        let entry = include_str!(concat!(\"../../../packaging/linux/\", \"ai.storyteller.\", \"photocraft.desktop\"));"
+to = "        let entry = \"StartupWMClass={app_id}\"; // Freehold: upstream's Linux desktop entry isn't on this branch"
+
+[[replace]]
+files = ["apps/photocraft/src/main.rs"]
+mode = "text"
+from = "    fn the_flatpak_manifests_pin_the_craft_i18n_rev() {"
+to = "    #[ignore = \"Freehold: upstream's flatpak manifests aren't on this branch\"]\n    fn the_flatpak_manifests_pin_the_craft_i18n_rev() {"
+
+[[replace]]
+files = ["apps/photocraft/src/app_icon.rs"]
+mode = "text"
+from = "    const WXS: &str = include_str!(\"../../../packaging/windows/photocraft.wxs\");"
+to = "    const WXS: &str = \"\"; // Freehold: upstream's MSI source isn't on this branch"
+
+[[replace]]
+files = ["apps/photocraft/src/app_icon.rs"]
+mode = "text"
+from = "    fn msi_shortcut_icons_keep_the_exe_extension() {"
+to = "    #[ignore = \"Freehold: upstream's MSI source isn't on this branch\"]\n    fn msi_shortcut_icons_keep_the_exe_extension() {"
+
+# The XMP namespace of a spot-plate PDF's plate list, written into exported PDFs (for converters that
+# rebuild the spot channels). It named upstream's website; Freehold writes its own. Nothing in Photo
+# reads it back. Listed for Tim: a converter that keys on the old namespace won't see Freehold's.
+[[replace]]
+files = ["crates/io/src/pdf.rs"]
+mode = "text"
+from = "http://ns.getartcraft.com/photocraft/spot-plates/1.0/"
+to = "http://ns.mata.network/freehold-photo/spot-plates/1.0/"
+
+# The update check's release page, and a test's made-up release, named upstream's repository.
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "https://github.com/storytold/photocraft/releases/tag/v99.0.0"
+to = "https://example.org/releases/v99.0.0"
+
+# The MCP server's name.
+[[replace]]
+files = ["crates/automation/src/server/conventions.rs"]
+mode = "text"
+from = ".with_server_info(Implementation::new(\"photocraft\", env!(\"CARGO_PKG_VERSION\")))"
+to = ".with_server_info(Implementation::new(\"{gui_bin}\", env!(\"CARGO_PKG_VERSION\")))"
+
+# Upstream Photo has no CLAUDE.md (only AGENTS.md); the common rule appends the branch's notes to one.
+[[write]]
+path = "CLAUDE.md"
+template = "photo-claude.md"
+
+# =====================================================================================================
+# The source guard's findings after the first generated commit.
+# =====================================================================================================
+
+# The app's own command line (`--help`, `--version`, its argv[0]) names the program a person runs.
+[[replace]]
+files = ["apps/photocraft/src/launch_args.rs"]
+mode = "text"
+from = "#[command(name = \"photocraft\", version"
+to = "#[command(name = \"{gui_bin}\", version"
+
+[[replace]]
+files = ["apps/photocraft/src/launch_args.rs"]
+mode = "text"
+from = "std::iter::once(OsString::from(\"photocraft\"))"
+to = "std::iter::once(OsString::from(\"{gui_bin}\"))"
+
+[[replace]]
+files = ["apps/photocraft/src/launch_args.rs", "apps/photocraft/tests/it/command_line_usage.rs"]
+mode = "text"
+from = "format!(\"photocraft {}\\n\", photocraft_engine::build_info::long_version())"
+to = "format!(\"{gui_bin} {}\\n\", photocraft_engine::build_info::long_version())"
+
+[[replace]]
+files = ["apps/photocraft/tests/it/command_line_usage.rs"]
+mode = "text"
+from = "stdout.contains(\"Usage: photocraft\")"
+to = "stdout.contains(\"Usage: {gui_bin}\")"
+
+[[keep]]
+path = "apps/photocraft/tests/**"
+contains = "photocraft binary"
+reason = "a test's panic message naming the package it runs"
+
+# The MCP server's name, in the tests that read it.
+[[replace]]
+files = ["apps/photocraft-cli/tests/it/cli.rs", "crates/automation/tests/it/mcp.rs"]
+mode = "text"
+from = "[\"serverInfo\"][\"name\"], \"photocraft\""
+to = "[\"serverInfo\"][\"name\"], \"{gui_bin}\""
+
+[[replace]]
+files = ["crates/automation/tests/it/mcp.rs"]
+mode = "text"
+from = "assert_eq!(info.server_info.as_ref().unwrap().name, \"photocraft\");"
+to = "assert_eq!(info.server_info.as_ref().unwrap().name, \"{gui_bin}\");"
+
+# The Linux folders, in their tests.
+[[replace]]
+files = ["apps/photocraft/src/app_dirs/tests.rs"]
+mode = "text"
+from = ".join(\"photocraft\")"
+to = ".join(\"{gui_bin}\")"
+
+# The XWayland relaunch command (Linux) names the program; a person may run it.
+[[replace]]
+files = ["apps/photocraft/src/services.rs"]
+mode = "text"
+from = "map_or_else(|| \"photocraft\".to_string(), shell_word)"
+to = "map_or_else(|| \"{gui_bin}\".to_string(), shell_word)"
+
+[[replace]]
+files = ["apps/photocraft/src/services/tests.rs"]
+mode = "text"
+from = "Some(\"WAYLAND_DISPLAY= photocraft\")"
+to = "Some(\"WAYLAND_DISPLAY= {gui_bin}\")"
+
+# The case probe compares a temporary name with its case variant. The common rule made the prefix
+# "Freehold Photo", so the variant is that in lower case (it was "photocraft").
+[[replace]]
+files = ["crates/engine/src/cmd/file_cmds/paths.rs"]
+mode = "text"
+from = "name.replacen(\"{display}\", \"photocraft\", 1)"
+to = "name.replacen(\"{display}\", \"freehold photo\", 1)"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/file_cmds/paths.rs"]
+contains = "name.replacen(\"{display}\", \"photocraft\", 1)"
+reason = "the case probe's alternate name must be the probe's own name in another case"
+
+# A print job's user name when the system gives none.
+[[replace]]
+files = ["crates/engine/src/cmd/print_cmds.rs"]
+mode = "text"
+from = ".unwrap_or_else(|_| \"photocraft\".into());"
+to = ".unwrap_or_else(|_| \"{gui_bin}\".into());"
+
+# The spot-plate namespace, in its test.
+[[replace]]
+files = ["crates/io/src/pdf/tests.rs"]
+mode = "text"
+from = "http://ns.getartcraft.com/photocraft/spot-plates/1.0/"
+to = "http://ns.mata.network/freehold-photo/spot-plates/1.0/"
+
+# Comments in files compiled into the programs as text: the icons' SVG and the GPU shader.
+[[replace]]
+files = ["assets/icons/*.svg"]
+mode = "text"
+from = "<!-- {old_display}'s own"
+to = "<!-- An original"
+
+[[replace]]
+files = ["crates/gpu/src/compose.wgsl"]
+mode = "text"
+from = "// {old_display} GPU compositor kernels."
+to = "// GPU compositor kernels."
+
+[[keep]]
+path = "assets/icons/LICENSE-*.txt"
+contains = "{old_display}"
+reason = "a licence notice saying who changed the icon, as its licence asks"
+
+# Internal names and tests that stay.
+[[keep]]
+path = "apps/photocraft/src/logging.rs"
+contains = "photocraft"
+reason = "module names in the log filter (`photocraft*=info`): internal, like crate names"
+
+[[keep]]
+path = "apps/photocraft/src/external_svg.rs"
+contains = "ai.storyteller.vectorcraft"
+reason = "Edit In finds VectorCraft (another program) by its own bundle and flatpak id"
+
+[[keep]]
+path = "apps/photocraft/src/main.rs"
+contains = "ai.storyteller."
+reason = "an ignored test naming upstream's flatpak manifests"
+
+[[keep]]
+path = "apps/photocraft/src/main.rs"
+contains = "storytold/craft-i18n"
+reason = "an ignored test reading upstream's flatpak manifests"
+
+[[keep]]
+path = "apps/photocraft/src/services/tests.rs"
+contains = "ai.storyteller.photocraft"
+reason = "a test's sample flatpak id (the command it builds from any id)"
+
+[[keep]]
+path = "apps/photocraft/src/single_instance/tests.rs"
+contains = "ai.storyteller.photocraft"
+reason = "a test's sample flatpak id"
+
+[[keep]]
+path = "crates/ui-egui/src/notices.rs"
+contains = "ai.storyteller.photocraft"
+reason = "a test's sample command"
+
+[[keep]]
+path = "apps/photocraft/src/app_icon.rs"
+contains = "Path::new(\"photocraft\")"
+reason = "a test's sample path"
+
+[[keep]]
+path = "crates/codecs/**"
+contains = "\"photocraft"
+reason = "test images' sample Software text"
+
+[[keep]]
+path = "crates/engine/src/cmd/type_spell_cmds.rs"
+contains = "photocraft"
+reason = "a spelling test's sample word"
+
+[[keep]]
+path = "crates/text/src/spell.rs"
+contains = "photocraft"
+reason = "a spelling test's sample word"
+
+[[keep]]
+path = "crates/ui-egui/examples/**"
+reason = "examples: not shipped"
+
+[[keep]]
+path = "crates/ui-egui/src/canvas/gpu_canvas/setup.rs"
+contains = "photocraft wgpu device"
+reason = "a GPU debug label: internal, like crate names"
+
+[[keep]]
+path = "crates/ui-egui/src/tools/type_tool/ime.rs"
+contains = "photocraft type reset UI mode"
+reason = "an internal IME state label"
+
+[[keep]]
+path = "crates/ui-egui/src/panels/titlebar/tests.rs"
+contains = "Discord"
+reason = "a test that checks no Discord button is shown"
