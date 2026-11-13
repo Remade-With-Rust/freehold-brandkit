@@ -1,0 +1,40 @@
+# The revision Deck v0.16.0 pins for craft-web-host, its web build's host bridge (storytold/craft-libs
+# #358). Only Deck patches to this branch: CAD and Fig also pin 2e2312d for craft-web-host, but fetch it
+# from upstream, so nothing here moves them. Deck takes every other craft-libs crate from Grid's branch
+# (`craft-libs`, c5a1cbf), which has no web-host crate.
+#
+# Freehold Deck `-2` (MATA's web bridge for the Home Computer image): the messages Freehold Grid `-3`
+# speaks with MATA, added to the shared crate so the next tool on it gets them too. All additive:
+# `snapshot`, `print`, `opened`, `open-failed`, `fonts-missing` out, `request-save` in, and `reason` on
+# `save`. No hand patch: Deck's updater comes from the `craft-libs` branch.
+[repo]
+library = true
+base = "2e2312ddaf21bc3d85cd3395d0955c7d239306f6"
+
+[[write]]
+path = "crates/web-host/src/lib.rs"
+template = "craft-libs-2e2312d-web-host-lib.rs"
+
+[[write]]
+path = "crates/web-host/src/web.rs"
+template = "craft-libs-2e2312d-web-host-web.rs"
+
+[[append]]
+path = "crates/web-host/README.md"
+text = """
+
+## Freehold additions
+
+Freehold's MATA hosts each tool in its own short-lived webview and keeps the files, crash-recovery
+copies and print jobs itself. These kinds are added for it; all are optional for both sides.
+
+| Kind | Direction | Fields | Meaning |
+|---|---|---|---|
+| `save` | app → host | also `reason?` | `"no-target"` with `saveAs: true`: a Save (not a Save As the person chose) of a file the app can't write back in its own format; the host stores a new file |
+| `snapshot` | app → host | `name`, `bytes` | a recovery copy of unsaved work; marks nothing saved |
+| `print` | app → host | `name`, `bytes` | a PDF to print; the host prints it from its own origin |
+| `opened` | app → host | `name`, `repaired?` | a file the host sent is open |
+| `open-failed` | app → host | `name`, `error`, `code?` | a file the host sent couldn't be opened; no `save` or `snapshot` follows until a file opens |
+| `fonts-missing` | app → host | `scripts` | ISO 15924 scripts the font pack couldn't supply |
+| `request-save` | host → app | none | save as the app's own Save does; the file arrives as `save` |
+"""
