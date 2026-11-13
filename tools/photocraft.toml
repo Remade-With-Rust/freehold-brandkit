@@ -1108,3 +1108,8 @@ to = "/// {cli_bin}: headless"
 [[binary_allow]]
 text = "ai.storyteller.vectorcraft"
 reason = "VectorCraft's own bundle and Flatpak id, which Edit In uses to find that program (apps/photocraft/src/external_svg.rs)"
+
+# The same id, compiled into a 16-byte comparison piece (the rest of it is a separate immediate).
+[[binary_allow]]
+text = "ai.storyteller.v"
+reason = "the first 16 bytes of VectorCraft's id as the compiler stores them for the comparison in apps/photocraft/src/external_svg.rs"
