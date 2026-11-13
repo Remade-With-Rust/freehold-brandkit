@@ -411,17 +411,23 @@ from = "    \"pcraft\", \"pdn\", \"ora\","
 to = "    \"free-photo\", \"pcraft\", \"pdn\", \"ora\","
 
 # Open lists both extensions; Save offers only the new one.
-[[replace]]
+# The open and save filters' lines are the same upstream; they are dropped and written again after
+# the lines before them (Photoshop in Open, PSB in Save).
+[[drop_lines]]
 files = ["apps/photocraft/src/services.rs"]
-mode = "text"
-from = "    (\"{display}\", &[\"pcraft\"]),"
-to = "    (\"{display}\", &[\"free-photo\"]),"
+contains = "    (\"{old_display}\", &[\"pcraft\"]),"
 
 [[replace]]
 files = ["apps/photocraft/src/services.rs"]
 mode = "text"
-from = "    (\"Affinity\", &[\"af\", \"afdesign\", \"afphoto\", \"afpub\"]),"
-to = "    (\"{display} (.pcraft)\", &[\"pcraft\"]),\n    (\"Affinity\", &[\"af\", \"afdesign\", \"afphoto\", \"afpub\"]),"
+from = "    (\"Photoshop\", &[\"psd\", \"psb\", \"psdt\"]),"
+to = "    (\"Photoshop\", &[\"psd\", \"psb\", \"psdt\"]),\n    (\"{display}\", &[\"free-photo\", \"pcraft\"]),"
+
+[[replace]]
+files = ["apps/photocraft/src/services.rs"]
+mode = "text"
+from = "    (\"PSB Large Document\", &[\"psb\"]),"
+to = "    (\"PSB Large Document\", &[\"psb\"]),\n    (\"{display}\", &[\"free-photo\"]),"
 
 [[replace]]
 files = ["crates/engine/src/cmd/file_cmds/batch_run.rs"]
@@ -971,3 +977,95 @@ files = ["apps/photocraft/Cargo.toml"]
 mode = "text"
 from = "rustix = { version = \"=1.1.5\", features = [\"fs\"] }"
 to = "rustix = { version = \"=1.1.6\", features = [\"fs\"] }"
+
+# =====================================================================================================
+# Findings of the first full test run.
+# =====================================================================================================
+
+# The `.pcraft` literal rule also reached a preference key that only contains the text.
+[[replace]]
+files = ["crates/ui-egui/src/save_identity_tests.rs"]
+mode = "text"
+from = "fileHandling.free-photoFullComposite"
+to = "fileHandling.pcraftFullComposite"
+
+# A PostScript CMap name (PDF text selection) can't hold a space; the common rule put one there.
+[[replace]]
+files = ["crates/io/src/pdf/selection.rs"]
+mode = "text"
+from = "/CMapName /{display}Unicode def"
+to = "/CMapName /FreeholdPhotoUnicode def"
+
+# A test (crates/ui-egui/src/state.rs, which brandkit can't edit: it isn't plain text) checks the tool
+# list in README.md against the tools the app has; README.md is Freehold's (common rule), so it gets the
+# same list.
+[[append]]
+path = "README.md"
+text = """
+## Tools
+
+<h4>🧰 69 tools</h4>
+Move · Artboard · Rectangular and Elliptical Marquee · Single Row Marquee · Single Column Marquee · Lasso · Polygonal Lasso · Magnetic Lasso · Object Selection · Quick Selection · Magic Wand · Crop · Perspective Crop · Slice · Slice Select · Frame · Eyedropper · Color Sampler · Ruler · Note · Count · Remove · Spot Healing Brush · Healing Brush · Patch · Content-Aware Move · Red Eye · Brush · Pencil · Mixer Brush · Color Replacement · Clone Stamp · Pattern Stamp · History Brush · Art History Brush · Eraser · Background Eraser · Magic Eraser · Gradient · Paint Bucket · Blur · Sharpen · Smudge · Dodge · Burn · Sponge · Pen · Freeform Pen · Curvature Pen · Add Anchor Point · Delete Anchor Point · Convert Point · Horizontal and Vertical Type · Horizontal and Vertical Type Mask · Path Selection · Direct Selection · Rectangle · Ellipse · Triangle · Polygon · Star · Line · Custom Shape · Hand · Rotate View · Zoom
+"""
+
+# The format id `pcraft` (actions, droplets, scripts, the CLI's --format and agents name it) still means
+# the native bundle, and files get Freehold's extension. A file name ending in `.pcraft` is not written.
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = "fn extension(name_or_ext: &str) -> String {"
+to = "fn extension(name_or_ext: &str) -> String {\n    // The format id PhotoCraft's actions and agents use (a bare id, not a file name) names the bundle\n    // Freehold writes (Freehold).\n    if name_or_ext.eq_ignore_ascii_case(photocraft_format::OLD_EXTENSION) {\n        return photocraft_format::EXTENSION.to_string();\n    }"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file_cmds/batch_run.rs"]
+mode = "text"
+from = "    let format = p.get(\"format\").and_then(Value::as_str).unwrap_or(\"same\").to_string();"
+to = "    // PhotoCraft's format id `pcraft` writes Freehold's bundle, named `.free-photo` (Freehold).\n    let format = match p.get(\"format\").and_then(Value::as_str).unwrap_or(\"same\") {\n        f if f.eq_ignore_ascii_case(photocraft_format::OLD_EXTENSION) => photocraft_format::EXTENSION.to_string(),\n        f => f.to_string(),\n    };"
+
+[[replace]]
+files = ["apps/photocraft-cli/src/batch.rs"]
+mode = "text"
+from = "    let format = a.export.format.as_deref().map(|f| f.strip_prefix('.').unwrap_or(f));"
+to = "    // PhotoCraft's format id `pcraft` writes Freehold's bundle, named `.free-photo` (Freehold).\n    let format = a.export.format.as_deref().map(|f| f.strip_prefix('.').unwrap_or(f)).map(|f| if f.eq_ignore_ascii_case(\"pcraft\") { \"free-photo\" } else { f });"
+
+# The services tests' lists of extensions and filter names.
+[[replace]]
+files = ["apps/photocraft/src/services/tests.rs"]
+mode = "text"
+from = "    let layered = [\"psd\", \"psb\", \"pcraft\", \"ora\", \"pdf\"];"
+to = "    let layered = [\"psd\", \"psb\", \"free-photo\", \"ora\", \"pdf\"];"
+
+[[replace]]
+files = ["apps/photocraft/src/services/tests.rs"]
+mode = "text"
+from = "        (\"/pics/image.free-photo\", \"image\", \"pcraft\"),"
+to = "        (\"/pics/image.free-photo\", \"image\", \"free-photo\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/file_dialog/tests.rs"]
+mode = "text"
+from = "== [\"psjs\", \"ccjs\", \"jsx\", \"js\", \"jsxbin\", \"json\", \"txt\", \"pcdroplet\"]"
+to = "== [\"psjs\", \"ccjs\", \"jsx\", \"js\", \"jsxbin\", \"json\", \"txt\", \"free-photo-droplet\", \"pcdroplet\"]"
+
+# The Linux folders in the app_dirs tests (upstream's `Photocraft`, lower-case c).
+[[replace]]
+files = ["apps/photocraft/src/app_dirs/tests.rs"]
+mode = "text"
+from = ".join(\"Photocraft\")"
+to = ".join(\"{display}\")"
+
+# The web loader's page must be the web app's page (a test compares them); the common rule renamed the
+# app's page only.
+[[replace]]
+files = ["apps/photocraft-web-boot/index.html"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+# xtask's scorecard test regenerates docs/scorecard.md from the tree and compares it with the committed
+# copy; the brand changes the tree, and docs/ is upstream's (not edited, not shipped).
+[[replace]]
+files = ["xtask/src/scorecard.rs"]
+mode = "text"
+from = "    fn staleness_check_and_determinism() {"
+to = "    #[ignore = \"Freehold: docs/scorecard.md is upstream's, generated from the unbranded tree\"]\n    fn staleness_check_and_determinism() {"
