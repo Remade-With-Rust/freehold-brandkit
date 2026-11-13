@@ -162,11 +162,13 @@ to = "id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\"
 
 # Every craft-libs crate Deck links comes from the Freehold branch at Grid's revision (c5a1cbf, the one
 # v0.16.0 pins), which carries the updater seam. krilla, vendored there, too. craft-web-host (web only)
-# stays at upstream's 2e2312d: the web bridge is out of this round.
+# comes from Freehold's branch at the revision Deck pins, 2e2312d (`tools/craft-libs-2e2312d.toml`),
+# which adds MATA's messages for `-2`.
 [[append]]
 path = "Cargo.toml"
 text = """
 [patch."https://github.com/storytold/craft-libs"]
+craft-web-host = { path = "../craft-libs-2e2312d/crates/web-host" }
 craft-update = { path = "../craft-libs/crates/update" }
 craft-ui = { path = "../craft-libs/crates/ui" }
 craft-media = { path = "../craft-libs/crates/media" }
@@ -983,3 +985,305 @@ reason = "the album mark DeckCraft saved in a slide, read so its albums stay edi
 files = ["crates/engine/src/spell.rs"]
 from = "deckcraft/dictionaries"
 to = "{data_folder}/dictionaries"
+
+# =====================================================================================================
+# `-2`: MATA's web bridge for the Home Computer image (agreed between mata-31 and the main session,
+# 2026-11-09; Grid `-3` is the contract). The prefix stays `deckcraft:` until `-4`. The messages are
+# in craft-web-host on Freehold's 2e2312d branch (`tools/craft-libs-2e2312d.toml`); Deck's side is the
+# web shell below, plus three seams in the UI crate (a Save with no target, Print to the host, the title
+# bar) and two small ones under it (password-protected files, the font pack's missing-face hook).
+# =====================================================================================================
+
+[[write]]
+path = "apps/deckcraft-web/src/host.rs"
+template = "deck-web-host.rs"
+
+[[write]]
+path = "apps/deckcraft-web/src/host_open.rs"
+template = "deck-web-host-open.rs"
+
+[[write]]
+path = "apps/deckcraft-web/src/web.rs"
+template = "deck-web-web.rs"
+
+[[write]]
+path = "apps/deckcraft-web/src/pack_fonts.rs"
+template = "deck-web-pack-fonts.rs"
+
+# Grid's pacing, unchanged: a copy waits for typing to pause, and copies are spaced by many times what
+# the last encode took.
+[[write]]
+path = "apps/deckcraft-web/src/snapshot_pace.rs"
+template = "deck-web-snapshot-pace.rs"
+
+# host_open and snapshot_pace are plain code with tests, so they build (and test) natively too.
+[[replace]]
+files = ["apps/deckcraft-web/src/main.rs"]
+mode = "text"
+from = "mod host;"
+to = "mod host;\nmod host_open;\n#[cfg(target_arch = \"wasm32\")]\nmod pack_fonts;\nmod snapshot_pace;"
+
+[[replace]]
+files = ["apps/deckcraft-web/Cargo.toml"]
+mode = "text"
+from = "deckcraft-ui-egui = { workspace = true }"
+to = "deckcraft-ui-egui = { workspace = true }\ndeckcraft-fonts = { workspace = true }"
+
+# The font pack from Grid's craft-libs branch, as Grid's web build takes it.
+[[replace]]
+files = ["apps/deckcraft-web/Cargo.toml"]
+mode = "text"
+from = "rfd = { workspace = true }"
+to = "rfd = { workspace = true }\ncraft-font-pack = { path = \"../../../craft-libs/crates/font-pack\" }"
+
+# Services: where a Save with no target goes, and Print.
+[[replace]]
+files = ["crates/ui-egui/src/services.rs"]
+mode = "text"
+from = "    pub host_save: Option<HostSaveFn>,"
+to = """    pub host_save: Option<HostSaveFn>,
+    /// Freehold: where Save goes, instead of `host_save`, for a presentation whose file the page
+    /// sent but Save can't write back in its own format (`SlideApp::host_no_target`): the page
+    /// stores a new file (`reason: "no-target"`). Save As still goes to `host_save`.
+    pub host_save_no_target: Option<HostSaveFn>,
+    /// Freehold: the PDF File › Print made, `(name, bytes)`, for a page that prints it itself.
+    /// Without it, Print downloads the PDF on the web.
+    pub print: Option<DownloadFn>,"""
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    host_start: Option<u64>,"
+to = """    host_start: Option<u64>,
+    /// Freehold: presentations (by uid) the page sent that Save can't write back in their own format
+    /// (an outline, an old `.deckcraft`, a repaired copy). Their Save goes to
+    /// `Services::host_save_no_target` for as long as they are open.
+    pub host_no_target: Vec<u64>,
+    /// Freehold: draw the title bar. A host page that draws its own (`?chrome=notitlebar`) turns it off.
+    pub chrome_title_bar: bool,"""
+
+[[replace]]
+files = ["crates/ui-egui/src/app.rs"]
+mode = "text"
+from = "            host_start: None,"
+to = "            host_start: None,\n            host_no_target: Vec::new(),\n            chrome_title_bar: true,"
+
+[[replace]]
+files = ["crates/ui-egui/src/app.rs"]
+mode = "text"
+from = "        ribbon::title_bar(self, ui);"
+to = "        if self.chrome_title_bar {\n            ribbon::title_bar(self, ui);\n        }"
+
+# Save of a presentation with no target: a new file, named as Save names one, every time.
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "        let own = d.path.as_deref().and_then(|p| std::path::Path::new(p).file_name()).map(|n| n.to_string_lossy().to_string());"
+to = "        let own = d.path.as_deref().and_then(|p| std::path::Path::new(p).file_name()).map(|n| n.to_string_lossy().to_string());\n        let no_target = ext.is_none() && self.host_no_target.contains(&d.uid);"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "            (None, Some(own)) => (own, false),"
+to = "            (None, Some(own)) if !no_target => (own, false),\n            (None, Some(own)) => (own, true),"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "            let host = self.services.host_save.as_mut().ok_or(\"no page to save to\")?;"
+to = "            let host = if no_target { self.services.host_save_no_target.as_mut().or(self.services.host_save.as_mut()) } else { self.services.host_save.as_mut() };\n            let host = host.ok_or(\"no page to save to\")?;"
+
+[[forbid]]
+files = ["crates/ui-egui/src/app/files.rs"]
+contains = "            (None, Some(own)) => (own, false),"
+reason = "a Save with no target must say so (`-2`'s `reason: \"no-target\"`), not write back to the page's file"
+
+# Print hands the PDF to a page that prints it, instead of saving it as a file there.
+[[replace]]
+files = ["crates/ui-egui/src/app/files.rs"]
+mode = "text"
+from = "            return self.download(&format!(\"{title}.pdf\"), bytes);"
+to = """            if let Some(print) = self.services.print.as_mut() {
+                // Freehold: the page prints it from its own origin (`deckcraft:print`); it isn't a save.
+                return match bytes {
+                    Ok(bytes) => {
+                        print(&format!("{title}.pdf"), &bytes);
+                        self.set_status("Sent the presentation to print");
+                        true
+                    }
+                    Err(e) => {
+                        self.set_status(e.to_string());
+                        false
+                    }
+                };
+            }
+            return self.download(&format!("{title}.pdf"), bytes);"""
+
+[[append]]
+path = "crates/ui-egui/src/host_save_tests.rs"
+text = '''
+/// Freehold `-2`: a Save with no target, and Print, go where MATA's bridge points them.
+mod freehold_tests {
+    use super::*;
+
+    /// (where, name, Save As)
+    type Calls = Rc<RefCell<Vec<(&'static str, String, bool)>>>;
+
+    fn bridged() -> (SlideApp, Calls) {
+        let got: Calls = Rc::default();
+        let (a, b, c, d) = (got.clone(), got.clone(), got.clone(), got.clone());
+        let services = Services {
+            host_save: Some(Box::new(move |n: &str, _: &[u8], s: bool| {
+                a.borrow_mut().push(("save", n.to_string(), s));
+                Ok(())
+            })),
+            host_save_no_target: Some(Box::new(move |n: &str, _: &[u8], s: bool| {
+                b.borrow_mut().push(("no-target", n.to_string(), s));
+                Ok(())
+            })),
+            download: Some(Box::new(move |n: &str, _: &[u8]| c.borrow_mut().push(("download", n.to_string(), false)))),
+            print: Some(Box::new(move |n: &str, _: &[u8]| d.borrow_mut().push(("print", n.to_string(), false)))),
+            ..Default::default()
+        };
+        let mut app = SlideApp::new(Session::new(), services);
+        app.start_for_host().unwrap();
+        (app, got)
+    }
+
+    fn seen(got: &Calls) -> Vec<(&'static str, String, bool)> {
+        got.borrow().clone()
+    }
+
+    /// Every Save of a presentation with no target says so, also after the first one gave it a
+    /// name; a Save As the person chose doesn't.
+    #[test]
+    fn a_save_with_no_target_says_so_every_time_and_save_as_does_not() {
+        let (mut app, got) = bridged();
+        app.open_from_host(Some("notes.md"), b"# One\n\n# Two\n");
+        let uid = app.session.active().unwrap().uid;
+        app.host_no_target.push(uid);
+        edit(&mut app);
+        app.save();
+        edit(&mut app);
+        app.save();
+        assert!(!app.session.active().unwrap().is_dirty());
+        edit(&mut app);
+        app.save_as_dialog("pptx");
+        let want = [("no-target", "notes.free-deck", true), ("no-target", "notes.free-deck", true), ("save", "notes.pptx", true)];
+        assert_eq!(seen(&got), want.map(|(w, n, s)| (w, n.to_string(), s)));
+    }
+
+    /// A presentation with a target saves back as before.
+    #[test]
+    fn a_save_with_a_target_is_unchanged() {
+        let (mut app, got) = bridged();
+        app.open_from_host(Some("deck.pptx"), &pptx(1));
+        edit(&mut app);
+        app.save();
+        assert_eq!(seen(&got), [("save", "deck.pptx".to_string(), false)]);
+    }
+
+    /// Print goes to the page as a print job, not as a file to keep.
+    #[test]
+    fn print_goes_to_the_page_as_a_print_job() {
+        let (mut app, got) = bridged();
+        app.open_from_host(Some("deck.pptx"), &pptx(1));
+        assert!(app.print_pdf(json!({})));
+        assert!(app.export_as("pdf", json!({})));
+        assert_eq!(seen(&got), [("print", "deck.pdf".to_string(), false), ("download", "deck.pdf".to_string(), false)]);
+        assert!(app.chrome_title_bar, "the title bar is drawn unless a host turns it off");
+    }
+}
+'''
+
+# The Print page says where the PDF goes; with a page that prints it, it doesn't download.
+[[replace]]
+files = ["crates/ui-egui/src/backstage/print.rs"]
+mode = "text"
+from = "                if app.services.pick_save.is_some() {"
+to = """                if app.services.print.is_some() {
+                    "Freehold Deck prints through a PDF, which goes to the window around it to print."
+                } else if app.services.pick_save.is_some() {"""
+
+# Password-protected PowerPoint files: the bridge says `open-failed {code: "password"}`.
+[[append]]
+path = "crates/engine/src/cmd/file.rs"
+text = '''
+/// Freehold: whether `bytes` are a password-protected PowerPoint package (Office encryption around
+/// the zip), which Deck can't open yet. The web bridge reports it as `open-failed {code: "password"}`.
+pub fn is_password_protected(bytes: &[u8]) -> bool {
+    !deckcraft_pptx::sniff(bytes) && deckcraft_pptx::is_encrypted(bytes)
+}
+
+#[cfg(test)]
+mod freehold_password_tests {
+    #[test]
+    fn a_plain_presentation_is_not_password_protected() {
+        let doc = deckcraft_model::defaults::new_presentation(None);
+        assert!(!super::is_password_protected(&super::save_bytes(&doc, "pptx").unwrap_or_default()));
+        assert!(!super::is_password_protected(b"not a presentation"));
+    }
+}
+'''
+
+# The font pack (web, `?fonts=`): a character no loaded face has tells the page's pack, which fetches
+# that script's faces. Deck's own font database has no other way to hear of a miss on the web.
+[[append]]
+path = "crates/fonts/src/lib.rs"
+text = '''
+/// Freehold: what to call with a character no loaded face covers. The web build points it at the
+/// font pack, which fetches that script's faces; set once, never on the desktop.
+static MISSING_HOOK: std::sync::OnceLock<fn(char)> = std::sync::OnceLock::new();
+
+/// Freehold: see `MISSING_HOOK`.
+pub fn set_missing_hook(hook: fn(char)) {
+    let _ = MISSING_HOOK.set(hook);
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+pub(crate) fn note_missing(c: char) {
+    if let Some(hook) = MISSING_HOOK.get() {
+        hook(c);
+    }
+}
+
+#[cfg(test)]
+mod freehold_hook_tests {
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    static SEEN: AtomicU32 = AtomicU32::new(0);
+
+    fn record(c: char) {
+        SEEN.store(c as u32, Ordering::SeqCst);
+    }
+
+    #[test]
+    fn a_missing_character_reaches_the_hook() {
+        super::set_missing_hook(record);
+        super::note_missing('\u{0905}');
+        assert_eq!(SEEN.load(Ordering::SeqCst), 0x0905);
+    }
+}
+'''
+
+[[replace]]
+files = ["crates/fonts/src/fontdb.rs"]
+mode = "text"
+from = "    pub fn fallback_for(&self, c: char, exclude: u32) -> Option<Arc<FontFace>> {"
+to = """    pub fn fallback_for(&self, c: char, exclude: u32) -> Option<Arc<FontFace>> {
+        // Freehold: on the web, a character no loaded face has asks the font pack for its script.
+        #[cfg(target_arch = "wasm32")]
+        if self.loaded_fallback(c, exclude).is_none() {
+            crate::note_missing(c);
+        }"""
+
+[[replace]]
+files = ["crates/fonts/src/fontdb.rs"]
+mode = "text"
+from = "    pub fn fallback_for_filtered(&self, c: char, exclude: u32, accept: impl Fn(&FontFace) -> bool) -> Option<Arc<FontFace>> {"
+to = """    pub fn fallback_for_filtered(&self, c: char, exclude: u32, accept: impl Fn(&FontFace) -> bool) -> Option<Arc<FontFace>> {
+        // Freehold: on the web, a character no loaded face has asks the font pack for its script.
+        #[cfg(target_arch = "wasm32")]
+        if self.loaded_fallback_filtered(c, exclude, &|_| true).is_none() {
+            crate::note_missing(c);
+        }"""
