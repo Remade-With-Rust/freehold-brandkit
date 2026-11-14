@@ -1780,3 +1780,8 @@ mod freehold_stand_up_tests;
 [[keep]]
 path = "crates/ui-egui/src/freehold_stand_up_tests.rs"
 reason = "Freehold's test that STEP files SolidCraft exported are not offered a stand-up"
+
+# NOTICE opens with upstream's heading, followed at once by the credit line (compiled into both programs).
+[[binary_allow]]
+text = "SolidCraft\r\n{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0. Tangency Labs and the"
+reason = "Apache-2.0 NOTICE attribution of the upstream project (NOTICE's heading), immediately followed by what this build is (the credit line); longer than the credit line's own allow, which brandkit blanks first"
