@@ -1,0 +1,1259 @@
+# Freehold Solid: SolidCraft v0.30.1 (the last release wholly under MIT OR Apache-2.0) on the house
+# branch (house swaps plus upstream fixes from before the brand licence, backported), with the
+# Freehold brand. Upstream is tangency-labs/solidcraft, not storytold: its marks are SolidCraft,
+# SolveCraft (its earlier name), Tangency Labs and the project's sites. Names come from brand.toml
+# ([tools.solidcraft]).
+#
+# brand.toml's {credit} and {copyright} name the ArtCraft team, which is wrong for this tool, so this
+# file never uses them: README and NOTICE carry their own attribution (see "Credit" below).
+#
+# brandkit's guard words are suite-wide (artcraft, discord, storytold, ...) plus the old display name.
+# SolveCraft, Tangency Labs and the project's sites are not among them, so `[[forbid]]` rules at the end
+# guard the shipped sources against them.
+
+# Upstream's own process and release machinery: not shipped, and they send people to upstream.
+remove_paths = [
+  "CONTRIBUTING.md",
+  "SECURITY.md",
+  "packaging/docker/**",
+  "packaging/tests/**",
+  "packaging/flatpak-site.sh",
+  "packaging/nightly.sh",
+  "assets/platforms/linux/**",
+  "assets/platforms/windows/**",
+  "assets/branding/**",
+  "scripts/triage/**",
+  "scripts/pr-checks/**",
+  "scripts/kernel-paused/**",
+  "scripts/claim/**",
+  "scripts/ci/**",
+  # The `solvecraft-cli` alias (upstream's former name) and its test: no alias in a Freehold build.
+  "apps/solidcraft-cli/src/alias.rs",
+  "apps/solidcraft-cli/tests/legacy_alias.rs",
+]
+
+[repo]
+base = "house/remade-with-rust"
+
+# Measured versions in the house build: rusty_json_turbo's serde_json fork, and the house codecs.
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
+
+# =====================================================================================================
+# Credit. Freehold Solid is based on SolidCraft by the SolidCraft contributors; nothing here may imply
+# that Tangency Labs endorses it (DISCLAIMER.md).
+# =====================================================================================================
+
+[[write]]
+path = "README.md"
+template = "solid-readme.md"
+
+[[replace]]
+files = ["NOTICE"]
+from = "Copyright (c) 2026 SolidCraft contributors."
+to = "{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0. Tangency Labs and the\nSolidCraft contributors do not endorse this build (DISCLAIMER.md).\nCopyright (c) 2026 SolidCraft contributors, and the {display} contributors."
+
+[[keep]]
+path = "NOTICE"
+contains = "SolidCraft"
+reason = "names the authors whose work this is, as both licences require"
+
+[[keep]]
+path = "NOTICE"
+contains = "storytold family"
+reason = "credits the sibling projects code was adapted from, as their licences require"
+
+[[keep]]
+path = "LICENSE-*"
+reason = "both licences require their copyright line"
+
+[[keep]]
+path = "ATTRIBUTION.md"
+contains = "SolidCraft"
+reason = "names the authors of files still shipped"
+
+[[keep]]
+path = "THIRD-PARTY-LICENSES.txt"
+contains = "SolidCraft"
+reason = "the licence texts of third-party crates, as their authors wrote them"
+
+[[keep]]
+path = "README.md"
+contains = "SolidCraft"
+reason = "the credit line and the independence statement"
+
+# The About window: the credit line instead of upstream's description. English only: new credit text
+# stays in English (the translations keep the old key, which no longer matches).
+[[replace]]
+files = ["crates/ui-egui/src/help.rs"]
+mode = "whole"
+from = "Open-source parametric 3D CAD in Rust. Licensed MIT OR Apache-2.0."
+to = "{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0."
+
+[[binary_allow]]
+text = "{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0."
+reason = "the credit line in About and NOTICE, which both licences allow and DISCLAIMER.md doesn't forbid"
+
+[[binary_allow]]
+text = "SolidCraft contributors"
+reason = "the authors' name in NOTICE, ATTRIBUTION.md and the version resource's copyright, which the licences require"
+
+# ATTRIBUTION.md rows of files this branch removes.
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "| assets/platforms/linux/"
+
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "| assets/branding/"
+
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "| assets/platforms/windows/"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/solidcraft/Cargo.toml"]
+from = 'default-run = "solidcraft"'
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/solidcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/solidcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_drop]]
+file = "apps/solidcraft-cli/Cargo.toml"
+array = "bin"
+key = "name"
+prefix = "solvecraft"
+
+[[replace]]
+files = ["apps/solidcraft-cli/Cargo.toml"]
+from = 'default-run = "solidcraft-cli"'
+to = 'default-run = "{cli_bin}"'
+
+# The alias's comment block in the manifest goes with it.
+[[drop_lines]]
+files = ["apps/solidcraft-cli/Cargo.toml"]
+contains = "# Compatibility alias for the CLI's former name"
+
+[[drop_lines]]
+files = ["apps/solidcraft-cli/Cargo.toml"]
+contains = "# note on stderr. Shipped in every package for at least one release."
+
+# The help-output test ran the alias; it runs the CLI itself now.
+[[replace]]
+files = ["apps/solidcraft-cli/tests/help_output.rs"]
+from = "CARGO_BIN_EXE_solvecraft-cli"
+to = "CARGO_BIN_EXE_{cli_bin}"
+
+[[replace]]
+files = ["apps/solidcraft/build.rs"]
+from = 'VALUE \"CompanyName\", \"Freehold Solid contributors\"'
+to = 'VALUE \"CompanyName\", \"{company}\"\nVALUE \"LegalCopyright\", \"Copyright (c) 2026 SolidCraft contributors, and the {display} contributors. MIT OR Apache-2.0.\"'
+
+[[replace]]
+files = ["apps/solidcraft/build.rs"]
+from = 'VALUE \"InternalName\", \"solidcraft\"'
+to = 'VALUE \"InternalName\", \"{gui_bin}\"'
+
+[[replace]]
+files = ["apps/solidcraft/build.rs"]
+from = 'VALUE \"OriginalFilename\", \"solidcraft.exe\"'
+to = 'VALUE \"OriginalFilename\", \"{gui_bin}.exe\"'
+
+[[replace]]
+files = ["apps/solidcraft/build.rs"]
+mode = "whole"
+from = "solidcraft"
+to = "{gui_bin}"
+
+[[binary_allow]]
+text = "Copyright (c) 2026 SolidCraft contributors, and the {display} contributors. MIT OR Apache-2.0."
+reason = "the version resource's copyright line, which keeps upstream's authors as the licences require"
+
+# =====================================================================================================
+# What the programs call themselves on the command line and to other programs.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+from = "solidcraft {}"
+to = "{gui_bin} {}"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+from = "usage: solidcraft [--control PORT]"
+to = "usage: {gui_bin} [--control PORT]"
+
+[[replace]]
+files = ["apps/solidcraft-cli/src/main.rs", "crates/mcp/src/backend.rs"]
+from = "solidcraft mcp: "
+to = "{cli_bin} mcp: "
+
+# MCP: the server's name, and the entry `mcp setup` writes into an assistant's configuration (a
+# separate entry from upstream's, so both can be installed).
+[[replace]]
+files = ["crates/mcp/src/server.rs", "crates/mcp/src/tests.rs", "crates/ui-egui/src/agent_chat/acp.rs", "crates/ui-egui/src/agent_chat/gate.rs", "crates/engine/src/agent_setup.rs", "apps/solidcraft-cli/tests/mcp_connect.rs"]
+mode = "whole"
+from = "solidcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/engine/src/agent_setup.rs", "apps/solidcraft-cli/tests/mcp_connect.rs"]
+mode = "whole"
+from = "solidcraft-live"
+to = "{gui_bin}-live"
+
+[[replace]]
+files = ["crates/engine/src/agent_setup.rs", "apps/solidcraft-cli/tests/mcp_connect.rs"]
+from = '"solidcraft"'
+to = '"{gui_bin}"'
+
+[[replace]]
+files = ["crates/engine/src/agent_setup.rs"]
+mode = "text"
+from = 'stem == "freehold-solid-cli" || stem == "solvecraft-cli"'
+to = 'stem == "{cli_bin}"'
+
+[[replace]]
+files = ["apps/solidcraft-cli/src/bench_assistant.rs"]
+mode = "text"
+from = '"solidcraft": version'
+to = '"{gui_bin}": version'
+
+# The nav bridge's hello names the app to a device's own program, which may check it; it stays.
+[[keep]]
+path = "apps/solidcraft/src/nav_bridge.rs"
+contains = '"solidcraft"'
+reason = "the navigation bridge's protocol name, which device programs written for it check"
+
+# Module paths in log targets and the CLI's own log filter are crate names (rule 1).
+[[keep]]
+path = "apps/solidcraft-cli/src/logger.rs"
+contains = 'starts_with("solidcraft")'
+reason = "log targets are module paths (crate names), not product text"
+
+# =====================================================================================================
+# Folders: settings, data, recovery and slicer caches under Freehold's names, and no adoption of
+# upstream's folders (Freehold starts with its own settings; the old app's folders are never touched).
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/engine/src/recovery.rs"]
+mode = "text"
+from = '?.join("solidcraft"))'
+to = '?.join("{gui_bin}"))'
+
+[[replace]]
+files = ["crates/engine/src/recovery.rs"]
+mode = "text"
+from = '("Freehold Solid", "SolveCraft") } else { ("solidcraft", "solvecraft") }'
+to = '("{data_folder}", "SolveCraft") } else { ("{gui_bin}", "solvecraft") }'
+
+[[replace]]
+files = ["crates/engine/src/recovery.rs"]
+mode = "text"
+from = "for old in solidcraft_io::legacy_flatpak_paths(&dir).into_iter().chain([legacy]) {"
+to = "// Freehold: never adopt upstream's folders; a Freehold build starts with its own.\n    let _ = legacy;\n    for old in std::iter::empty::<PathBuf>() {"
+
+[[replace]]
+files = ["crates/engine/src/slicer_files.rs"]
+mode = "text"
+from = '(env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache")))?, "solidcraft")'
+to = '(env("XDG_CACHE_HOME").or_else(|| env("HOME").map(|h| h.join(".cache")))?, "{gui_bin}")'
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "fn adopt_legacy_settings() {"
+to = "fn adopt_legacy_settings() {\n    // Freehold: never adopt upstream's settings; a Freehold build starts with its own.\n    if !cfg!(test) {\n        return;\n    }"
+
+[[forbid]]
+files = ["crates/engine/src/recovery.rs", "crates/engine/src/slicer_files.rs"]
+contains = 'join("SolidCraft")'
+reason = "Freehold Solid's folders must not be SolidCraft's"
+
+[[forbid]]
+files = ["apps/solidcraft/src/main.rs"]
+contains = 'storage_dir("SolidCraft")'
+reason = "Freehold Solid's settings must not sit in SolidCraft's folder"
+
+# =====================================================================================================
+# Translations. English source strings are the lookup keys, so keys and values move with the code
+# (the common rule renames the same text in the Rust sources).
+# =====================================================================================================
+
+[[replace]]
+files = ["assets/locales/**/*.json"]
+from = "SolidCraft"
+to = "{display}"
+
+# =====================================================================================================
+# Links. Documentation, the start-up failure's troubleshooting link and Report an Issue go to MATA's
+# help; the report stays a draft the person reviews, and only opens in their browser when they ask.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/help.rs"]
+mode = "whole"
+from = "https://docs.solidcraft.io/"
+to = "{help_url}"
+
+[[replace]]
+files = ["apps/solidcraft/src/startup.rs"]
+from = "More: https://docs.solidcraft.io/guide/troubleshooting.html"
+to = "More: {help_url}"
+
+[[replace]]
+files = ["crates/ui-egui/src/issue_report.rs"]
+mode = "whole"
+from = "https://github.com/tangency-labs/solidcraft/issues/new"
+to = "{report_url}"
+
+# The version in the application bar linked to upstream's release notes.
+[[replace]]
+files = ["crates/ui-egui/src/toolbar.rs"]
+mode = "text"
+from = "let url = crate::update::release_notes_url(crate::update::current_version(), crate::update::release_build());"
+to = "let url = \"{help_url}\".to_string();"
+
+# =====================================================================================================
+# FH-14: no updater of its own. MATA delivers Freehold Solid, so the app has no HTTP client for update
+# checks or downloads (the updater then never checks, offers or installs anything), and no Check for
+# updates item or settings. Upstream's updater asks GitHub for tangency-labs/solidcraft releases.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "http_get: Some(std::sync::Arc::new(http_get)),"
+to = "// FH-14: MATA delivers this build; no HTTP client for update checks or downloads.\n        http_get: None,"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "http_download: Some(std::sync::Arc::new(http_download)),"
+to = "http_download: None,"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "fn http_get(url: &str) -> Result<Vec<u8>, solidcraft_ui_egui::update::FetchError> {"
+to = "#[allow(dead_code)] // FH-14: kept for upstream's tests; no updater is wired to it\nfn http_get(url: &str) -> Result<Vec<u8>, solidcraft_ui_egui::update::FetchError> {"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "fn http_download(url: &str, to: &std::path::Path, progress: &dyn Fn(u64, Option<u64>) -> bool) -> Result<(), solidcraft_ui_egui::update::FetchError> {"
+to = "#[allow(dead_code)] // FH-14: no updater is wired to it\nfn http_download(url: &str, to: &std::path::Path, progress: &dyn Fn(u64, Option<u64>) -> bool) -> Result<(), solidcraft_ui_egui::update::FetchError> {"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "fn http_call(url: &str, timeout: std::time::Duration) -> Result<ureq::http::Response<ureq::Body>, solidcraft_ui_egui::update::FetchError> {"
+to = "#[allow(dead_code)] // FH-14: no updater is wired to it\nfn http_call(url: &str, timeout: std::time::Duration) -> Result<ureq::http::Response<ureq::Body>, solidcraft_ui_egui::update::FetchError> {"
+
+[[forbid]]
+files = ["apps/solidcraft/src/main.rs"]
+contains = "http_get: Some("
+reason = "FH-14: the updater must have no HTTP client in a Freehold build (MATA delivers it)"
+
+[[forbid]]
+files = ["apps/solidcraft/src/main.rs"]
+contains = "http_download: Some("
+reason = "FH-14: the updater must have no HTTP client in a Freehold build (MATA delivers it)"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/help.rs"]
+contains = "(\"updates\", crate::i18n::tr(\"update.check_for_updates\"), \"update\"),"
+
+[[drop_lines]]
+files = ["apps/solidcraft/src/native_menu.rs"]
+contains = "(\"updates\", app.tr(\"update.check_for_updates\")),"
+
+[[replace]]
+files = ["crates/ui-egui/src/prefs/general.rs"]
+mode = "text"
+from = "crate::update::prefs_rows(app, ui);"
+to = "ui_kit::text(ui, \"{display} is updated by MATA.\", ui_kit::Text::Note(\"updates\"));"
+
+# The updater's launcher detection names upstream's launcher; MATA is what manages a Freehold copy.
+[[replace]]
+files = ["crates/ui-egui/src/update.rs", "crates/ui-egui/src/update/tests.rs"]
+from = "ArtCraft Launcher"
+to = "MATA"
+
+[[replace]]
+files = ["crates/ui-egui/src/update.rs", "crates/ui-egui/src/update/tests.rs"]
+from = "artcraft-launcher"
+to = "mata"
+
+# =====================================================================================================
+# FH-21: the control channel listens only when started (`--control PORT`, SOLIDCRAFT_CONTROL_PORT) or
+# when the person turns on Preferences > Assistant > Let AI agents connect. Upstream turns that on for
+# every new install, so the channel opened on a fixed port at every launch.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/prefs.rs"]
+mode = "text"
+from = "agent_control: bool = true, PAGE_ASSISTANT;"
+to = "agent_control: bool = false, PAGE_ASSISTANT;"
+
+[[replace]]
+files = ["crates/ui-egui/src/prefs.rs"]
+mode = "text"
+from = "fn agent_control_is_on_unless_saved_off() {"
+to = "fn agent_control_is_off_unless_turned_on() {"
+
+[[replace]]
+files = ["crates/ui-egui/src/prefs.rs"]
+mode = "text"
+from = "        assert!(Prefs::default().agent_control);"
+to = "        assert!(!Prefs::default().agent_control);"
+
+[[replace]]
+files = ["crates/ui-egui/src/prefs.rs"]
+mode = "text"
+from = "        assert!(app.preferences.agent_control);"
+to = "        assert!(!app.preferences.agent_control);"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "//! Without them the channel still opens, on the default port, unless Preferences turns it off."
+to = "//! Without them the channel stays closed unless Preferences > Assistant turns it on (Freehold: off by default)."
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "// `--control`/the environment name a port; otherwise the preference (on by default)"
+to = "// `--control`/the environment name a port; otherwise the preference (off by default in Freehold)"
+
+[[forbid]]
+files = ["crates/ui-egui/src/prefs.rs"]
+contains = "agent_control: bool = true"
+reason = "FH-21: the control channel must stay closed unless started or turned on by the person"
+
+[[write]]
+path = "crates/ui-egui/tests/freehold_control_off.rs"
+template = "solid-control-off.rs"
+
+# =====================================================================================================
+# FH-21: no upload to a third-party service. EasyPrint sends the design's mesh to Printables' slicer
+# (slicer.printables.com); a Freehold build has no such upload. Removing the host's uploader hides it.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "easyprint_upload: Some(std::sync::Arc::new(easyprint_upload)),"
+to = "// FH-21: no upload to a third-party slicer service.\n        easyprint_upload: None,"
+
+[[replace]]
+files = ["apps/solidcraft/src/main.rs"]
+mode = "text"
+from = "fn easyprint_upload(name: &str, bytes: Vec<u8>, done: std::sync::mpsc::Sender<Result<String, String>>) {"
+to = "#[allow(dead_code)] // FH-21: not wired in a Freehold build\nfn easyprint_upload(name: &str, bytes: Vec<u8>, done: std::sync::mpsc::Sender<Result<String, String>>) {"
+
+[[forbid]]
+files = ["apps/solidcraft/src/main.rs"]
+contains = "easyprint_upload: Some("
+reason = "FH-21: no upload of a design to a third-party service"
+
+# =====================================================================================================
+# The 3MF face-tag extension's namespace, written into exported 3MF files. No reader matches it (the
+# reader goes by local names), so files keep opening everywhere.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/io/src/threemf.rs"]
+mode = "whole"
+from = "https://github.com/bherbruck/solidcraft/formats/3mf-face-tags/2026/10"
+to = "http://ns.mata.network/{gui_bin}/3mf-face-tags/2026/10"
+
+# =====================================================================================================
+# Not shipped, or not ours: kept as they are.
+# =====================================================================================================
+
+[[keep]]
+path = "apps/solidcraft-web/**"
+reason = "the web build: no web bundle this round (its page, manifest, worker and storage names stay)"
+
+[[keep]]
+path = "tests/**"
+reason = "test data (oracle recipes, STEP regressions): not shipped"
+
+[[keep]]
+path = "examples/**"
+reason = "example scripts and regression designs: not shipped"
+
+[[keep]]
+path = "tools/**"
+reason = "upstream's developer tools: not shipped"
+
+[[keep]]
+path = "scripts/**"
+reason = "upstream's developer scripts: not shipped"
+
+[[keep]]
+path = "packaging/**"
+reason = "MATA's Mac build reads packaging/macos and env.sh; nothing here is built or shipped by this branch"
+
+[[keep]]
+path = "assets/platforms/macos/**"
+reason = "the Mac bundle template, for MATA's Mac build (FH-10); names are set there"
+
+[[keep]]
+path = "assets/README.md"
+reason = "notes on the asset folders: not shipped"
+
+[[keep]]
+path = "assets/AGENTS.md"
+reason = "instructions to future sessions: not shipped"
+
+[[keep]]
+path = "assets/archive/**"
+reason = "retired assets: not shipped"
+
+[[keep]]
+path = "assets/icons/app/**"
+reason = "upstream's app icon stays until Freehold's exist (a placeholder in brand.toml); v0.30.1's icons are MIT OR Apache-2.0"
+
+[[keep]]
+path = "assets/fonts/**/OFL.txt"
+reason = "the fonts' licence files, as their subsetter wrote them"
+
+[[keep]]
+path = ".gitattributes"
+reason = "repository settings: not shipped"
+
+[[keep]]
+path = "skills/README.md"
+reason = "upstream's skills index: not shipped"
+
+[[keep]]
+path = "skills/solidcraft-contributing/**"
+reason = "upstream's contributor skill: not shipped"
+
+[[keep]]
+path = "skills/solidcraft-reporting/**"
+reason = "upstream's issue-reporting skill: not shipped"
+
+
+# =====================================================================================================
+# Names in saved files (Tim, 2026-11-07/08): Freehold writes its own names and still reads the old
+# ones, so files from SolidCraft (and its earlier name SolveCraft) keep opening. Nothing on disk is
+# converted: a file takes the new name when a person saves it.
+#
+#   design extension     .sc (and .solidcraft, .solvecraft)  ->  .free-solid
+#   drawing extension    .scdwg                              ->  .free-solid-drawing
+#   design format tag    solidcraft/N (and solvecraft/N)     ->  freehold-solid/N
+#   drawing format tag   solidcraft-drawing/N                ->  freehold-solid-drawing/N
+#   container marker     solidcraft-container/1 (+ solvecraft-container/1) -> freehold-solid-container/1
+#   preview cache        solidcraft-preview/1                ->  freehold-solid-preview/1 (a cache: rebuilt)
+#   settings profiles    solidcraft-profile/1, *.solidcraft-profile.json -> freehold-solid-profile/1, *.freehold-solid-profile.json
+#   shortcuts export     solidcraft-shortcuts/1 (+ solvecraft-shortcuts/1) -> freehold-solid-shortcuts/1
+#   material libraries   solidcraft-library/2 (+ /1)         ->  freehold-solid-library/2
+#
+# Kept: `solidcraft-theme/1` (theme files other tools write and SolidCraft's bundled themes use),
+# the caches inside a container (thumbnail, model cache and its producer), crash reports and the mesh
+# headers SCMESH01/02 and SCPNTS01, which no person reads or chooses.
+# =====================================================================================================
+
+# --- Extensions ----------------------------------------------------------------------------------------
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = 'pub const DESIGN_EXT: &str = "sc";'
+to = 'pub const DESIGN_EXT: &str = "free-solid";'
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = 'pub const LEGACY_DESIGN_EXTS: [&str; 2] = ["solidcraft", "solvecraft"];'
+to = 'pub const LEGACY_DESIGN_EXTS: [&str; 3] = ["sc", "solidcraft", "solvecraft"];'
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = "pub const DESIGN_EXTS: [&str; 3] = [DESIGN_EXT, LEGACY_DESIGN_EXTS[0], LEGACY_DESIGN_EXTS[1]];"
+to = "pub const DESIGN_EXTS: [&str; 4] = [DESIGN_EXT, LEGACY_DESIGN_EXTS[0], LEGACY_DESIGN_EXTS[1], LEGACY_DESIGN_EXTS[2]];"
+
+[[replace]]
+files = ["crates/io/src/formats.rs"]
+mode = "text"
+from = 'extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], "json"],'
+to = 'extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],'
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = 'pub const DRAWING_EXT: &str = "scdwg";'
+to = "pub const DRAWING_EXT: &str = \"free-solid-drawing\";\n/// The drawing extension SolidCraft writes (Freehold): read, never written.\npub const LEGACY_DRAWING_EXT: &str = \"scdwg\";"
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = ".is_some_and(|e| e.eq_ignore_ascii_case(DRAWING_EXT))"
+to = ".is_some_and(|e| e.eq_ignore_ascii_case(DRAWING_EXT) || e.eq_ignore_ascii_case(LEGACY_DRAWING_EXT))"
+
+# Save on a design opened under an old name asks where to save it, offering the new name: the file
+# comes out as .free-solid and the old one stays as it was (the agents' file.save keeps upstream's
+# behaviour of writing to the file that is open).
+[[replace]]
+files = ["crates/ui-egui/src/toolbar.rs"]
+mode = "text"
+from = "    if app.session.path.is_some() {"
+to = "    // Freehold: a design opened as .sc, .solidcraft or .solvecraft is saved as .free-solid; Save asks\n    // where, offering the new name, and the old file is left as it was.\n    let old_name = app.session.path.as_deref().and_then(|p| std::path::Path::new(p).extension()).and_then(|e| e.to_str()).is_some_and(|e| solidcraft_engine::io::LEGACY_DESIGN_EXTS.iter().any(|x| e.eq_ignore_ascii_case(x)));\n    if old_name {\n        save_as(app);\n    } else if app.session.path.is_some() {"
+
+# Upstream's own tests of the extensions, moved to the new ones (the old ones are still checked).
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = 'assert_eq!(DESIGN_EXT, "sc");'
+to = 'assert_eq!(DESIGN_EXT, "free-solid");'
+
+[[replace]]
+files = ["crates/io/src/lib.rs"]
+mode = "text"
+from = 'assert_eq!(DESIGN_EXTS, ["sc", "solidcraft", "solvecraft"], "new extension first, then every older one");'
+to = 'assert_eq!(DESIGN_EXTS, ["free-solid", "sc", "solidcraft", "solvecraft"], "new extension first, then every older one");'
+
+[[replace]]
+files = ["crates/io/src/formats.rs"]
+mode = "text"
+from = 'vec!["sc", "solidcraft", "solvecraft", "json"]'
+to = 'vec!["free-solid", "sc", "solidcraft", "solvecraft", "json"]'
+
+[[replace]]
+files = ["crates/ui-egui/src/linked_source.rs"]
+mode = "text"
+from = '&["sc", "solidcraft", "solvecraft", "json"]'
+to = '&["free-solid", "sc", "solidcraft", "solvecraft", "json"]'
+
+[[replace]]
+files = ["apps/solidcraft-cli/tests/run_results.rs"]
+mode = "text"
+from = 'for extension in ["sc", "solidcraft", "solvecraft", "json"] {'
+to = 'for extension in ["free-solid", "sc", "solidcraft", "solvecraft", "json"] {'
+
+# The upstream test that the drawing extension suits a browser's file picker (letters and digits, under
+# 16): the Freehold extension doesn't, and no web bundle ships this round (see the handover note).
+[[replace]]
+files = ["crates/io/src/design/drawing_tests.rs"]
+mode = "text"
+from = "    assert!(crate::DRAWING_EXT.len() < 16"
+to = "    assert!(crate::LEGACY_DRAWING_EXT.len() < 16"
+
+[[replace]]
+files = ["crates/io/src/design/drawing_tests.rs"]
+mode = "text"
+from = '[("a.scdwg", true), ("A.SCDWG", true), ("a.sc", false), ("scdwg", false'
+to = '[("a.free-solid-drawing", true), ("A.FREE-SOLID-DRAWING", true), ("a.scdwg", true), ("A.SCDWG", true), ("a.sc", false), ("scdwg", false'
+
+# --- Format tags -----------------------------------------------------------------------------------------
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = "    legacy_prefix: Option<&'static str>,"
+to = "    legacy_prefixes: &'static [&'static str],"
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = 'Family { noun: "design", prefix: "solidcraft/", legacy_prefix: Some(LEGACY_FORMAT_PREFIX), untagged: Some(1), formats: FORMATS };'
+to = 'Family { noun: "design", prefix: "freehold-solid/", legacy_prefixes: &[UPSTREAM_FORMAT_PREFIX, LEGACY_FORMAT_PREFIX], untagged: Some(1), formats: FORMATS };'
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = '    prefix: "solidcraft-drawing/",'
+to = '    prefix: "freehold-solid-drawing/",'
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = "    legacy_prefix: None,"
+to = "    legacy_prefixes: &[UPSTREAM_DRAWING_PREFIX],"
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = "s.strip_prefix(self.prefix).or_else(|| self.legacy_prefix.and_then(|p| s.strip_prefix(p)))?.parse().ok()"
+to = "s.strip_prefix(self.prefix).or_else(|| self.legacy_prefixes.iter().find_map(|p| s.strip_prefix(p)))?.parse().ok()"
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = 'pub const LEGACY_FORMAT_PREFIX: &str = "solvecraft/";'
+to = "pub const LEGACY_FORMAT_PREFIX: &str = \"solvecraft/\";\n\n/// The design tag SolidCraft writes (Freehold): read, never written.\npub const UPSTREAM_FORMAT_PREFIX: &str = \"solidcraft/\";\n\n/// The drawing tag SolidCraft writes (Freehold): read, never written.\npub const UPSTREAM_DRAWING_PREFIX: &str = \"solidcraft-drawing/\";"
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = '(2, "solidcraft-drawing/2".to_string())'
+to = '(2, "freehold-solid-drawing/2".to_string())'
+
+[[write]]
+path = "crates/doc/src/freehold_tags_tests.rs"
+template = "solid-format-tags-tests.rs"
+
+[[replace]]
+files = ["crates/doc/src/format.rs"]
+mode = "text"
+from = "pub const UPSTREAM_DRAWING_PREFIX: &str = \"solidcraft-drawing/\";"
+to = "pub const UPSTREAM_DRAWING_PREFIX: &str = \"solidcraft-drawing/\";\n\n#[cfg(test)]\n#[path = \"freehold_tags_tests.rs\"]\nmod freehold_tags_tests;"
+
+# Tests that read the current tag out of a saved design, and turn it into the legacy one.
+[[replace]]
+files = ["apps/solidcraft-cli/tests/run_results.rs", "crates/mcp/src/tests.rs"]
+from = '\"solidcraft/'
+to = '\"freehold-solid/'
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "whole"
+from = "solidcraft/"
+to = "freehold-solid/"
+
+# --- Container and preview -------------------------------------------------------------------------------
+
+[[replace]]
+files = ["crates/io/src/design.rs"]
+mode = "text"
+from = 'const VERSION: &str = "solidcraft-container/1";'
+to = "const VERSION: &str = \"freehold-solid-container/1\";\n/// The container marker SolidCraft writes (Freehold): read, never written.\nconst UPSTREAM_VERSION: &str = \"solidcraft-container/1\";"
+
+[[replace]]
+files = ["crates/io/src/design.rs"]
+mode = "text"
+from = "Some(VERSION | LEGACY_VERSION)"
+to = "Some(VERSION | UPSTREAM_VERSION | LEGACY_VERSION)"
+
+[[replace]]
+files = ["crates/io/src/design.rs"]
+mode = "text"
+from = 'const PREVIEW_VERSION: &str = "solidcraft-preview/1";'
+to = 'const PREVIEW_VERSION: &str = "freehold-solid-preview/1";'
+
+# --- Settings profiles, shortcuts, material libraries --------------------------------------------------
+
+[[replace]]
+mode = "whole"
+from = "solidcraft-profile/1"
+to = "freehold-solid-profile/1"
+
+[[replace]]
+files = ["crates/engine/src/cmd/settings.rs"]
+from = "`solidcraft-profile/1`"
+to = "`freehold-solid-profile/1`"
+
+[[replace]]
+files = ["crates/ui-egui/src/settings_profiles.rs"]
+mode = "text"
+from = 'pub const FORMAT: &str = "freehold-solid-profile/1";'
+to = "pub const FORMAT: &str = \"freehold-solid-profile/1\";\n/// The profile format SolidCraft writes (Freehold): read, never written.\npub const UPSTREAM_FORMAT: &str = \"solidcraft-profile/1\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/settings_profiles.rs"]
+mode = "text"
+from = 'if o.get("format").and_then(Value::as_str) != Some(FORMAT) {'
+to = 'if !matches!(o.get("format").and_then(Value::as_str), Some(FORMAT | UPSTREAM_FORMAT)) {'
+
+[[replace]]
+files = ["crates/ui-egui/src/settings_profiles.rs", "crates/ui-egui/src/settings_profiles_tests.rs"]
+from = ".solidcraft-profile.json"
+to = ".freehold-solid-profile.json"
+
+[[replace]]
+mode = "whole"
+from = "solidcraft-shortcuts/1"
+to = "freehold-solid-shortcuts/1"
+
+[[replace]]
+files = ["crates/ui-egui/src/toolbar_custom.rs"]
+mode = "text"
+from = 'Some("freehold-solid-shortcuts/1" | "solvecraft-shortcuts/1")'
+to = 'Some("freehold-solid-shortcuts/1" | "solidcraft-shortcuts/1" | "solvecraft-shortcuts/1")'
+
+[[replace]]
+files = ["crates/io/src/catalog.rs"]
+mode = "text"
+from = 'pub const FORMAT: &str = "solidcraft-library/2";'
+to = "pub const FORMAT: &str = \"freehold-solid-library/2\";\n/// The library format SolidCraft writes (Freehold): read, never written.\npub const UPSTREAM_FORMAT: &str = \"solidcraft-library/2\";"
+
+[[replace]]
+files = ["crates/io/src/catalog.rs"]
+mode = "text"
+from = "FORMAT | V1_FORMAT"
+to = "FORMAT | UPSTREAM_FORMAT | V1_FORMAT"
+
+# =====================================================================================================
+# More program names: the start-up failure message, the agent chat's MCP bridge, slicer detection, GPU
+# debug labels.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/solidcraft/src/startup.rs"]
+from = "`solidcraft --safe-mode`"
+to = "`{gui_bin} --safe-mode`"
+
+[[replace]]
+files = ["crates/ui-egui/src/agent_chat/acp.rs"]
+from = "solidcraft-app"
+to = "{gui_bin}-app"
+
+[[replace]]
+files = ["crates/ui-egui/src/agent_chat/acp.rs"]
+from = "`solidcraft` MCP server"
+to = "`{gui_bin}` MCP server"
+
+[[replace]]
+files = ["crates/ui-egui/src/agent_chat/summary.rs"]
+mode = "text"
+from = 'if server.to_ascii_lowercase().contains("solidcraft") && !tool.is_empty()'
+to = 'if (server.to_ascii_lowercase().contains("{gui_bin}") || server.to_ascii_lowercase().contains("solidcraft")) && !tool.is_empty()'
+
+[[keep]]
+path = "crates/ui-egui/src/agent_chat/summary.rs"
+contains = 'contains("solidcraft")'
+reason = "recognises tool calls from upstream's MCP server name too, in a conversation that used it"
+
+[[replace]]
+files = ["crates/engine/src/slicers.rs"]
+mode = "text"
+from = 'let ours = normalize(name).starts_with("solidcraft");'
+to = 'let ours = normalize(name).starts_with("solidcraft") || normalize(name).starts_with("{gui_bin}");'
+
+[[keep]]
+path = "crates/engine/src/slicers.rs"
+contains = 'starts_with("solidcraft")'
+reason = "skips upstream's own desktop entry in the slicer list as well as Freehold's"
+
+[[replace]]
+files = ["crates/gpu/src/**/*.rs"]
+from = "solidcraft "
+to = "{gui_bin} "
+
+# =====================================================================================================
+# What a person reads that came from data files: the built-in theme named after the product, the
+# scenario tests' expectations, and the MCP skills the CLI serves (crates/mcp/src/skill_reference.rs).
+# =====================================================================================================
+
+[[replace]]
+files = ["assets/styles/ui/themes/solidcraft-95.json"]
+from = '"name": "SolidCraft 95"'
+to = '"name": "{display} 95"'
+
+[[replace]]
+files = ["crates/ui-egui/tests/scenarios/*.json"]
+from = "SolidCraft"
+to = "{display}"
+
+[[replace]]
+files = ["skills/solidcraft-checking/SKILL.md", "skills/solidcraft-checking/reference/porting.md", "skills/solidcraft-editing/SKILL.md", "skills/solidcraft-mechanisms/SKILL.md", "skills/solidcraft-mechanisms/reference.md", "skills/solidcraft-modeling/SKILL.md", "skills/solidcraft-modeling/reference.md"]
+from = "SolidCraft"
+to = "{display}"
+
+# Theme files say where their colours came from; the bundled ones were made for SolidCraft.
+[[keep]]
+path = "assets/styles/ui/themes/*.json"
+contains = "\"provenance\": \"Original SolidCraft"
+reason = "a theme's provenance: credits the SolidCraft contributors who made it"
+
+[[binary_allow]]
+text = "Original SolidCraft"
+reason = "the provenance of bundled themes and shaders: credits the SolidCraft contributors who made them"
+
+# =====================================================================================================
+# Kept, with their reasons.
+# =====================================================================================================
+
+[[keep]]
+path = "crates/io/src/lib.rs"
+contains = 'LEGACY_DESIGN_EXTS: [&str; 3] = ["sc", "solidcraft", "solvecraft"]'
+reason = "the extensions earlier releases wrote: read, never written"
+
+[[keep]]
+path = "crates/io/src/legacy_dir.rs"
+reason = "upstream's earlier app ids and folders, which only upstream's own adoption code names; a Freehold build adopts nothing"
+
+[[keep]]
+path = "crates/ui-egui/src/update.rs"
+contains = "solidcraft"
+reason = "upstream's package names for its own installs (Snap, launcher records); the updater is off in a Freehold build (FH-14)"
+
+[[keep]]
+path = "crates/ui-egui/src/update/**"
+reason = "upstream's updater tests; the updater is off in a Freehold build (FH-14)"
+
+[[keep]]
+path = "apps/solidcraft/build.rs"
+contains = "Copyright (c) 2026 SolidCraft contributors"
+reason = "the version resource's copyright keeps upstream's authors, as the licences require"
+
+[[keep]]
+path = "crates/ui-egui/src/help.rs"
+contains = "is based on SolidCraft by the SolidCraft contributors"
+reason = "the credit line"
+
+[[keep]]
+path = "crates/doc/src/freehold_tags_tests.rs"
+reason = "Freehold's test that upstream's format tags still read"
+
+[[keep]]
+path = "**/tests/**"
+contains = "solidcraft"
+reason = "tests: not shipped; they name upstream's extensions, tags and test binaries to check old files still open"
+
+[[keep]]
+path = "**/*tests.rs"
+contains = "solidcraft"
+reason = "tests: not shipped; they name upstream's extensions, tags and test binaries to check old files still open"
+
+[[keep]]
+path = "apps/solidcraft/src/native_crash*.rs"
+contains = "solidcraft"
+reason = "the crash handler's own tests: the test binary keeps the package name (rule 1)"
+
+[[keep]]
+path = "apps/solidcraft/src/device_lost.rs"
+contains = 'PathBuf::from("solidcraft")'
+reason = "a test's stand-in program path"
+
+[[keep]]
+path = "apps/solidcraft/src/main.rs"
+contains = 'd.join("solidcraft"), d.join("solvecraft"), d.join("ai.storyteller.solvecraft")'
+reason = "the test of upstream's settings adoption, which a Freehold build never runs"
+
+[[keep]]
+path = "crates/engine/src/cmd/joints_tests.rs"
+reason = "tests: not shipped"
+
+[[keep]]
+path = "crates/engine/src/slicers.rs"
+contains = "Exec=solidcraft"
+reason = "a test's desktop entry for upstream's app"
+
+[[keep]]
+path = "crates/ui-egui/src/file_picker.rs"
+contains = "part.solidcraft"
+reason = "a test that a picker keeps an old extension a person types"
+
+[[keep]]
+path = "crates/ui-egui/src/linked_source.rs"
+contains = '"solidcraft", "solvecraft"'
+reason = "the old extensions a linked design may have: read"
+
+[[keep]]
+path = "crates/io/src/formats.rs"
+contains = '"solidcraft", "solvecraft"'
+reason = "the old extensions a design may have: read"
+
+[[keep]]
+path = "crates/io/src/lib.rs"
+contains = '"solidcraft", "solvecraft"'
+reason = "the old extensions a design may have: read"
+
+[[keep]]
+path = "crates/io/src/gltf_in_tests.rs"
+reason = "tests: not shipped"
+
+[[keep]]
+path = "crates/ui-egui/src/blur.wgsl"
+contains = "Original SolidCraft"
+reason = "the shader's provenance comment: credits its authors"
+
+[[keep]]
+path = "skills/**"
+reason = "upstream's agent skills: not shipped, except the four the MCP server serves, whose text is renamed above"
+
+[[keep]]
+path = "assets/render/**"
+reason = "authorship, provenance and tooling notes of the bundled render assets: they credit their authors"
+
+[[keep]]
+path = "assets/icons/ui/**"
+reason = "the UI icons' style guide and authoring tools: not shipped"
+
+[[keep]]
+path = "assets/samples/README.md"
+reason = "notes on the samples: not shipped"
+
+[[keep]]
+path = "assets/styles/web/**"
+reason = "the web build's loading page: no web bundle this round"
+
+[[replace]]
+files = ["apps/solidcraft-cli/src/main.rs"]
+from = "a `solidcraft` server"
+to = "a `{gui_bin}` server"
+
+# The command lines name the design extension a Freehold build writes.
+[[replace]]
+files = ["apps/solidcraft-cli/src/main.rs", "apps/solidcraft/src/main.rs"]
+from = "design.sc"
+to = "design.free-solid"
+
+[[keep]]
+path = "apps/solidcraft-cli/tests/corpus/**"
+reason = "designs saved by older SolidCraft builds, kept as test data so they keep opening"
+
+# =====================================================================================================
+# The app id (Wayland/X11 window id, Flatpak id) is Freehold's.
+# =====================================================================================================
+
+[[replace]]
+from = "io.tangencylabs.solidcraft"
+to = "{app_id}"
+
+# =====================================================================================================
+# MATA's Mac build (FH-10) reads the bundle template: Freehold's name and id, and the design type
+# opening .free-solid as well as the extensions earlier releases wrote.
+# =====================================================================================================
+
+[[replace]]
+files = ["assets/platforms/macos/Info.plist.in"]
+from = "io.tangencylabs.solidcraft"
+to = "{app_id}"
+
+[[replace]]
+files = ["assets/platforms/macos/Info.plist.in"]
+from = "SolidCraftVersion"
+to = "{suite}Version"
+
+[[replace]]
+files = ["assets/platforms/macos/Info.plist.in"]
+from = "SolidCraft"
+to = "{display}"
+
+[[replace]]
+files = ["assets/platforms/macos/Info.plist.in"]
+from = "<array><string>sc</string><string>solidcraft</string><string>solvecraft</string></array>"
+to = "<array><string>free-solid</string><string>sc</string><string>solidcraft</string><string>solvecraft</string></array>"
+
+[[replace]]
+files = ["assets/platforms/macos/Info.plist.in"]
+from = "application/x-solidcraft"
+to = "application/x-{gui_bin}"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/solidcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# FH-21: cargo deny and cargo audit must pass; upstream's deny.toml checks sources only.
+[[write]]
+path = "deny.toml"
+template = "deny-solidcraft.toml"
+
+[[write]]
+path = ".cargo/audit.toml"
+template = "solid-audit.toml"
+
+# Semver-compatible lock updates for advisories and yanked crates (checked 2026-11-13).
+[[lock_update]]
+name = "rustix@1.1.5"
+version = "1.1.6"
+
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
+
+# =====================================================================================================
+# Guards for upstream marks brandkit's word list doesn't name (it has no per-tool words): its sites and
+# its earlier name, in the shipped sources and translations. Comments that credit upstream issues are
+# fine; these strings only ever appear in text a person reads.
+# =====================================================================================================
+
+[[forbid]]
+files = ["crates/ui-egui/src/help.rs", "crates/ui-egui/src/toolbar.rs", "apps/solidcraft/src/startup.rs", "apps/solidcraft-cli/src/main.rs", "crates/mcp/src/server.rs", "assets/locales/**"]
+contains = "docs.solidcraft.io"
+reason = "upstream's documentation site: Freehold's help is MATA's"
+
+[[forbid]]
+files = ["crates/ui-egui/src/help.rs", "crates/ui-egui/src/issue_report.rs", "crates/ui-egui/src/toolbar.rs", "apps/solidcraft/src/startup.rs"]
+contains = "github.com/tangency-labs"
+reason = "upstream's repository: help, report and release-notes links go to MATA's help"
+
+[[forbid]]
+files = ["crates/*/src/**/*.rs", "apps/solidcraft/src/**/*.rs", "apps/solidcraft-cli/src/**/*.rs", "assets/locales/**"]
+contains = "discord.gg"
+reason = "no community invite in a Freehold build"
+
+[[forbid]]
+files = ["assets/locales/**"]
+contains = "SolveCraft"
+reason = "upstream's earlier name, in text a person reads"
+
+[[forbid]]
+files = ["assets/locales/**"]
+contains = "Tangency"
+reason = "upstream's maker, in text a person reads"
+
+[[forbid]]
+files = ["crates/io/src/lib.rs"]
+contains = "pub const DESIGN_EXT: &str = \"sc\";"
+reason = "new designs are written as .free-solid"
+
+# --- Every place that checks a container's marker reads SolidCraft's too -------------------------------
+
+[[replace]]
+files = ["crates/io/src/design/drawing.rs"]
+mode = "text"
+from = "Some(super::VERSION | super::LEGACY_VERSION)"
+to = "Some(super::VERSION | super::UPSTREAM_VERSION | super::LEGACY_VERSION)"
+
+[[replace]]
+files = ["crates/io/src/design/native_cache.rs", "crates/io/src/design/thumbnail.rs"]
+mode = "text"
+from = 'if container.get("format").and_then(Value::as_str) != Some(VERSION) {'
+to = 'if !matches!(container.get("format").and_then(Value::as_str), Some(VERSION | super::UPSTREAM_VERSION)) {'
+
+# --- The caches inside a container: written with Freehold's names, SolidCraft's still used ------------
+
+[[replace]]
+files = ["crates/io/src/design/thumbnail.rs"]
+mode = "text"
+from = 'const FORMAT: &str = "solidcraft-thumbnail/1";'
+to = "const FORMAT: &str = \"freehold-solid-thumbnail/1\";\n/// The thumbnail key SolidCraft writes (Freehold): read, never written.\nconst UPSTREAM_FORMAT: &str = \"solidcraft-thumbnail/1\";"
+
+[[replace]]
+files = ["crates/io/src/design/thumbnail.rs"]
+mode = "text"
+from = 'if key.get("format").and_then(Value::as_str) != Some(FORMAT)'
+to = 'if !matches!(key.get("format").and_then(Value::as_str), Some(FORMAT | UPSTREAM_FORMAT))'
+
+[[replace]]
+files = ["crates/io/src/design/native_cache.rs"]
+mode = "text"
+from = 'const FORMAT: &str = "solidcraft-model-cache/5";'
+to = "const FORMAT: &str = \"freehold-solid-model-cache/5\";\n/// The model cache SolidCraft writes (Freehold): read, never written.\nconst UPSTREAM_FORMAT: &str = \"solidcraft-model-cache/5\";"
+
+[[replace]]
+files = ["crates/io/src/design/native_cache.rs"]
+mode = "text"
+from = 'const PRODUCER: &str = "solidcraft-truck-adapter/3";'
+to = "const PRODUCER: &str = \"freehold-solid-truck-adapter/3\";\n/// The producer SolidCraft names (Freehold): read, never written.\nconst UPSTREAM_PRODUCER: &str = \"solidcraft-truck-adapter/3\";"
+
+[[replace]]
+files = ["crates/io/src/design/native_cache.rs"]
+mode = "text"
+from = '    is("format", FORMAT)'
+to = '    (is("format", FORMAT) || is("format", UPSTREAM_FORMAT))'
+
+[[replace]]
+files = ["crates/io/src/design/native_cache.rs"]
+mode = "text"
+from = '        && is("producer", PRODUCER)'
+to = '        && (is("producer", PRODUCER) || is("producer", UPSTREAM_PRODUCER))'
+
+[[write]]
+path = "crates/io/src/design/freehold_names_tests.rs"
+template = "solid-freehold-names.rs"
+
+[[append]]
+path = "crates/io/src/design.rs"
+text = """
+#[cfg(test)]
+#[path = "design/freehold_names_tests.rs"]
+mod freehold_names_tests;
+"""
+
+[[keep]]
+path = "crates/io/src/design/freehold_names_tests.rs"
+reason = "Freehold's test that SolidCraft's container names still read"
+
+# STEP files SolidCraft exported name it as their originating system; they are Z up, as Freehold's are.
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = 'if import.system.trim().starts_with("Freehold Solid") {'
+to = 'if import.system.trim().starts_with("Freehold Solid") || import.system.trim().starts_with("SolidCraft") {'
+
+[[keep]]
+path = "crates/engine/src/cmd/file.rs"
+contains = 'starts_with("SolidCraft")'
+reason = "recognises STEP files SolidCraft exported (Z up), as its own"
+
+[[replace]]
+files = ["crates/ui-egui/src/stand_up.rs"]
+mode = "text"
+from = 'if text("system") == Some("Freehold Solid") || text("exporter_up") == Some("z") {'
+to = 'if matches!(text("system"), Some("Freehold Solid" | "SolidCraft")) || text("exporter_up") == Some("z") {'
+
+[[keep]]
+path = "crates/ui-egui/src/stand_up.rs"
+contains = 'Some("Freehold Solid" | "SolidCraft")'
+reason = "recognises STEP files SolidCraft exported (Z up), as its own"
+
+# The agent chat's MCP servers, as the agent names their tools (`mcp__<server>__<tool>`), in the
+# chat's own tests too.
+[[replace]]
+files = ["crates/ui-egui/src/agent_chat/acp.rs"]
+from = "solidcraft-live"
+to = "{gui_bin}-live"
+
+# Codex's configuration names the server in a table header.
+[[replace]]
+files = ["crates/engine/src/agent_setup.rs"]
+from = "[mcp_servers.solidcraft]"
+to = "[mcp_servers.{gui_bin}]"
+
+[[write]]
+path = "crates/ui-egui/tests/freehold_names.rs"
+template = "solid-names-ui-tests.rs"
+
+[[keep]]
+path = "crates/ui-egui/tests/freehold_names.rs"
+reason = "Freehold's test that SolidCraft's profile and shortcut formats still import"

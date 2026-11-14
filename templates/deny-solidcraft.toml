@@ -1,0 +1,69 @@
+# Written by brandkit (Freehold Solid), from Photo's: upstream SolidCraft's deny.toml checks sources only.
+# Code dependencies follow the Freehold rule: permissive licences only. Copyleft is never linked.
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "BSL-1.0",
+    "CC0-1.0",
+    # rusty_jpeg: "(MIT OR Apache-2.0) AND IJG". The IJG licence requires an attribution line, which
+    # is in NOTICE.
+    "IJG",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"
+wildcards = "allow"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# rusty_json_turbo (Remade With Rust): the serde_json fork patched in for the whole graph.
+allow-git = ["https://github.com/Remade-With-Rust/rusty_json_turbo"]
+
+[advisories]
+yanked = "warn"
+ignore = [
+    # cgmath is unmaintained (no flaw reported, no successor release). It is the vector maths of the
+    # truck kernel crates (truck-base, through SolidCraft's vendored matext4cgmath); moving off it is
+    # kernel work upstream did by replacing truck after 0.30.1.
+    { id = "RUSTSEC-2026-0196", reason = "cgmath unmaintained, no flaw; the truck kernel's vector maths" },
+    # proc-macro-error is a compile-time helper (a proc macro; no code of it runs in the programs),
+    # reached through truck-stepio. Unmaintained, no flaw.
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error unmaintained, compile time only; through truck-stepio" },
+    # ttf-parser reads the outlines of sketch text and UI fonts (bundled fonts and the system's).
+    # Unmaintained, no flaw reported, no successor release.
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser unmaintained, no flaw; sketch text and UI font outlines" },
+    # zvariant, zbus_names and zvariant_derive are unmaintained (no vulnerability). They reach the tree
+    # as the D-Bus stack behind keyring's Secret Service and accesskit_unix: Linux only.
+    { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; Linux D-Bus stack (keyring, accesskit_unix)" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; Linux D-Bus stack (keyring, accesskit_unix)" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; Linux D-Bus stack (keyring, accesskit_unix)" },
+]
+
+# egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences, attributed by egui.
+[[licenses.exceptions]]
+crate = "epaint_default_fonts"
+allow = ["OFL-1.1", "Ubuntu-font-1.0"]
+
+# The agent chat's HTTPS client (ureq -> rustls-platform-verifier) carries this CA bundle,
+# CDLA-Permissive-2.0 data. It is used only when a person sets up an API agent and sends a message.
+[[licenses.exceptions]]
+crate = "webpki-root-certs"
+allow = ["CDLA-Permissive-2.0"]
