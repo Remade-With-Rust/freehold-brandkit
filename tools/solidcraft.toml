@@ -1408,7 +1408,7 @@ to = '["free-solid"]'
 [[replace]]
 files = ["assets/locales/en.json"]
 from = '  "About {display}": "About {display}",'
-to = '  "About {display}": "About {display}",\n  "{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.": "{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.",'
+to = "  \"About {display}\": \"About {display}\",\n  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\": \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\","
 
 [[keep]]
 path = "assets/locales/en.json"
