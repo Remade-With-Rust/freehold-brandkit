@@ -1492,3 +1492,84 @@ contains = "docs/releasing.md"
 [[drop_lines]]
 files = ["skills/solidcraft-packaging/SKILL.md"]
 contains = "`packaging/linux`"
+
+
+# Save As offers an opened file's own name with the extension a design is saved as (upstream #8329).
+[[replace]]
+files = ["crates/ui-egui/src/toolbar.rs"]
+from = "Sample Plate-bug.sc"
+to = "Sample Plate-bug.free-solid"
+
+[[replace]]
+files = ["crates/ui-egui/src/toolbar.rs"]
+from = "Sample Plate-bug copy.sc"
+to = "Sample Plate-bug copy.free-solid"
+
+[[replace]]
+files = ["crates/ui-egui/src/toolbar.rs"]
+from = "Plate Mk2.sc"
+to = "Plate Mk2.free-solid"
+
+[[replace]]
+files = ["crates/ui-egui/src/toolbar.rs"]
+mode = "text"
+from = 'assert!(name.ends_with(".sc"), "Save As offers .sc: {name}");'
+to = 'assert!(name.ends_with(".free-solid"), "Save As offers .free-solid: {name}");'
+
+# Extract Component saves the new design under the extension a design is saved as.
+[[replace]]
+files = ["crates/ui-egui/src/linked_source.rs"]
+from = "bracket.sc"
+to = "bracket.free-solid"
+
+# Every complete catalog carries every English message (ui-egui i18n test): the credit line's
+# entry, English in every language, goes into the complete ones as well.
+[[replace]]
+files = ["assets/locales/ar.json"]
+from = '  "(active rule)": '
+to = "  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\": \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\",\n  \"(active rule)\": "
+
+[[keep]]
+path = "assets/locales/ar.json"
+contains = "is based on SolidCraft by the SolidCraft contributors"
+reason = "the credit line's catalog entry (English in every language)"
+
+[[replace]]
+files = ["assets/locales/he.json"]
+from = '  "(active rule)": '
+to = "  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\": \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\",\n  \"(active rule)\": "
+
+[[keep]]
+path = "assets/locales/he.json"
+contains = "is based on SolidCraft by the SolidCraft contributors"
+reason = "the credit line's catalog entry (English in every language)"
+
+[[replace]]
+files = ["assets/locales/ja.json"]
+from = '  "(active rule)": '
+to = "  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\": \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\",\n  \"(active rule)\": "
+
+[[keep]]
+path = "assets/locales/ja.json"
+contains = "is based on SolidCraft by the SolidCraft contributors"
+reason = "the credit line's catalog entry (English in every language)"
+
+[[replace]]
+files = ["assets/locales/vi.json"]
+from = '  "(active rule)": '
+to = "  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\": \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\",\n  \"(active rule)\": "
+
+[[keep]]
+path = "assets/locales/vi.json"
+contains = "is based on SolidCraft by the SolidCraft contributors"
+reason = "the credit line's catalog entry (English in every language)"
+
+[[replace]]
+files = ["assets/locales/zh.json"]
+from = '  "(active rule)": '
+to = "  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\": \"{display} is based on SolidCraft by the SolidCraft contributors. MIT OR Apache-2.0.\",\n  \"(active rule)\": "
+
+[[keep]]
+path = "assets/locales/zh.json"
+contains = "is based on SolidCraft by the SolidCraft contributors"
+reason = "the credit line's catalog entry (English in every language)"
