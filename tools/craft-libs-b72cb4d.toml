@@ -1,0 +1,8 @@
+# The revision FilmCraft v0.20.1 pins for craft-ui, craft-docpath, craft-media, craft-audio,
+# craft-i18n, craft-fonts-build and craft-update (the web build's craft-web-api and craft-web-host
+# come from fd5e2fe: no web bundle this round). Film's code uses this updater's newer API, so the
+# older branches don't build with it. The hand patch is the shared one (FH-14), cherry-picked from
+# Photo's port on `freehold/rev-6e03f65` (an ancestor of this revision); see the hand patch commit.
+[repo]
+library = true
+base = "b72cb4d68ca09cf067f144afc1f13abe1e82e1ed"

@@ -1,0 +1,1344 @@
+﻿# Freehold Film: FilmCraft v0.20.1 on the house branch, with the Freehold brand.
+#
+# Upstream's repository policy files: reports and contributions go to upstream, Freehold's through
+# MATA's help.
+remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
+
+[repo]
+base = "19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+
+# Measured versions in the house build. Upstream's v0.20.1 lockfile moved serde_json to 1.0.154,
+# which silently disabled the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases
+# than the ones measured (wins.md; SoundCraft's and DeckCraft's audio pins).
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
+
+[[lock_pin]]
+name = "rusty_aac"
+version = "2.0.1"
+
+[[lock_pin]]
+name = "rusty_mp3"
+version = "1.0.5"
+
+[[lock_pin]]
+name = "rusty_vorbis"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rff-format-ogg"
+version = "0.4.3"
+
+# =====================================================================================================
+# Not shipped, or not ours: kept as they are.
+# =====================================================================================================
+
+[[keep]]
+path = "**/*.attribution"
+contains = "{old_display}"
+reason = "provenance of files upstream made (goldens, icons, catalogs): their authors are named, as their licences ask"
+
+[[keep]]
+path = "**/*.attribution"
+contains = "ArtCraft"
+reason = "provenance: the tool the file's author drew it in"
+
+[[keep]]
+path = "crates/format/tests/fixtures/**"
+reason = "projects FilmCraft saved, kept as they are: they prove old files open"
+
+[[keep]]
+path = "crates/gpu/src/*.wgsl"
+contains = "{old_display}"
+reason = "a shader comment; comments aren't shipped"
+
+[[keep]]
+path = "apps/filmcraft-web/**"
+contains = "filmcraft"
+reason = "the web build's host prefix, DOM ids and page API name: no web bundle this round"
+
+[[keep]]
+path = "apps/filmcraft-web/**"
+contains = "{old_display}"
+reason = "the web build's page texts: no web bundle this round"
+
+[[keep]]
+path = "apps/filmcraft/src/logging.rs"
+contains = "filmcraft*=info"
+reason = "selects log records by module name, which stays internal"
+
+[[keep]]
+path = "apps/filmcraft/src/logging.rs"
+contains = "\"filmcraft"
+reason = "tests of the module-name log filter: a record's module name"
+
+[[keep]]
+path = "apps/filmcraft/src/logging.rs"
+contains = "filmcraft="
+reason = "tests of the module-name log filter"
+
+[[keep]]
+path = "apps/filmcraft/src/graphics/probe/tests.rs"
+reason = "tests: a made-up executable path"
+
+[[keep]]
+path = "crates/tts-text/src/phonemize/tests.rs"
+reason = "tests: pronouncing a made-up word"
+
+[[keep]]
+path = "crates/ui-egui/src/ime_reset.rs"
+contains = "filmcraft IME reset"
+reason = "an accessibility-tree debug label inside a test"
+
+[[keep]]
+path = "crates/ui-egui/src/i18n/*.tsv.attribution"
+reason = "names the translators and the catalog's provenance"
+
+# =====================================================================================================
+# Links. What's left in Help: {display} Help… (F1), Report an Issue…, the log files, the
+# compatibility report, Check for Updates and About. Discord, the ArtCraft website, the app page and
+# the repository go, from the Help menu, About, the header and Home.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "//! Community and project links (Help menu, About dialog, header Discord button, Home screen)."
+to = "//! Help and problem-report links (Help menu, About dialog, Home screen)."
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "//! FilmCraft is part of the ArtCraft family: the community lives on the ArtCraft Discord, every"
+to = "//! {display} points at MATA's help; problem reports go there too."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs"]
+contains = "//! app has a page on the ArtCraft website and a public GitHub repository."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs"]
+contains = "/// The ArtCraft community Discord."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs"]
+contains = "pub const DISCORD: &str"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "/// The ArtCraft website."
+to = "/// MATA's help."
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "pub const WEBSITE: &str = \"https://getartcraft.com\";"
+to = "pub const WEBSITE: &str = \"{help_url}\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "/// FilmCraft's page on the ArtCraft website."
+to = "/// {display}'s help."
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "pub const APP_PAGE: &str = \"https://getartcraft.com/apps/filmcraft\";"
+to = "pub const APP_PAGE: &str = \"{help_url}\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "/// FilmCraft's source repository."
+to = "/// Where {display} is documented."
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "pub const GITHUB: &str = \"https://github.com/storytold/filmcraft\";"
+to = "pub const GITHUB: &str = \"{help_url}\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "/// New issue on FilmCraft's repository."
+to = "/// Where to report a problem."
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "pub const ISSUES: &str = \"https://github.com/storytold/filmcraft/issues\";"
+to = "pub const ISSUES: &str = \"{report_url}\";"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "pub const ALL: [(&str, &str, &str); 5] = ["
+to = "pub const ALL: [(&str, &str, &str); 1] = ["
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs", "crates/ui-egui/src/menus.rs"]
+contains = "(\"help.discord\", \"Join the ArtCraft Discord…\""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs", "crates/ui-egui/src/menus.rs"]
+contains = "(\"help.website\", \"ArtCraft Website\""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs", "crates/ui-egui/src/menus.rs"]
+contains = "(\"help.appPage\", \""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs", "crates/ui-egui/src/menus.rs"]
+contains = "(\"help.github\", \""
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "    fn urls_follow_the_artcraft_scheme() {"
+to = "    fn links_go_to_matas_help() {"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "        assert_eq!(APP_PAGE, format!(\"{WEBSITE}/apps/{APP}\"));"
+to = "        assert_eq!(APP_PAGE, \"{help_url}\");"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/links.rs"]
+contains = "assert_eq!(GITHUB, format!(\"https://github.com/storytold/{APP}\"));"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "        assert_eq!(url_for(\"help.discord\"), Some(DISCORD));"
+to = "        assert_eq!(url_for(\"help.reportIssue\"), Some(ISSUES));"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/keyboard.rs"]
+from = "https://github.com/storytold/filmcraft/tree/main/docs"
+to = "{help_url}"
+
+# The update check's test names a made-up release on upstream's repository.
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "https://github.com/storytold/filmcraft/releases/tag/v99.0.0"
+to = "{help_url}"
+
+# --- The header's Discord button goes; the title keeps the room it left. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "    // Community: a labelled Discord button, always one click away."
+to = "    // The title, between the menus and the workspace name."
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "        let label = \"Discord\";"
+to = "        let r = Rect::from_min_size(pos2(wr.min.x - 14.0, rect.center().y - 12.0), vec2(0.0, 24.0));"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let g = p.layout_no_wrap(label.to_string(), Tokens::ui(12.0), Color32::WHITE);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let w = g.size().x + 34.0;"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let r = Rect::from_min_size(pos2(wr.min.x - w - 14.0, rect.center().y - 12.0), vec2(w, 24.0));"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "        let resp = ui.interact(r, egui::Id::unique(\"hdr-discord\"), Sense::click()).on_hover_text(tl!(\"Join the ArtCraft Discord (discord.gg/artcraft)\"));"
+to = "        let resp = ui.interact(r, egui::Id::unique(\"hdr-title-gap\"), Sense::hover());"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "app.auto.add(\"header.discord\""
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "ui.painter().rect_filled(r, 12.0, if resp.hovered() { t.accent_hover } else { t.accent });"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "Icon::Chat, Color32::WHITE);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "ui.painter().galley(pos2(r.min.x + 25.0, r.center().y - g.size().y / 2.0), g, Color32::WHITE);"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "            crate::links::open(app, ui.ctx(), crate::links::DISCORD);"
+to = "            // (upstream's Discord button opened its community here)"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "/// New Workspace… and Edit Workspaces…), Discord and the quick actions."
+to = "/// New Workspace… and Edit Workspaces…) and the quick actions."
+
+# --- About: the credit, and help and problem reports instead of the community links. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+from = "A clean-room, pure-Rust non-linear video editor. Part of the ArtCraft family."
+to = "{credit}"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+contains = "link(ui, \"discord\", Icon::Chat,"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+contains = "link(ui, \"website\", Icon::Globe,"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+contains = "link(ui, \"github\", Icon::Code,"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "    link(ui, \"appPage\", Icon::Globe, tl!(\"{display} on getartcraft.com\"), links::APP_PAGE, false);"
+to = "    link(ui, \"appPage\", Icon::Globe, tl!(\"{display} Help\"), links::APP_PAGE, true);"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "/// About ▸ About: version, licence and the ArtCraft community links. Joining the Discord is the"
+to = "/// About ▸ About: version, licence, the credit and the help and problem-report links. Help is the"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "/// Automation ids: `about.discord`, `about.website`, `about.appPage`, `about.github`,"
+to = "/// Automation ids: `about.appPage`,"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "    // ArtCraft wordmark (first-party trademark, docs/brand/)."
+to = "    // The app's icon (the ArtCraft wordmark is a trademark and was removed)."
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "/// Help ▸ About FilmCraft, in three tabs: About (version and the ArtCraft community links),"
+to = "/// Help ▸ About {display}, in three tabs: About (version, the credit and help links),"
+
+# --- Home: Report an Issue instead of the community links. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/import_mode.rs"]
+mode = "text"
+from = "    // ArtCraft wordmark (first-party trademark, docs/brand/), then the section title."
+to = "    // The app's icon, then the section title."
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/import_mode.rs"]
+mode = "text"
+from = "    // Community and project links."
+to = "    // Help and problem reports."
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/import_mode.rs"]
+from = "Community"
+to = "Help"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/import_mode.rs"]
+mode = "text"
+from = "        let label = if primary { tl!(\"Join us on Discord\") } else { crate::i18n::t(label) };"
+to = "        let label = crate::i18n::t(label);"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/import_mode.rs"]
+mode = "text"
+from = "        let icon = [crate::icons::Icon::Chat, crate::icons::Icon::Globe, crate::icons::Icon::Globe, crate::icons::Icon::Code][i];"
+to = "        let icon = [crate::icons::Icon::Code][i];"
+
+# --- The macOS app menu's Discord item. ---
+
+[[replace]]
+files = ["apps/filmcraft/src/native_menu.rs"]
+mode = "text"
+from = "    // About and Discord repeat Help menu commands: same translated labels, updated with them"
+to = "    // About repeats the Help menu command: same translated label, updated with it"
+
+[[drop_lines]]
+files = ["apps/filmcraft/src/native_menu.rs"]
+contains = "let discord = MenuItem::with_id(\"help.discord\""
+
+[[replace]]
+files = ["apps/filmcraft/src/native_menu.rs"]
+mode = "text"
+from = "    for (id, mi) in [(\"app.about\", &about), (\"help.discord\", &discord)] {"
+to = "    for (id, mi) in [(\"app.about\", &about)] {"
+
+[[drop_lines]]
+files = ["apps/filmcraft/src/native_menu.rs"]
+contains = "        &discord,"
+
+# --- The catalogs: Discord and the ArtCraft website go in every language; the display name
+# follows the code's (renamed) strings in the key column and in the translations. ---
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "Discord"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "getartcraft.com"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "ArtCraft Website"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "Part of the ArtCraft family"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+contains = "storytold"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+# --- The wordmark: the app's own icon stands in (the ArtCraft logo is a trademark, removed). ---
+
+[[replace]]
+files = ["crates/ui-egui/src/brand.rs"]
+mode = "text"
+from = "//! The ArtCraft wordmark (first-party trademark, used with permission; see `docs/brand/` and"
+to = "//! The app's mark: its icon, decoded once and kept as a texture. (Upstream drew the ArtCraft"
+
+[[replace]]
+files = ["crates/ui-egui/src/brand.rs"]
+mode = "text"
+from = "//! AGENTS.md §1.8), decoded once and kept as a texture."
+to = "//! wordmark here: a trademark, removed from this build.)"
+
+[[replace]]
+files = ["crates/ui-egui/src/brand.rs"]
+mode = "text"
+from = "../../../docs/brand/artcraft-logo-white.png"
+to = "../../../assets/app-icon/filmcraft-1024.png"
+
+[[replace]]
+files = ["crates/ui-egui/src/brand.rs"]
+mode = "text"
+from = "../../../docs/brand/artcraft-logo.png"
+to = "../../../assets/app-icon/filmcraft-1024.png"
+
+[[replace]]
+files = ["crates/ui-egui/src/brand.rs"]
+from = "artcraft-wordmark"
+to = "app-mark"
+
+[[forbid]]
+files = ["crates/ui-egui/src/brand.rs"]
+contains = "docs/brand/"
+reason = "the ArtCraft logos are trademarks; NOTICE says they were removed from this build"
+
+# =====================================================================================================
+# The updater stays and asks nobody (FH-14): the patched craft-libs defaults to no channel.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::suite::FILMCRAFT"
+to = "    id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::FILMCRAFT"
+
+[[keep]]
+path = "crates/ui-egui/src/lib.rs"
+contains = "ai.storyteller.filmcraft."
+reason = "icon file names: internal, not shipped as text"
+
+[[keep]]
+path = "apps/filmcraft/src/main.rs"
+contains = "ai.storyteller.filmcraft."
+reason = "icon file names: internal, not shipped as text"
+
+# Every craft-libs crate the desktop app and CLI link comes from a Freehold branch:
+# `craft-libs-b72cb4d`, the revision v0.20.1 pins, with the shared hand patch (the updater asks
+# nobody, and the font pack). The web build's craft-web-api and craft-web-host (fd5e2fe) aren't
+# built this round.
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-b72cb4d/crates/ui" }
+craft-docpath = { path = "../craft-libs-b72cb4d/crates/docpath" }
+craft-media = { path = "../craft-libs-b72cb4d/crates/media" }
+craft-audio = { path = "../craft-libs-b72cb4d/crates/audio" }
+craft-i18n = { path = "../craft-libs-b72cb4d/crates/i18n" }
+craft-update = { path = "../craft-libs-b72cb4d/crates/update" }
+craft-fonts-build = { path = "../craft-libs-b72cb4d/crates/fonts-build" }
+"""
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/filmcraft/Cargo.toml"]
+from = "default-run = \"filmcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/filmcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+[[toml_set]]
+file = "apps/filmcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+[[replace]]
+files = ["apps/filmcraft/build.rs"]
+from = "Copyright (c) the {display} contributors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/filmcraft/build.rs"]
+from = "filmcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/filmcraft/build.rs"]
+mode = "whole"
+from = "filmcraft"
+to = "{gui_bin}"
+
+# =====================================================================================================
+# Folders on disk. Windows and macOS were renamed by the common rule; this is the Linux one.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "env(\"XDG_DATA_HOME\").map(|d| d.join(\"filmcraft\")).or_else(|| env(\"HOME\").map(|h| h.join(\".local/share/filmcraft\")))"
+to = "env(\"XDG_DATA_HOME\").map(|d| d.join(\"{gui_bin}\")).or_else(|| env(\"HOME\").map(|h| h.join(\".local/share/{gui_bin}\")))"
+
+[[forbid]]
+files = ["crates/engine/src/autosave.rs"]
+contains = "join(\"FilmCraft\")"
+reason = "Freehold Film's data and settings must not sit in FilmCraft's folder"
+
+# --- The log file's name, which a person sees in the data folder. ---
+
+[[replace]]
+files = ["apps/filmcraft/src/logging.rs"]
+from = "filmcraft.log"
+to = "{gui_bin}.log"
+
+[[replace]]
+files = ["apps/filmcraft/src/logging.rs"]
+from = "filmcraft.{n}.log"
+to = "{gui_bin}.{n}.log"
+
+[[replace]]
+files = ["apps/filmcraft/src/logging.rs"]
+from = "filmcraft.1.log"
+to = "{gui_bin}.1.log"
+
+[[replace]]
+files = ["apps/filmcraft/src/logging.rs"]
+from = "filmcraft.2.log"
+to = "{gui_bin}.2.log"
+
+[[replace]]
+files = ["apps/filmcraft/src/logging.rs"]
+from = "filmcraft.3.log"
+to = "{gui_bin}.3.log"
+
+[[replace]]
+files = ["apps/filmcraft/src/logging.rs"]
+mode = "text"
+from = "//! `<data dir>/Logs/filmcraft.log`"
+to = "//! `<data dir>/Logs/{gui_bin}.log`"
+
+# --- What the program calls itself on the command line. ---
+
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "Usage: filmcraft [options] [project.fcproj | media files...]"
+to = "Usage: {gui_bin} [options] [project.free-film | media files...]"
+
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "//! The desktop app's command line (`filmcraft --help`)."
+to = "//! The desktop app's command line (`{gui_bin} --help`)."
+
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "/// `filmcraft --help`."
+to = "/// `{gui_bin} --help`."
+
+[[replace]]
+files = ["apps/filmcraft/src/main.rs"]
+mode = "text"
+from = "tell(&format!(\"filmcraft {}\\n\", env!(\"CARGO_PKG_VERSION\")), false);"
+to = "tell(&format!(\"{gui_bin} {}\\n\", env!(\"CARGO_PKG_VERSION\")), false);"
+
+# --- MCP: the name it gives, and its resource addresses. ---
+
+[[replace]]
+files = ["crates/automation/src/server.rs", "crates/automation/src/server/tests.rs", "apps/filmcraft-cli/tests/it/workflows.rs"]
+mode = "whole"
+from = "filmcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/automation/src/**/*.rs", "apps/filmcraft-cli/**/*.rs", "crates/engine/src/**/*.rs"]
+from = "filmcraft://"
+to = "{gui_bin}://"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/filmcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# --- ATTRIBUTION's brand paragraph: the marks are gone from this branch. ---
+
+[[replace]]
+files = ["ATTRIBUTION.md"]
+mode = "text"
+from = "The ArtCraft name, wordmark and logos are trademarks of the ArtCraft Team. They are not open source and"
+to = "The ArtCraft name, wordmark and logos, which are trademarks of the ArtCraft Team, were removed from this build."
+
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "are not covered by the project licence; they may be used only unmodified and only in the context of"
+
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "remove them (AGENTS.md §1.8)."
+
+[[keep]]
+path = "ATTRIBUTION.md"
+contains = "were removed from this build"
+reason = "says the marks were removed, as NOTICE does"
+
+# The translators' notes name the products that keep their spelling; ArtCraft isn't one any more.
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+mode = "text"
+from = "{display}, ArtCraft,"
+to = "{display},"
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/*.tsv"]
+mode = "text"
+from = "{display}、ArtCraft、"
+to = "{display}、"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "/// The app's short name, used in the website and repository URLs."
+to = "/// The app's short name."
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "pub const APP: &str = \"filmcraft\";"
+to = "pub const APP: &str = \"{gui_bin}\";"
+
+# --- The links' UI test: Help, Report an Issue; no Discord, website or repository. ---
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/links_ui.rs"]
+mode = "text"
+from = "    // Header: the Discord button is always there."
+to = "    // Header: no Discord button (Freehold)."
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/links_ui.rs"]
+mode = "text"
+from = "    assert_eq!(d.ids(\"header.discord\"), vec![\"header.discord\".to_string()]);"
+to = "    assert!(d.ids(\"header.\").iter().all(|id| !id.contains(concat!(\"dis\", \"cord\"))), \"the header has no community button\");"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/links_ui.rs"]
+mode = "text"
+from = "    // About dialog: Discord first, then website, app page, GitHub, issues."
+to = "    // About dialog: help, then problem reports."
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/links_ui.rs"]
+mode = "text"
+from = "    for id in [\"about.discord\", \"about.website\", \"about.appPage\", \"about.github\", \"about.reportIssue\"] {"
+to = "    for id in [\"about.appPage\", \"about.reportIssue\"] {"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/links_ui.rs"]
+mode = "text"
+from = "    // Home screen (Import mode): community links."
+to = "    // Home screen (Import mode): the problem-report link."
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/links_ui.rs"]
+mode = "text"
+from = "    for id in [\"import.link.discord\", \"import.link.website\", \"import.link.appPage\", \"import.link.github\"] {"
+to = "    for id in [\"import.link.reportIssue\"] {"
+
+# --- The Linux desktop entry a source build installs: its own MIME type for projects; the
+# packaged entry it was compared with isn't on this branch. ---
+
+[[replace]]
+files = ["apps/filmcraft/src/dev_icon.rs"]
+from = "application/x-filmcraft;"
+to = "application/x-{gui_bin};"
+
+[[replace]]
+files = ["apps/filmcraft/src/dev_icon.rs"]
+mode = "text"
+from = "    fn desktop_file_matches_the_packaged_fields() {"
+to = "    #[ignore = \"Freehold: upstream's Linux packaging isn't on this branch\"]\n    fn desktop_file_matches_the_packaged_fields() {"
+
+[[replace]]
+files = ["apps/filmcraft/src/dev_icon.rs"]
+mode = "text"
+from = "        let packaged = include_str!(\"../../../packaging/linux/ai.storyteller.filmcraft.desktop\");"
+to = "        let packaged = \"\"; // Freehold: upstream's desktop entry isn't on this branch"
+
+[[keep]]
+path = "apps/filmcraft/src/dev_icon.rs"
+contains = "desktop_file_content(\"ai.storyteller.filmcraft\""
+reason = "tests of the entry builder with a sample app id and path"
+
+[[keep]]
+path = "apps/filmcraft/src/dev_icon.rs"
+contains = "Exec=filmcraft %F"
+reason = "a test: a packaged entry's Exec is someone else's"
+
+[[keep]]
+path = "apps/filmcraft/src/dev_icon.rs"
+contains = "ai.storyteller.filmcraft."
+reason = "icon file names: internal"
+
+# =====================================================================================================
+# OpenTimelineIO export: FilmCraft's own metadata travels in a namespaced dictionary, which only
+# FilmCraft reads back. It is written as `freehold-film`; `filmcraft` is still read, so timelines
+# FilmCraft exported keep their labels, markers and generators.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/interchange/src/otio.rs"]
+mode = "text"
+from = "v.get(\"metadata\").and_then(|m| m.get(\"filmcraft\"))"
+to = "v.get(\"metadata\").and_then(|m| m.get(\"freehold-film\").or_else(|| crate::otio::old_meta(m)))"
+
+[[replace]]
+files = ["crates/interchange/src/otio.rs"]
+mode = "text"
+from = "{\"filmcraft\":"
+to = "{\"freehold-film\":"
+
+[[replace]]
+files = ["crates/interchange/src/otio.rs"]
+mode = "text"
+from = "[\"filmcraft\"]"
+to = "[\"freehold-film\"]"
+
+[[append]]
+path = "crates/interchange/src/otio.rs"
+text = """
+
+/// FilmCraft's own metadata dictionary under the name FilmCraft wrote, still read (Freehold writes
+/// `freehold-film`). `FH_PROOF_OFF=filmcraft` turns this read off in a debug build (the read-old
+/// proof, `filmcraft_project::freehold`).
+pub(crate) fn old_meta(m: &serde_json::Value) -> Option<&serde_json::Value> {
+    m.get("filmcraft").filter(|_| filmcraft_project::freehold::reads_old("filmcraft"))
+}
+"""
+
+[[keep]]
+path = "crates/interchange/src/otio.rs"
+contains = "m.get(\"filmcraft\")"
+reason = "reads the metadata FilmCraft wrote, so its OTIO exports keep their details"
+
+[[replace]]
+files = ["crates/interchange/tests/it/otio.rs"]
+mode = "text"
+from = "clip[\"media_references\"][\"DEFAULT_MEDIA\"][\"metadata\"][\"filmcraft\"].as_object_mut()"
+to = "clip[\"media_references\"][\"DEFAULT_MEDIA\"][\"metadata\"][\"freehold-film\"].as_object_mut()"
+
+[[keep]]
+path = "crates/interchange/tests/it/otio.rs"
+contains = "\"metadata\":{\"filmcraft\":"
+reason = "a timeline FilmCraft exported: proves the old dictionary is still read"
+
+# =====================================================================================================
+# Names in Film's own files (Tim, 2026-11-07 and 2026-11-08): Freehold writes the Freehold names and
+# still reads FilmCraft's, so a file FilmCraft saved keeps opening. Files change name only when a
+# person saves them.
+#   .fcproj -> .free-film               .fcgt -> .free-film-template
+#   filmcraft.project -> freehold-film.project    filmcraft.graphicsTemplate -> freehold-film.graphicsTemplate
+#   filmcraft.export-presets, .effect-presets, .effect-preset-library -> freehold-film.*
+#   filmcraft-keyboard-shortcuts -> freehold-film-keyboard-shortcuts
+#   OTIO metadata.filmcraft -> metadata.freehold-film (above); FCP 7 effectid filmcraft: -> freehold-film:
+#   FCPXML effect uid filmcraft.<kind> -> freehold-film.<kind>; macOS MIME application/x-filmcraft -> application/x-freehold-film
+# The old names live in one module, `filmcraft_project::freehold` (templates/film-names-lib.rs), and
+# every old-name read asks `reads_old(<old name>)`: `FH_PROOF_OFF=<old name>` in a debug build turns
+# that one read off, which is how each read-old rule is proved. `templates/film-freehold-names.rs` is
+# the test.
+# =====================================================================================================
+
+[[write]]
+path = "crates/project/src/freehold.rs"
+template = "film-names-lib.rs"
+
+[[replace]]
+files = ["crates/project/src/lib.rs"]
+mode = "text"
+from = "pub mod gtemplate;"
+to = "pub mod freehold;\npub mod gtemplate;"
+
+# Every mention of the old extensions, in code, tests, docs and translations. The format crate's
+# fixtures stay files FilmCraft wrote.
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**", "packaging/**", "xtask/**", "README.md"]
+skip = ["crates/format/tests/fixtures/**", "crates/format/tests/fixtures.rs"]
+mode = "text"
+from = "fcproj"
+to = "free-film"
+
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**"]
+skip = ["crates/format/tests/fixtures/**", "crates/format/tests/fixtures.rs"]
+mode = "text"
+from = "FCPROJ"
+to = "FREE-FILM"
+
+[[replace]]
+files = ["crates/**", "apps/**"]
+mode = "text"
+from = "FcProj"
+to = "Free-Film"
+
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**"]
+mode = "text"
+from = "fcgt"
+to = "free-film-template"
+
+# A test that opens one of the format crate's fixtures by its file name.
+[[replace]]
+files = ["crates/engine/src/file_tests.rs"]
+mode = "text"
+from = "fixtures/v1-edit.free-film"
+to = "fixtures/v1-edit.fcproj"
+
+# Format ids written into the files.
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**", "xtask/**"]
+skip = ["crates/format/tests/fixtures/**"]
+mode = "text"
+from = "filmcraft.project\""
+to = "freehold-film.project\""
+
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**"]
+mode = "text"
+from = "filmcraft.graphicsTemplate"
+to = "freehold-film.graphicsTemplate"
+
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**"]
+mode = "text"
+from = "filmcraft.export-presets"
+to = "freehold-film.export-presets"
+
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**"]
+mode = "text"
+from = "filmcraft.effect-preset"
+to = "freehold-film.effect-preset"
+
+[[replace]]
+files = ["crates/**", "apps/**", "docs/**"]
+mode = "text"
+from = "filmcraft-keyboard-shortcuts"
+to = "freehold-film-keyboard-shortcuts"
+
+[[replace]]
+files = ["crates/interchange/src/fcp7.rs"]
+mode = "text"
+from = "format!(\"filmcraft:{}\""
+to = "format!(\"freehold-film:{}\""
+
+[[replace]]
+files = ["crates/interchange/src/fcpxml.rs"]
+mode = "text"
+from = "uid=\\\"filmcraft.{}\\\""
+to = "uid=\\\"freehold-film.{}\\\""
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "application/x-filmcraft"
+to = "application/x-freehold-film"
+
+# ---- The old names, still read ----------------------------------------------------------------------
+
+[[replace]]
+files = ["crates/format/src/lib.rs"]
+mode = "text"
+from = "            && f != FORMAT_ID"
+to = "            && !filmcraft_project::freehold::is_format(f, FORMAT_ID)"
+
+[[replace]]
+files = ["crates/project/src/gtemplate.rs"]
+mode = "text"
+from = "if v.get(\"format\").and_then(|f| f.as_str()) != Some(TEMPLATE_FORMAT) {"
+to = "if !v.get(\"format\").and_then(|f| f.as_str()).is_some_and(|f| crate::freehold::is_format(f, TEMPLATE_FORMAT)) {"
+
+[[replace]]
+files = ["crates/engine/src/export_tools.rs", "crates/engine/src/presets.rs"]
+mode = "text"
+from = "if f.format != FILE_FORMAT {"
+to = "if !filmcraft_project::freehold::is_format(&f.format, FILE_FORMAT) {"
+
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "if s.starts_with('{') && s.contains(FILE_FORMAT) {"
+to = "if s.starts_with('{') && (s.contains(FILE_FORMAT) || filmcraft_project::freehold::old_format_id(FILE_FORMAT).is_some_and(|old| s.contains(old) && filmcraft_project::freehold::reads_old(old))) {"
+
+[[replace]]
+files = ["crates/engine/src/presets.rs"]
+mode = "text"
+from = "Ok(f) if f.format == LIBRARY_INDEX_FORMAT && f.version <= 1 =>"
+to = "Ok(f) if filmcraft_project::freehold::is_format(&f.format, LIBRARY_INDEX_FORMAT) && f.version <= 1 =>"
+
+[[replace]]
+files = ["crates/engine/src/shortcuts.rs"]
+mode = "text"
+from = ".and_then(|f| if f.format == FILE_FORMAT { Ok(f) }"
+to = ".and_then(|f| if filmcraft_project::freehold::is_format(&f.format, FILE_FORMAT) { Ok(f) }"
+
+[[replace]]
+files = ["crates/interchange/src/fcp7.rs"]
+mode = "text"
+from = "if let Some(json) = id.strip_prefix(\"filmcraft:\")"
+to = "if let Some(json) = id.strip_prefix(\"freehold-film:\").or_else(|| id.strip_prefix(\"filmcraft:\").filter(|_| filmcraft_project::freehold::reads_old(\"filmcraft:\")))"
+
+[[replace]]
+files = ["crates/engine/src/graphic_templates.rs"]
+mode = "text"
+from = "names.into_iter().filter(|n| n.to_ascii_lowercase().ends_with(&format!(\".{TEMPLATE_EXTENSION}\")))"
+to = "names.into_iter().filter(|n| filmcraft_project::freehold::is_template_name(n))"
+
+[[replace]]
+files = ["crates/engine/src/graphic_templates.rs"]
+mode = "text"
+from = "if key.to_ascii_lowercase().ends_with(&format!(\".{TEMPLATE_EXTENSION}\")) ||"
+to = "if filmcraft_project::freehold::is_template_name(key) ||"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/graphics_templates.rs"]
+mode = "text"
+from = "FileDialog::open_file(tl!(\"Freehold Film Graphics Template\"), &[\"free-film-template\"])"
+to = "FileDialog::open_file(tl!(\"Freehold Film Graphics Template\"), &filmcraft_project::freehold::template_open_extensions())"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/input.rs"]
+mode = "text"
+from = "std::path::Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(\"free-film\"))"
+to = "filmcraft_project::freehold::is_project_name(path)"
+
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(\"free-film\"))"
+to = "filmcraft_project::freehold::is_project_name(path)"
+
+[[replace]]
+files = ["apps/filmcraft/src/main.rs"]
+mode = "text"
+from = ".add_filter(filmcraft_ui_egui::i18n::t(\"Freehold Film Project\"), &file_filters::extensions(&[\"free-film\"]))"
+to = ".add_filter(filmcraft_ui_egui::i18n::t(\"Freehold Film Project\"), &file_filters::extensions(&project_dialog_exts))"
+
+[[replace]]
+files = ["apps/filmcraft/src/main.rs"]
+mode = "text"
+from = "app.hooks.pick_save = Some(Box::new(|name: &str| {"
+to = "app.hooks.pick_save = Some(Box::new(|name: &str| {\n            let project_dialog_exts = [filmcraft_project::freehold::PROJECT_EXTENSION];"
+
+[[replace]]
+files = ["apps/filmcraft/src/main.rs"]
+mode = "text"
+from = "app.hooks.pick_open_project = Some(Box::new(|| {"
+to = "app.hooks.pick_open_project = Some(Box::new(|| {\n            let project_dialog_exts = filmcraft_project::freehold::project_open_extensions();"
+
+[[replace]]
+files = ["apps/filmcraft/src/main.rs"]
+mode = "text"
+from = "    file_filters::extensions(&[\"free-film\"])"
+to = "    file_filters::extensions(&filmcraft_project::freehold::project_open_extensions())"
+
+[[replace]]
+files = ["crates/engine/src/media_browser.rs"]
+mode = "text"
+from = "} else if PROJECT_EXTENSIONS.contains(&e.as_str()) {"
+to = "} else if PROJECT_EXTENSIONS.contains(&e.as_str()) || filmcraft_project::freehold::is_project_name(name) {"
+
+[[replace]]
+files = ["crates/engine/src/project_tools.rs"]
+mode = "text"
+from = ".filter(|e| e.path().extension().is_some_and(|x| x == \"free-film\"))"
+to = ".filter(|e| filmcraft_project::freehold::is_project_name(&e.path().to_string_lossy()))"
+
+[[replace]]
+files = ["crates/engine/src/project_tools.rs"]
+mode = "text"
+from = "let path = if t.ends_with(\".free-film\") ||"
+to = "let path = if filmcraft_project::freehold::is_project_name(t) ||"
+
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "let stem = path.strip_suffix(\".free-film\").unwrap_or(path);"
+to = "let stem = filmcraft_project::freehold::strip_project_extension(path);"
+
+[[replace]]
+files = ["apps/filmcraft-web/src/import.rs"]
+mode = "text"
+from = ".partition(|f| f.name().to_ascii_lowercase().ends_with(\".free-film\"));"
+to = ".partition(|f| filmcraft_engine::project::freehold::is_project_name(&f.name()));"
+
+[[replace]]
+files = ["apps/filmcraft-web/src/import.rs"]
+mode = "text"
+from = "pick(&[\"free-film\"], false);"
+to = "pick(&filmcraft_engine::project::freehold::project_open_extensions(), false);"
+
+[[replace]]
+files = ["apps/filmcraft-web/src/hostmode.rs"]
+mode = "text"
+from = "    name.to_ascii_lowercase().ends_with(PROJECT_EXT)"
+to = "    { let n = name.to_ascii_lowercase(); n.ends_with(PROJECT_EXT) || n.ends_with(concat!(\".fc\", \"proj\")) }"
+
+[[replace]]
+files = ["packaging/macos/Info.plist.in"]
+mode = "text"
+from = "<array><string>free-film</string></array>"
+to = "<array><string>free-film</string><string>fcproj</string></array>"
+
+[[keep]]
+path = "packaging/macos/Info.plist.in"
+contains = "<string>fcproj</string>"
+reason = "Finder still opens a project FilmCraft saved"
+
+# Save over a project FilmCraft saved writes it beside the old file under the new extension; with that
+# name taken, Save keeps to the opened file. The old file is never changed, so no schema backup is
+# needed for it.
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {"
+to = """fn write_project(s: &mut Session, path: &str, adopt: bool) -> Result<Value> {
+    // Freehold: Save over a project FilmCraft saved (`.fcproj`) writes `<name>.free-film` beside it and
+    // leaves the old file as it was. With that name taken, Save keeps to the file that was opened.
+    let renamed = (adopt && s.path.as_deref() == Some(path))
+        .then(|| filmcraft_project::freehold::renamed_project_path(path))
+        .flatten()
+        .filter(|p| s.services.read_file(p).is_err());
+    let path = renamed.as_deref().unwrap_or(path);"""
+
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "        s.previews_follow_path();"
+to = """        s.previews_follow_path();
+        if renamed.is_some() {
+            s.toast(format!("Saved as {path}; the original file is unchanged"));
+        }"""
+
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "\"/edits/a b.free-film\", "
+to = "\"/edits/a b.free-film\", concat!(\"cut.fc\", \"proj\"), "
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "film-freehold-names.rs"
+
+# What the app prints to stderr, and the bad-arguments message.
+[[replace]]
+files = ["apps/filmcraft/src/audio.rs", "apps/filmcraft/src/audio_in.rs"]
+mode = "text"
+from = "eprintln!(\"filmcraft: "
+to = "eprintln!(\"{gui_bin}: "
+
+[[replace]]
+files = ["apps/filmcraft/src/main.rs"]
+mode = "text"
+from = "tell(&format!(\"filmcraft: {e}"
+to = "tell(&format!(\"{gui_bin}: {e}"
+
+# =====================================================================================================
+# FH-21: cargo deny and cargo audit must pass; upstream Film has no config for either.
+# RUSTSEC-2026-0457 (rmcp's OAuth client; Film serves MCP over stdio) and the TLS checks behind the
+# updater's HTTP client (rustls-webpki, webpki-root-certs) move to fixed, semver-compatible releases,
+# and rustix to 1.1.6 (RUSTSEC-2026-0486, unsound xattr). The rest are explained in deny.toml.
+# =====================================================================================================
+[[write]]
+path = "deny.toml"
+template = "film-deny.toml"
+
+[[write]]
+path = ".cargo/audit.toml"
+template = "film-audit.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "the zip advisories ignored in deny.toml and .cargo/audit.toml apply once anything extracts an archive"
+
+[[lock_update]]
+name = "rmcp"
+version = "3.8.0"
+
+[[lock_update]]
+name = "rustls-webpki@0.103.15"
+version = "0.103.16"
+
+[[lock_update]]
+name = "webpki-root-certs"
+version = "1.0.10"
+
+[[lock_update]]
+name = "rustix@1.1.5"
+version = "1.1.6"
+
+# FH-21: nothing in a file runs on open (a counting test; upstream already behaves so).
+[[write]]
+path = "crates/engine/tests/freehold_nothing_runs.rs"
+template = "film-nothing-runs.rs"
+
+# =====================================================================================================
+# AAF and OMF: Film's own tags in the files it exports. The common display-name rule moved the written
+# names ("Freehold Film Effect", "Freehold Film Frame Size", "Freehold Film Audio Sample Rate"; OMF's
+# "<vendor>:SCLP:ClipName" and "<vendor>:EFFE:EffectID"), and the reads with them, so a file FilmCraft
+# exported would lose its transition effects, frame size, sample rate and clip names. The reads take
+# FilmCraft's names too (each with its FH_PROOF_OFF switch). OMF's vendor prefix is `FreeholdFilm`,
+# without a space, like the standard `OMFI:` prefixes.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/interchange/src/aaf/read.rs"]
+mode = "text"
+from = "let tag = |n: &str| tags.iter().find(|(k, _)| k == n).map(|(_, v)| v.clone());"
+to = "let tag = |n: &str| {\n            let old = n.strip_prefix(\"Freehold Film \").map(|rest| format!(\"{}Craft {rest}\", \"Film\"));\n            tags.iter().find(|(k, _)| k == n).or_else(|| old.as_deref().filter(|o| filmcraft_project::freehold::reads_old(o)).and_then(|o| tags.iter().find(|(k, _)| k == o))).map(|(_, v)| v.clone())\n        };"
+
+[[replace]]
+files = ["crates/interchange/src/aaf/read.rs"]
+mode = "text"
+from = ".into_iter().find(|(k, _)| k == \"Freehold Film Effect\").map(|(_, v)| v))"
+to = ".into_iter().find(|(k, _)| k == \"Freehold Film Effect\" || (k == concat!(\"Film\", \"Craft Effect\") && filmcraft_project::freehold::reads_old(concat!(\"Film\", \"Craft Effect\")))).map(|(_, v)| v))"
+
+[[replace]]
+files = ["crates/interchange/src/omf/write.rs", "crates/interchange/src/omf/read.rs"]
+mode = "text"
+from = "\"Freehold Film:SCLP:ClipName\""
+to = "\"FreeholdFilm:SCLP:ClipName\""
+
+[[replace]]
+files = ["crates/interchange/src/omf/write.rs", "crates/interchange/src/omf/read.rs"]
+mode = "text"
+from = "\"Freehold Film:EFFE:EffectID\""
+to = "\"FreeholdFilm:EFFE:EffectID\""
+
+[[replace]]
+files = ["crates/interchange/src/omf/read.rs"]
+mode = "text"
+from = "let name = self.string(c, \"FreeholdFilm:SCLP:ClipName\").unwrap_or_default();"
+to = "let name = self.string(c, \"FreeholdFilm:SCLP:ClipName\").or_else(|| self.old_string(c, \"SCLP:ClipName\")).unwrap_or_default();"
+
+[[replace]]
+files = ["crates/interchange/src/omf/read.rs"]
+mode = "text"
+from = ".and_then(|e| self.string(e, \"FreeholdFilm:EFFE:EffectID\"))"
+to = ".and_then(|e| self.string(e, \"FreeholdFilm:EFFE:EffectID\").or_else(|| self.old_string(e, \"EFFE:EffectID\")))"
+
+[[replace]]
+files = ["crates/interchange/src/omf/read.rs"]
+mode = "text"
+from = "    fn string(&self, o: u32, p: &str) -> Option<String> {"
+to = """    /// A property under the vendor prefix FilmCraft wrote (`FilmCraft:<class>:<name>`), still read.
+    fn old_string(&self, o: u32, p: &str) -> Option<String> {
+        let name = format!("{}Craft:{p}", "Film");
+        if !filmcraft_project::freehold::reads_old(&name) {
+            return None;
+        }
+        self.string(o, &name)
+    }
+    fn string(&self, o: u32, p: &str) -> Option<String> {"""
+
+# The encoder's note in every H.264 stream Film exports (SEI user data, as x264 writes its own). The new
+# name has the old one's length (17 bytes): rate control counts the note, so a longer one moves the
+# pinned CBR and VBR slices (`pinned_decisions::coded_slices_are_pinned`).
+[[replace]]
+files = ["crates/h264enc/src/lib.rs"]
+mode = "text"
+from = "format!(\"filmcraft-h264enc {} - clean-room H.264 encoder"
+to = "format!(\"freehold-film-avc {} - clean-room H.264 encoder"
+
+[[replace]]
+files = ["crates/h264enc/tests/it/crf_level_and_note.rs"]
+mode = "text"
+from = "\"filmcraft-h264enc\""
+to = "\"freehold-film-avc\""
+
+# The control channel's screenshot, when no path is given.
+[[replace]]
+files = ["crates/ui-egui/src/control.rs"]
+mode = "text"
+from = "d.join(\"filmcraft-screenshot.png\")"
+to = "d.join(\"{gui_bin}-screenshot.png\")"
+
+# The test of the AAF reads above (inside the crate: it edits a written file's objects).
+[[append]]
+path = "crates/interchange/src/aaf/tests.rs"
+text = """
+/// Freehold reads the tags FilmCraft wrote ("FilmCraft Effect", "FilmCraft Frame Size", "FilmCraft
+/// Audio Sample Rate") as its own; `FH_PROOF_OFF=<tag>` turns each read off in a debug build (the
+/// read-old proof). Written by brandkit.
+#[test]
+fn freehold_reads_the_tags_filmcraft_wrote() {
+    fn rename(o: &mut Obj, from: &[u8], to: &[u8]) -> usize {
+        let mut n = 0;
+        for (k, v) in o.props.iter_mut() {
+            match v {
+                Value::Data(d) if *k == pid::TAG_NAME && d.as_slice() == from => {
+                    *d = to.to_vec();
+                    n += 1;
+                }
+                Value::Strong(c) => n += rename(c, from, to),
+                Value::StrongVec(cs) | Value::StrongSet(cs, _) => n += cs.iter_mut().map(|c| rename(c, from, to)).sum::<usize>(),
+                _ => {}
+            }
+        }
+        n
+    }
+    let (mut p, s) = project();
+    let q = p.sequence_mut(s).unwrap();
+    (q.settings.width, q.settings.height, q.settings.sample_rate) = (1000, 500, 44_100);
+    for (kind, eff) in [(TrackKind::Video, "film_dissolve"), (TrackKind::Audio, "exponential_fade")] {
+        q.tracks_mut(kind)[0].transitions[0].effect = find_effect(eff).unwrap().instance();
+    }
+    let (bytes, _) = export(&p, s, &AafOptions::default()).unwrap();
+    let mut root = store::read(&bytes).unwrap();
+    for name in ["Effect", "Frame Size", "Audio Sample Rate"] {
+        let n = rename(&mut root, &store::utf16z(&format!("Freehold Film {name}")), &store::utf16z(&format!("{}Craft {name}", "Film")));
+        assert!(n > 0, "{name}");
+    }
+    let old_file = store::write(&root, filmcraft_cfb::Version::V4).unwrap();
+    let (got, _, _) = import(&old_file, &ImportOptions::default()).unwrap();
+    let (want, _, _) = import(&bytes, &ImportOptions::default()).unwrap();
+    let seq = |imp: &Imported| {
+        let q = imp.project.sequence(imp.sequences[0]).unwrap();
+        let effects = q.video_tracks[0].transitions.iter().chain(&q.audio_tracks[0].transitions).map(|t| t.effect.effect.clone()).collect::<Vec<_>>();
+        (q.settings.width, q.settings.height, q.settings.sample_rate, effects)
+    };
+    assert_eq!(seq(&want), (1000, 500, 44_100, vec!["film_dissolve".to_string(), "exponential_fade".to_string()]));
+    assert_eq!(seq(&got), seq(&want), "a file written under the old names reads the same");
+}
+"""
+
+# The opener test's direct open, with the community link gone: the help page instead.
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "        open(&mut app, &ctx, DISCORD);"
+to = "        open(&mut app, &ctx, WEBSITE);"
+
+[[replace]]
+files = ["crates/ui-egui/src/links.rs"]
+mode = "text"
+from = "assert_eq!(opened.borrow().last().map(String::as_str), Some(DISCORD));"
+to = "assert_eq!(opened.borrow().last().map(String::as_str), Some(WEBSITE));"
+
+# `is_project` no longer names `Path`; only the tests do.
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "use std::path::{Path, PathBuf};"
+to = "use std::path::PathBuf;"
+
+[[replace]]
+files = ["apps/filmcraft/src/args.rs"]
+mode = "text"
+from = "    fn parse_env(env: Option<&str>, args: &[&str]) -> Result<Cli, String> {"
+to = "    use std::path::Path;\n\n    fn parse_env(env: Option<&str>, args: &[&str]) -> Result<Cli, String> {"
+
+# A template FilmCraft wrote is held, and so installed and exported again, under Freehold's format id.
+[[replace]]
+files = ["crates/project/src/gtemplate.rs"]
+mode = "text"
+from = "        let t: GraphicsTemplate = serde_json::from_value(v).map_err(|e| TemplateError::Invalid(e.to_string()))?;"
+to = "        let mut t: GraphicsTemplate = serde_json::from_value(v).map_err(|e| TemplateError::Invalid(e.to_string()))?;\n        t.format = TEMPLATE_FORMAT.into();"
+
+# DPX's creator field (100 bytes from offset 160) holds the longer name.
+[[replace]]
+files = ["crates/export/src/raster.rs"]
+mode = "text"
+from = "hd[160..169].copy_from_slice(b\"Freehold Film\");"
+to = "hd[160..173].copy_from_slice(b\"Freehold Film\");"
