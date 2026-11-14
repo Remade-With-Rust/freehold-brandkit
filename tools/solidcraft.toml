@@ -1751,3 +1751,32 @@ to = '  "name": "{display}",'
 files = ["apps/solidcraft-web/manifest.webmanifest"]
 from = '  "short_name": "SolidCraft",'
 to = '  "short_name": "{display}",'
+
+# STEP read-old (proofs on the guard fix): the up-axis checks are case-insensitive now, so a test says
+# a file SolidCraft exported still counts as Z up, in the engine reply and in the stand-up offer.
+[[replace]]
+files = ["crates/engine/src/tests/step_import_options.rs"]
+mode = "text"
+from = '        ("Freehold Solid", "Freehold Solid", Some(("z", "Freehold Solid"))),'
+to = "        (\"Freehold Solid\", \"Freehold Solid\", Some((\"z\", \"Freehold Solid\"))),\n        (\"SolidCraft\", \"SolidCraft\", Some((\"z\", \"Freehold Solid\"))),\n        (\"SolidCraft\", \"SolidCraft 0.30.1\", Some((\"z\", \"Freehold Solid\"))),"
+
+[[keep]]
+path = "crates/engine/src/tests/step_import_options.rs"
+contains = '("SolidCraft", "SolidCraft'
+reason = "the test that STEP files SolidCraft exported still count as Z up"
+
+[[write]]
+path = "crates/ui-egui/src/freehold_stand_up_tests.rs"
+template = "solid-stand-up-tests.rs"
+
+[[append]]
+path = "crates/ui-egui/src/stand_up.rs"
+text = """
+#[cfg(test)]
+#[path = "freehold_stand_up_tests.rs"]
+mod freehold_stand_up_tests;
+"""
+
+[[keep]]
+path = "crates/ui-egui/src/freehold_stand_up_tests.rs"
+reason = "Freehold's test that STEP files SolidCraft exported are not offered a stand-up"
