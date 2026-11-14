@@ -1209,22 +1209,22 @@ reason = "Freehold's test that SolidCraft's container names still read"
 files = ["crates/engine/src/cmd/file.rs"]
 mode = "text"
 from = 'if import.system.trim().starts_with("Freehold Solid") {'
-to = 'if import.system.trim().starts_with("Freehold Solid") || import.system.trim().starts_with("SolidCraft") {'
+to = 'if import.system.trim().starts_with("Freehold Solid") || import.system.trim().to_ascii_lowercase().starts_with("solidcraft") {'
 
 [[keep]]
 path = "crates/engine/src/cmd/file.rs"
-contains = 'starts_with("SolidCraft")'
+contains = 'to_ascii_lowercase().starts_with("solidcraft")'
 reason = "recognises STEP files SolidCraft exported (Z up), as its own"
 
 [[replace]]
 files = ["crates/ui-egui/src/stand_up.rs"]
 mode = "text"
 from = 'if text("system") == Some("Freehold Solid") || text("exporter_up") == Some("z") {'
-to = 'if matches!(text("system"), Some("Freehold Solid" | "SolidCraft")) || text("exporter_up") == Some("z") {'
+to = 'if text("system").is_some_and(|s| s == "Freehold Solid" || s.eq_ignore_ascii_case("solidcraft")) || text("exporter_up") == Some("z") {'
 
 [[keep]]
 path = "crates/ui-egui/src/stand_up.rs"
-contains = 'Some("Freehold Solid" | "SolidCraft")'
+contains = 's.eq_ignore_ascii_case("solidcraft")'
 reason = "recognises STEP files SolidCraft exported (Z up), as its own"
 
 # The agent chat's MCP servers, as the agent names their tools (`mcp__<server>__<tool>`), in the
@@ -1573,3 +1573,181 @@ to = "  \"{display} is based on SolidCraft by the SolidCraft contributors. MIT O
 path = "assets/locales/zh.json"
 contains = "is based on SolidCraft by the SolidCraft contributors"
 reason = "the credit line's catalog entry (English in every language)"
+
+
+# =====================================================================================================
+# Binary guard (first release scan, 9c45e188f).
+
+# A command description agents read (the schema's doc comment is compiled in).
+[[replace]]
+files = ["crates/engine/src/schema/component.rs"]
+mode = "text"
+from = "or open in another SolidCraft. Asked while the"
+to = "or open in another {display}. Asked while the"
+
+# Render library notes the engine serves to agents, about this program.
+[[replace]]
+files = ["assets/render/starter/lighting/exports/rigs.json"]
+from = "no SolidCraft runtime adapter, asset installation or renderer support is promised."
+to = "no {display} runtime adapter, asset installation or renderer support is promised."
+
+[[replace]]
+files = ["assets/render/selene/materials/appearance-pack.json"]
+from = "SolidCraft geometry is Z-up."
+to = "{display} geometry is Z-up."
+
+# ATTRIBUTION.md rows of the render showcase download, which this branch doesn't have.
+[[drop_lines]]
+files = ["ATTRIBUTION.md"]
+contains = "| distribution/"
+
+[[binary_allow]]
+text = "original SolidCraft"
+reason = "provenance in ATTRIBUTION.md and NOTICE: credits the SolidCraft contributors' original files"
+
+[[binary_allow]]
+text = "SolidCraft's English catalog"
+reason = "ATTRIBUTION.md rows crediting each translation of upstream's catalog"
+
+[[binary_allow]]
+text = "SolidCraft's UI colours"
+reason = "ATTRIBUTION.md rows of bundled themes (upstream's work)"
+
+[[binary_allow]]
+text = "palette chosen for SolidCraft"
+reason = "ATTRIBUTION.md rows of bundled themes (upstream's work)"
+
+[[binary_allow]]
+text = "SolidCraft 0.22.1"
+reason = "ATTRIBUTION.md rows of recordings and screenshots of upstream's program"
+
+[[binary_allow]]
+text = "screenshot of SolidCraft"
+reason = "ATTRIBUTION.md rows of screenshots of upstream's program"
+
+[[binary_allow]]
+text = "exported by the SolidCraft thumbnail renderer"
+reason = "ATTRIBUTION.md rows of sample thumbnails upstream made"
+
+[[binary_allow]]
+text = "written by SolidCraft from the commands"
+reason = "ATTRIBUTION.md row of a test file upstream's program wrote"
+
+[[binary_allow]]
+text = "SolidCraft's own implemented shell"
+reason = "ATTRIBUTION.md provenance of the UI specification"
+
+[[binary_allow]]
+text = "SolidCraft's opaque surface"
+reason = "ATTRIBUTION.md provenance of a shader"
+
+[[binary_allow]]
+text = "public SolidCraft decoding"
+reason = "ATTRIBUTION.md provenance of a checker"
+
+[[binary_allow]]
+text = "existing SolidCraft surface/studio equations"
+reason = "ATTRIBUTION.md provenance of the path tracer"
+
+[[binary_allow]]
+text = "cited public SolidCraft documentation"
+reason = "ATTRIBUTION.md provenance of render data"
+
+[[binary_allow]]
+text = "read by SolidCraft's own code"
+reason = "ATTRIBUTION.md provenance of a test model"
+
+[[binary_allow]]
+text = "built through SolidCraft MCP"
+reason = "ATTRIBUTION.md credit of a contributed model"
+
+[[binary_allow]]
+text = "the SolidCraft project icon"
+reason = "ATTRIBUTION.md credit of the model's emblem"
+
+[[binary_allow]]
+text = "the SolidCraft mark"
+reason = "ATTRIBUTION.md row of the web loading animation (upstream's artwork)"
+
+[[binary_allow]]
+text = "SolidCraft.icon"
+reason = "ATTRIBUTION.md rows naming upstream's macOS icon sources, still in the tree"
+
+[[binary_allow]]
+text = "for the SolidCraft disk image"
+reason = "ATTRIBUTION.md row of the macOS disk-image settings, still in the tree"
+
+[[binary_allow]]
+text = "adapted for SolidCraft"
+reason = "ATTRIBUTION.md rows: PhotoCraft templates upstream adapted"
+
+[[binary_allow]]
+text = "SolidCraft subset"
+reason = "ATTRIBUTION.md rows of the CJK font subsets upstream made"
+
+[[binary_allow]]
+text = "SolidCraft header"
+reason = "ATTRIBUTION.md rows of the font licence files"
+
+[[binary_allow]]
+text = "subset for SolidCraft web"
+reason = "the CJK fonts' own copyright lines (THIRD-PARTY-LICENSES.txt, font names)"
+
+[[binary_allow]]
+text = "SolidCraft / VectorCraft contributors"
+reason = "ATTRIBUTION.md authors of the UI glyphs"
+
+[[binary_allow]]
+text = "| SolidCraft file |"
+reason = "ATTRIBUTION.md table headings: the files are upstream's"
+
+[[binary_allow]]
+text = "SolidCraft contains **no Autodesk"
+reason = "ATTRIBUTION.md's artwork policy, upstream's statement about its files"
+
+[[binary_allow]]
+text = "SolidCraft is an independent project and is not affiliated with"
+reason = "NOTICE's trademark statement, kept as Apache-2.0 asks"
+
+[[binary_allow]]
+text = "SolidCraft's narrow patch"
+reason = "NOTICE / THIRD-PARTY-LICENSES.txt: upstream's change to a vendored crate"
+
+[[binary_allow]]
+text = "under SolidCraft's MIT OR Apache-2.0 licence"
+reason = "NOTICE: the licence of upstream's original implementations"
+
+[[binary_allow]]
+text = "is vendored in vendor/truck-shapeops with SolidCraft"
+reason = "NOTICE: upstream's changes to the vendored truck crate"
+
+[[binary_allow]]
+text = "copied into SolidCraft."
+reason = "NOTICE: what upstream copied, and from where"
+
+[[binary_allow]]
+text = "authored for SolidCraft."
+reason = "render library provenance (Original clean-room descriptions ... authored for SolidCraft)"
+
+[[binary_allow]]
+text = "https://github.com/storytold/photocraft"
+reason = "NOTICE and ATTRIBUTION.md: where adapted PhotoCraft code came from (Apache-2.0 asks for it)"
+
+[[binary_allow]]
+text = "https://github.com/storytold/vectorcraft"
+reason = "ATTRIBUTION.md: where adapted VectorCraft code came from"
+
+[[binary_allow]]
+text = "sibling projects in the storytold family"
+reason = "NOTICE: where adapted CADCraft and GridCraft code came from"
+
+# The web app manifest names the program (no web bundle this round; right if one is built).
+[[replace]]
+files = ["apps/solidcraft-web/manifest.webmanifest"]
+from = '  "name": "SolidCraft",'
+to = '  "name": "{display}",'
+
+[[replace]]
+files = ["apps/solidcraft-web/manifest.webmanifest"]
+from = '  "short_name": "SolidCraft",'
+to = '  "short_name": "{display}",'
