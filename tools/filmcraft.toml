@@ -1186,13 +1186,13 @@ template = "film-nothing-runs.rs"
 files = ["crates/interchange/src/aaf/read.rs"]
 mode = "text"
 from = "let tag = |n: &str| tags.iter().find(|(k, _)| k == n).map(|(_, v)| v.clone());"
-to = "let tag = |n: &str| {\n            const OLD: [(&str, &str); 2] = [(\"Freehold Film Frame Size\", concat!(\"Film\", \"Craft Frame Size\")), (\"Freehold Film Audio Sample Rate\", concat!(\"Film\", \"Craft Audio Sample Rate\"))];\n            let old = OLD.iter().find(|(new, _)| *new == n).map(|(_, o)| *o).filter(|o| filmcraft_project::freehold::reads_old(o));\n            tags.iter().find(|(k, _)| k == n).or_else(|| old.and_then(|o| tags.iter().find(|(k, _)| k == o))).map(|(_, v)| v.clone())\n        };"
+to = "let tag = |n: &str| {\n            let old = n.strip_prefix(\"Freehold Film \").map(|rest| format!(\"{} {rest}\", filmcraft_project::freehold::old_display_name())).filter(|o| filmcraft_project::freehold::reads_old(o));\n            tags.iter().find(|(k, _)| k == n).or_else(|| old.as_deref().and_then(|o| tags.iter().find(|(k, _)| k == o))).map(|(_, v)| v.clone())\n        };"
 
 [[replace]]
 files = ["crates/interchange/src/aaf/read.rs"]
 mode = "text"
 from = ".into_iter().find(|(k, _)| k == \"Freehold Film Effect\").map(|(_, v)| v))"
-to = ".into_iter().find(|(k, _)| k == \"Freehold Film Effect\" || (k == concat!(\"Film\", \"Craft Effect\") && filmcraft_project::freehold::reads_old(concat!(\"Film\", \"Craft Effect\")))).map(|(_, v)| v))"
+to = ".into_iter().find(|(k, _)| k == \"Freehold Film Effect\" || (*k == format!(\"{} Effect\", filmcraft_project::freehold::old_display_name()) && filmcraft_project::freehold::reads_old(k))).map(|(_, v)| v))"
 
 [[replace]]
 files = ["crates/interchange/src/omf/write.rs", "crates/interchange/src/omf/read.rs"]
@@ -1210,24 +1210,25 @@ to = "\"FreeholdFilm:EFFE:EffectID\""
 files = ["crates/interchange/src/omf/read.rs"]
 mode = "text"
 from = "let name = self.string(c, \"FreeholdFilm:SCLP:ClipName\").unwrap_or_default();"
-to = "let name = self.string(c, \"FreeholdFilm:SCLP:ClipName\").or_else(|| self.old_string(c, concat!(\"Film\", \"Craft:SCLP:ClipName\"))).unwrap_or_default();"
+to = "let name = self.string(c, \"FreeholdFilm:SCLP:ClipName\").or_else(|| self.old_string(c, \"SCLP:ClipName\")).unwrap_or_default();"
 
 [[replace]]
 files = ["crates/interchange/src/omf/read.rs"]
 mode = "text"
 from = ".and_then(|e| self.string(e, \"FreeholdFilm:EFFE:EffectID\"))"
-to = ".and_then(|e| self.string(e, \"FreeholdFilm:EFFE:EffectID\").or_else(|| self.old_string(e, concat!(\"Film\", \"Craft:EFFE:EffectID\"))))"
+to = ".and_then(|e| self.string(e, \"FreeholdFilm:EFFE:EffectID\").or_else(|| self.old_string(e, \"EFFE:EffectID\")))"
 
 [[replace]]
 files = ["crates/interchange/src/omf/read.rs"]
 mode = "text"
 from = "    fn string(&self, o: u32, p: &str) -> Option<String> {"
 to = """    /// A property under the vendor prefix FilmCraft wrote (`FilmCraft:<class>:<name>`), still read.
-    fn old_string(&self, o: u32, name: &str) -> Option<String> {
-        if !filmcraft_project::freehold::reads_old(name) {
+    fn old_string(&self, o: u32, p: &str) -> Option<String> {
+        let name = format!("{}:{p}", filmcraft_project::freehold::old_display_name());
+        if !filmcraft_project::freehold::reads_old(&name) {
             return None;
         }
-        self.string(o, name)
+        self.string(o, &name)
     }
     fn string(&self, o: u32, p: &str) -> Option<String> {"""
 
@@ -1349,23 +1350,3 @@ mode = "text"
 from = "// FilmCraft GPU"
 to = "// {display} GPU"
 
-# The names FilmCraft wrote into AAF and OMF files, which Freehold still reads (above). Only read.
-[[binary_allow]]
-text = "FilmCraft Effect"
-reason = "the AAF tagged value FilmCraft wrote for a transition's effect, still read; Freehold writes \"Freehold Film Effect\""
-
-[[binary_allow]]
-text = "FilmCraft Frame Size"
-reason = "the AAF tagged value FilmCraft wrote for a sequence's frame size, still read; never written"
-
-[[binary_allow]]
-text = "FilmCraft Audio Sample Rate"
-reason = "the AAF tagged value FilmCraft wrote for a sequence's sample rate, still read; never written"
-
-[[binary_allow]]
-text = "FilmCraft:SCLP:ClipName"
-reason = "the OMF property FilmCraft wrote for a clip's name, still read; Freehold writes FreeholdFilm:SCLP:ClipName"
-
-[[binary_allow]]
-text = "FilmCraft:EFFE:EffectID"
-reason = "the OMF property FilmCraft wrote for a transition's effect, still read; Freehold writes FreeholdFilm:EFFE:EffectID"

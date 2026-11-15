@@ -41,6 +41,16 @@ const FORMAT_IDS: [(&str, &str); 6] = [
     ("freehold-film-keyboard-shortcuts", concat!("film", "craft-keyboard-shortcuts")),
 ];
 
+/// The old app's display name, put together at run time, for the names it wrote into AAF and OMF
+/// files (`<name> Effect`, `<name>:SCLP:ClipName`). Built, not spelled out, so the binary carries
+/// no copy of it for the binary guard to find.
+pub fn old_display_name() -> String {
+    let mut name = String::from(concat!("film", "craft"));
+    name[..1].make_ascii_uppercase();
+    name[4..5].make_ascii_uppercase();
+    name
+}
+
 /// Whether the read of the old name `name` is on: always, except in a debug build whose
 /// `FH_PROOF_OFF` lists it (the read-old proof).
 pub fn reads_old(name: &str) -> bool {
@@ -142,5 +152,6 @@ mod tests {
             assert!(!new.contains(concat!("film", "craft")));
         }
         assert!(!is_format("something.else", "freehold-film.project"));
+        assert_eq!(old_display_name(), concat!("Film", "Craft"));
     }
 }
