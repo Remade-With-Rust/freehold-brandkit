@@ -1,0 +1,6 @@
+# The revision EffectCraft v0.24.1 pins for craft-ecproj-format, the envelope of Effect's project
+# files. Only that crate comes from here (everything else Effect links is on other Freehold
+# branches), so no hand patch: the updater is not linked from this branch.
+[repo]
+library = true
+base = "ca1b5e2edb8568335c6c14f390307bd5beae8238"

@@ -1,0 +1,2017 @@
+# Freehold Effect: EffectCraft v0.24.1 on the house branch, with the Freehold brand.
+#
+# Upstream's repository policy files: reports and contributions go to upstream, Freehold's through
+# MATA's help.
+remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
+
+[repo]
+base = "15985b26"
+
+# Measured versions in the house build. Upstream's v0.24.1 lockfile has serde_json 1.0.154, which
+# silently disables the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases than
+# the ones measured (FilmCraft's pins, which Effect's media comes through).
+[[lock_pin]]
+name = "serde_json"
+version = "1.0.151"
+
+[[lock_pin]]
+name = "rusty_alloc"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_alloc-api"
+version = "2.2.7"
+
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rusty_aac"
+version = "2.0.1"
+
+[[lock_pin]]
+name = "rusty_mp3"
+version = "1.0.5"
+
+[[lock_pin]]
+name = "rusty_vorbis"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rusty_flac"
+version = "0.2.2"
+
+[[lock_pin]]
+name = "rusty-opus"
+version = "1.1.1"
+
+[[lock_pin]]
+name = "rff-format-ogg"
+version = "0.4.3"
+
+# =====================================================================================================
+# Where FilmCraft and craft-libs come from. FilmCraft: the tagged Freehold Film build
+# (freehold-film-v0.20.1-1), so Film's brand rules come with it and upstream's brand doesn't come back.
+# craft-libs: every crate from a Freehold branch beside this worktree.
+#
+# Known gap until Freehold Film -2: the house branch takes Film's house 3d8c9dfe, which counts LATM
+# AAC channels from the configuration table (7.1 LATM in MPEG-TS keeps its right surround); the tag
+# e637dcbf predates that fix, so this build drops the 8th channel of 7.1 LATM AAC. When Film -2 is
+# tagged, the one-line fix is the `to` rev below (and the house branch's `from` rev, if it moved).
+# A house rev isn't used here: it would bring FilmCraft's own names back into exported files.
+# =====================================================================================================
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "# Remade With Rust: FilmCraft's house branch (Remade-With-Rust/freehold-film, house/remade-with-rust),"
+to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-1 = e637dcbf),\n# Film's house branch with its Freehold brand layer,"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "rev = \"3d8c9dfec7e24ab2b684d05783e4d541b4d36231\" }"
+to = "rev = \"e637dcbf7d46bf34bd8c7f293f7b130207e72b18\" }"
+
+# The vendored hayro crates are patched in for crates.io's: take them from the Freehold branch too.
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-syntax = { git = \"https://github.com/storytold/craft-libs\", rev = \"e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545\", version = \"=0.7.2\" }"
+to = "hayro-syntax = { path = \"../craft-libs-e11f9d9/vendor/hayro-syntax\", version = \"=0.7.2\" }"
+
+[[replace]]
+files = ["Cargo.toml"]
+mode = "text"
+from = "hayro-jbig2 = { git = \"https://github.com/storytold/craft-libs\", rev = \"e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545\", version = \"=0.3.0\" }"
+to = "hayro-jbig2 = { path = \"../craft-libs-e11f9d9/vendor/hayro-jbig2\", version = \"=0.3.0\" }"
+
+[[forbid]]
+files = ["Cargo.toml"]
+contains = "3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
+reason = "the Freehold build takes FilmCraft from the tagged Freehold Film build, whose brand rules came with it, not from the house branch"
+
+[[append]]
+path = "Cargo.toml"
+text = """
+# Every craft-libs crate the desktop app and CLI link comes from a Freehold branch beside this
+# worktree: the revisions v0.24.1 pins (e11f9d9 for the UI, PDF and fonts crates, ca1b5e2 for the
+# project envelope, 6e03f65 for the updater, with the shared hand patch) and the one FilmCraft
+# v0.20.1 pins for craft-audio and craft-media (b72cb4d).
+[patch."https://github.com/storytold/craft-libs"]
+craft-ui = { path = "../craft-libs-e11f9d9/crates/ui" }
+craft-docpath = { path = "../craft-libs-e11f9d9/crates/docpath" }
+craft-pdf = { path = "../craft-libs-e11f9d9/crates/pdf" }
+craft-quit = { path = "../craft-libs-e11f9d9/crates/quit" }
+craft-i18n = { path = "../craft-libs-e11f9d9/crates/i18n" }
+craft-fonts-build = { path = "../craft-libs-e11f9d9/crates/fonts-build" }
+craft-ecproj-format = { path = "../craft-libs-ca1b5e2/crates/ecproj-format" }
+craft-update = { path = "../craft-libs-6e03f65/crates/update" }
+craft-audio = { path = "../craft-libs-b72cb4d/crates/audio" }
+craft-media = { path = "../craft-libs-b72cb4d/crates/media" }
+"""
+
+# =====================================================================================================
+# Links. What's left in Help: {display} Help (F1, and the pages it had), tutorials, the logs, the
+# compatibility report, Provide Feedback (MATA's report URL), the demo project and About. Discord,
+# the ArtCraft website, GitHub and "Other ArtCraft Apps" go, from the Help menu, About, the header
+# and Home. Every remaining link goes to MATA's help or its problem reports.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "text"
+from = "//! Community and project links (shown in Help ▸, the About dialog, the start screen and the"
+to = "//! Help and problem-report links (shown in Help ▸, the About dialog and the start screen); all"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "text"
+from = "//! header's Discord button)."
+to = "//! of them go to MATA's help or its problem reports."
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "whole"
+from = "effectcraft"
+to = "{gui_bin}"
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "pub const DISCORD: &str"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+from = "https://getartcraft.com/apps/effectcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "whole"
+from = "https://getartcraft.com"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+from = "https://github.com/storytold/effectcraft/issues"
+to = "{report_url}"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "whole"
+from = "https://github.com/storytold/effectcraft"
+to = "{help_url}"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "text"
+from = "/// Sibling apps of the ArtCraft family: (name, what it is, GitHub repo, app page)."
+to = "/// Other apps offered from Home (none in {display}: MATA offers the tools)."
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "(\"PhotoCraft\", \"photocraft\"),"
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "(\"VectorCraft\", \"vectorcraft\"),"
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "(\"FilmCraft\", \"filmcraft\"),"
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "(\"LightCraft\", \"lightcraft\"),"
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "(\"PdfCraft\", \"pdfcraft\"),"
+
+[[drop_lines]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "(\"DesignCraft\", \"designcraft\"),"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "text"
+from = "    format!(\"https://github.com/storytold/{slug}\")"
+to = "    let _ = slug;\n    HELP_URL.to_string()"
+
+[[replace]]
+files = ["crates/engine/src/home/links.rs"]
+mode = "text"
+from = "    format!(\"https://getartcraft.com/apps/{slug}\")"
+to = "    let _ = slug;\n    HELP_URL.to_string()"
+
+[[append]]
+path = "crates/engine/src/home/links.rs"
+text = """
+/// MATA's help: where every link above goes.
+const HELP_URL: &str = "{help_url}";
+"""
+
+[[forbid]]
+files = ["crates/engine/src/home/links.rs"]
+contains = "discord"
+reason = "Freehold has no community link"
+
+# --- Help commands: Discord and the ArtCraft website go; GitHub, the home page and the docs open
+# MATA's help; Other ArtCraft Apps opens nothing upstream. ---
+
+[[replace]]
+files = ["crates/engine/src/cmd/help.rs"]
+mode = "text"
+from = "//! Help menu: community and project links (the frontend opens `Event::OpenUrl`)."
+to = "//! Help menu: MATA's help and problem reports (the frontend opens `Event::OpenUrl`)."
+
+[[drop_lines]]
+files = ["crates/engine/src/cmd/help.rs"]
+contains = "cmd!(\"help.discord\""
+
+[[drop_lines]]
+files = ["crates/engine/src/cmd/help.rs"]
+contains = "cmd!(\"help.website\""
+
+[[replace]]
+files = ["crates/engine/src/cmd/help.rs"]
+from = "{display} on GitHub"
+to = "{display} Help Online"
+
+[[replace]]
+files = ["crates/engine/src/cmd/help.rs"]
+mode = "text"
+from = "    open(s, format!(\"{}/blob/main/{page}\", links::GITHUB))"
+to = "    let _ = page; // Freehold: every page is MATA's help\n    open(s, links::APP_PAGE.to_string())"
+
+[[replace]]
+files = ["crates/engine/src/cmd/help.rs"]
+from = "Other ArtCraft Apps"
+to = "Other Apps"
+
+# --- The Help menu. ---
+
+[[drop_lines]]
+files = ["crates/engine/src/menus.rs"]
+contains = "| help.discord"
+
+[[drop_lines]]
+files = ["crates/engine/src/menus.rs"]
+contains = "ArtCraft Website | help.website"
+
+[[drop_lines]]
+files = ["crates/engine/src/menus.rs"]
+contains = " on GitHub | help.github"
+
+[[replace]]
+files = ["crates/engine/src/menus.rs"]
+mode = "text"
+from = "  {display} Home Page | help.appPage"
+to = "  {display} Help Online | help.appPage"
+
+[[replace]]
+files = ["crates/engine/src/cmd/help.rs"]
+from = "{display} Home Page"
+to = "{display} Help Online"
+
+# --- The header's community buttons go; one Help button stays. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "/// Right side: community buttons, appearance and workspaces; `left` is where the tools end."
+to = "/// Right side: the Help button, appearance and workspaces; `left` is where the tools end."
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "/// The Discord pill and the GitHub and website buttons, right to left from `rx`; returns the new `rx`."
+to = "/// The Help button (MATA's help), at `rx`; returns the new `rx`."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "// The pill fits its label (icon, gap, text) with even padding: it was a fixed 104 px with the"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "// text at its left, which left a wide gap on the right (#581)."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let label = p.layout_no_wrap(tr(\"Discord\").to_string(), Tokens::semibold(12.0), Color32::WHITE);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let discord = Rect::from_min_max(pos2(rx - (10.0 + 14.0 + 6.0 + label.size().x + 12.0), cy - 13.0), pos2(rx, cy + 13.0));"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let dresp = ui.interact(discord, egui::Id::unique(\"hdr-discord\"), Sense::click());"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "let dc = Color32::from_rgb(0x58, 0x65, 0xf2);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "p.rect_filled(discord, 13.0, if dresp.hovered() { dc.gamma_multiply(1.2) } else { dc });"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "icons::paint(p, Rect::from_center_size(pos2(discord.min.x + 17.0, cy), vec2(14.0, 14.0)), Icon::Chat, Color32::WHITE);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "p.galley(pos2(discord.min.x + 30.0, cy - label.size().y / 2.0), label, Color32::WHITE);"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "app.auto.add(\"header.discord\", discord,"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "    if dresp.on_hover_text(tr(\"Join the ArtCraft community on Discord\")).clicked() {"
+to = "    {"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "        let _ = app.session.execute(\"help.discord\", json!({}));"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "    rx = discord.min.x - 6.0;"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "        [(\"hdr-github\", Icon::Code, \"{display} on GitHub\", \"help.github\"), (\"hdr-web\", Icon::Globe, \"{display} on getartcraft.com\", \"help.appPage\")]"
+to = "        [(\"hdr-web\", Icon::Globe, \"{display} Help\", \"help.appPage\")]"
+
+# --- The mark: the app's own icon stands in (the ArtCraft mark is a trademark, removed). ---
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "/// The ArtCraft mark as supplied in `docs/brand` (the README's and getartcraft.com's logo; used"
+to = "/// The app's mark: its icon. (Upstream drew the ArtCraft mark here, a trademark removed from this"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "/// unmodified, see `docs/brand/LICENSE-brand.txt`)."
+to = "/// build.)"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "static ARTCRAFT_MARK: &[u8] = include_bytes!(\"../../../docs/brand/artcraft-mark.png\");"
+to = "static APP_MARK: &[u8] = include_bytes!(\"../../../assets/app-icon/effectcraft-1024.png\");"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "/// The ArtCraft mark in `r` (decoded once into a mipmapped texture, so it stays crisp from the"
+to = "/// The app's mark in `r` (decoded once into a mipmapped texture, so it stays crisp from the"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "effectcraft_picture::load_png(ARTCRAFT_MARK)"
+to = "effectcraft_picture::load_png(APP_MARK)"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+from = "artcraft-mark"
+to = "app-mark"
+
+[[forbid]]
+files = ["crates/ui-egui/src/header.rs"]
+contains = "docs/brand/"
+reason = "the ArtCraft marks are trademarks; NOTICE says they were removed from this build"
+
+[[keep]]
+path = "crates/ui-egui/src/header.rs"
+contains = "assets/app-icon/effectcraft-1024.png"
+reason = "the app icon's file name (upstream's MIT OR Apache-2.0 icon, until Freehold's exist)"
+
+# --- About: the credit, and help and problem reports instead of the community links. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "/// The About tab: logo, version, blurb and community links."
+to = "/// The About tab: mark, version, blurb, the credit and the help and problem-report links."
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "    ui.label(tr(\"A clean-room, open-source compositor for motion graphics and visual effects: native on macOS, Windows and Linux, and in the browser. Part of the ArtCraft family of creative apps.\"));"
+to = "    ui.label(tr(\"A clean-room, open-source compositor for motion graphics and visual effects: native on macOS, Windows and Linux, and in the browser.\"));\n    ui.add_space(6.0);\n    ui.label(\"{credit}\");"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "    let links: [(Icon, &str, &str, &'static str); 4] = ["
+to = "    let links: [(Icon, &str, &str, &'static str); 2] = ["
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+contains = "(Icon::Chat, \"Join the ArtCraft Discord\", effectcraft_engine::links::DISCORD, \"help.discord\"),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+contains = "(Icon::Globe, \"ArtCraft website\", effectcraft_engine::links::WEBSITE, \"help.website\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "        (Icon::Sparkle, \"{display} home page\", effectcraft_engine::links::APP_PAGE, \"help.appPage\"),"
+to = "        (Icon::Sparkle, \"{display} Help\", effectcraft_engine::links::APP_PAGE, \"help.appPage\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "        (Icon::Code, \"Source code on GitHub\", effectcraft_engine::links::GITHUB, \"help.github\"),"
+to = "        (Icon::Code, \"Provide Feedback...\", effectcraft_engine::links::ISSUES, \"help.reportIssue\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/dialogs.rs"]
+mode = "text"
+from = "        let discord = c == \"help.discord\";"
+to = "        let discord = false; // Freehold: no community link"
+
+# --- Home: help and problem reports instead of the community links; no other apps offered. ---
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "//! Project, the Home / Templates / Learn pages and, at its foot, the ArtCraft community links."
+to = "//! Project, the Home / Templates / Learn pages and, at its foot, the help and problem-report links."
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "    // Community links at the foot (below the pages when the window is short)."
+to = "    // Help links at the foot (below the pages when the window is short)."
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+contains = "(Icon::Chat, \"Join the ArtCraft Discord\", \"help.discord\"),"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+contains = "(Icon::Globe, \"getartcraft.com\", \"help.website\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "        (Icon::Globe, \"{display} home page\", \"help.appPage\"),"
+to = "        (Icon::Globe, \"{display} Help\", \"help.appPage\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "        (Icon::Code, \"{display} on GitHub\", \"help.github\"),"
+to = "        (Icon::Code, \"Provide Feedback...\", \"help.reportIssue\"),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+from = "Community"
+to = "Help"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "        let discord = cmd == \"help.discord\";"
+to = "        let discord = false; // Freehold: no community link"
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+contains = "tr(\"More ArtCraft apps\")"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "            \"home.help.discord\","
+to = "            \"home.help.reportIssue\","
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "            \"home.help.github\","
+to = "            \"home.help.appPage\","
+
+# A marker's web link in a test: any address does.
+[[replace]]
+files = ["crates/ui-egui/src/panels/markers_ui.rs", "crates/engine/src/tests/markers.rs"]
+from = "https://getartcraft.com"
+to = "https://example.com"
+
+# --- Tests of the links. ---
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "    let r = s.execute(\"help.discord\", json!({})).unwrap();"
+to = "    let r = s.execute(\"help.reportIssue\", json!({})).unwrap();"
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "    assert_eq!(r[\"url\"], \"https://discord.gg/artcraft\");"
+to = "    assert_eq!(r[\"url\"], \"{report_url}\");\n    assert!(s.execute(\"help.discord\", json!({})).is_err(), \"Freehold has no community link\");"
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "    assert!(s.drain_events().iter().any(|e| matches!(e, crate::Event::OpenUrl(u) if u.contains(\"discord\"))));"
+to = "    assert!(s.drain_events().iter().any(|e| matches!(e, crate::Event::OpenUrl(u) if u == \"{report_url}\")));"
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "    assert_eq!(s.execute(\"help.github\", json!({})).unwrap()[\"url\"], \"https://github.com/storytold/effectcraft\");"
+to = "    assert_eq!(s.execute(\"help.github\", json!({})).unwrap()[\"url\"], \"{help_url}\");"
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "/// Every Help ▸ documentation page opens a file that is in the repository (#2696: Expression Reference opened a 404)."
+to = "/// Every Help ▸ documentation page opens MATA's help in Freehold (upstream: a file in its repository, #2696)."
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "        let path = url.strip_prefix(\"https://github.com/storytold/effectcraft/blob/main/\").unwrap_or_else(|| panic!(\"{page:?}: {url}\"));"
+to = "        assert_eq!(url, \"{help_url}\", \"{page:?}\");"
+
+[[drop_lines]]
+files = ["crates/engine/src/tests/session.rs"]
+contains = "assert!(root.join(path).is_file(), \"{page:?} opens {url}, which is not in the repository\");"
+
+[[replace]]
+files = ["crates/engine/src/tests/session.rs"]
+mode = "text"
+from = "    let root = std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"../..\");"
+to = "    // (Freehold: no repository path to check)"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+mode = "text"
+from = "/// #581: the header's Discord pill fits its label with even padding (it was a fixed 104 px with"
+to = "/// Freehold: the header has no community button (upstream's #581 test measured its Discord pill)."
+
+[[drop_lines]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+contains = "/// the text at its left)."
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+mode = "text"
+from = "fn discord_pill_fits_its_label() {"
+to = "fn the_header_has_no_community_button() {"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+mode = "text"
+from = "    let e = h.state().auto.find(\"header.discord\").expect(\"the Discord pill\").clone();"
+to = "    assert!(h.state().auto.find(concat!(\"header.dis\", \"cord\")).is_none(), \"the header has no community button\");\n    assert!(h.state().auto.find(\"header.web\").is_some(), \"the Help button\");"
+
+[[drop_lines]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+contains = "let text = h.ctx.fonts_mut(|f| f.layout_no_wrap(\"Discord\".into()"
+
+[[drop_lines]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+contains = "// Padding 10, the 14 px icon, a 6 px gap, the text, padding 12."
+
+[[drop_lines]]
+files = ["crates/ui-egui/tests/it/ui_panels.rs"]
+contains = "assert!((e.rect[2] - (text + 42.0)).abs() < 0.5, \"{} for a {text} px label\", e.rect[2]);"
+
+# --- The catalogs: Discord, the ArtCraft website and the other apps go in every language. ---
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"help.discord\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"help.website\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Discord\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Join the ArtCraft Discord\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"Join the ArtCraft community on Discord\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"More ArtCraft apps\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = "(\"ArtCraft website\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs", "crates/ui-egui/src/i18n/*.rs"]
+contains = " on getartcraft.com\", "
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"A clean-room, open-source compositor for motion graphics and visual effects: native on macOS, Windows and Linux, and in the browser. Part of the ArtCraft family of creative apps.\","
+to = "        \"A clean-room, open-source compositor for motion graphics and visual effects: native on macOS, Windows and Linux, and in the browser.\","
+
+# The About blurb's translations, without their ArtCraft sentence (generated from the base).
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"モーショングラフィックスとビジュアルエフェクト向けの、クリーンルーム方式で開発されたオープンソースのコンポジットソフトウェアです。macOS、Windows、Linuxでネイティブに動作し、ブラウザーでも使えます。ArtCraftクリエイティブアプリファミリーの一員です。\","
+to = "        \"モーショングラフィックスとビジュアルエフェクト向けの、クリーンルーム方式で開発されたオープンソースのコンポジットソフトウェアです。macOS、Windows、Linuxでネイティブに動作し、ブラウザーでも使えます。\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"一款从零编写、开源的动态图形与视觉效果合成软件：原生支持 macOS、Windows 和 Linux，也可在浏览器中运行。属于 ArtCraft 创意应用家族。\","
+to = "        \"一款从零编写、开源的动态图形与视觉效果合成软件：原生支持 macOS、Windows 和 Linux，也可在浏览器中运行。\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"En clean room-utvecklad kompositör med öppen källkod för rörlig grafik och visuella effekter: inbyggd på macOS, Windows och Linux samt i webbläsaren. Del av ArtCraft-familjen av kreativa program.\","
+to = "        \"En clean room-utvecklad kompositör med öppen källkod för rörlig grafik och visuella effekter: inbyggd på macOS, Windows och Linux samt i webbläsaren.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"一款從零編寫、開源的動態圖形與視覺效果合成軟件：原生支援 macOS、Windows 和 Linux，也可在瀏覽器中執行。屬於 ArtCraft 創意應用家族。\","
+to = "        \"一款從零編寫、開源的動態圖形與視覺效果合成軟件：原生支援 macOS、Windows 和 Linux，也可在瀏覽器中執行。\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"Незалежно розроблена програма з відкритим кодом для компонування анімованої графіки та візуальних ефектів: працює на macOS, Windows і Linux, а також у браузері. Належить до родини творчих програм ArtCraft.\","
+to = "        \"Незалежно розроблена програма з відкритим кодом для компонування анімованої графіки та візуальних ефектів: працює на macOS, Windows і Linux, а також у браузері.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"Um compositor de código aberto, desenvolvido em clean-room, para motion graphics e efeitos visuais: nativo no macOS, Windows e Linux, e no navegador. Parte da família de aplicativos criativos ArtCraft.\","
+to = "        \"Um compositor de código aberto, desenvolvido em clean-room, para motion graphics e efeitos visuais: nativo no macOS, Windows e Linux, e no navegador.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"Kompozytor grafiki ruchomej i efektów wizualnych, open source i tworzony metodą clean-room: natywny w macOS, Windows i Linuksie oraz w przeglądarce. Część rodziny aplikacji twórczych ArtCraft.\","
+to = "        \"Kompozytor grafiki ruchomej i efektów wizualnych, open source i tworzony metodą clean-room: natywny w macOS, Windows i Linuksie oraz w przeglądarce.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"Kompoziční nástroj s otevřeným zdrojovým kódem pro pohyblivou grafiku a vizuální efekty, vyvinutý nezávisle metodou clean-room. Běží nativně na macOS, Windows a Linuxu i v prohlížeči. Patří do rodiny kreativních aplikací ArtCraft.\","
+to = "        \"Kompoziční nástroj s otevřeným zdrojovým kódem pro pohyblivou grafiku a vizuální efekty, vyvinutý nezávisle metodou clean-room. Běží nativně na macOS, Windows a Linuxu i v prohlížeči.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"Un compositor de código abierto y desarrollado en sala limpia para gráficos en movimiento y efectos visuales: nativo en macOS, Windows y Linux, y en el navegador. Forma parte de la familia de aplicaciones creativas ArtCraft.\","
+to = "        \"Un compositor de código abierto y desarrollado en sala limpia para gráficos en movimiento y efectos visuales: nativo en macOS, Windows y Linux, y en el navegador.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"სუფთა ოთახის მეთოდით შექმნილი, ღია კოდის კომპოზიტორი მოძრავი გრაფიკისა და ვიზუალური ეფექტებისთვის: ნატიურად მუშაობს macOS-ზე, Windows-სა და Linux-ზე, ასევე ბრაუზერში. ArtCraft-ის შემოქმედებითი აპების ოჯახის ნაწილი.\","
+to = "        \"სუფთა ოთახის მეთოდით შექმნილი, ღია კოდის კომპოზიტორი მოძრავი გრაფიკისა და ვიზუალური ეფექტებისთვის: ნატიურად მუშაობს macOS-ზე, Windows-სა და Linux-ზე, ასევე ბრაუზერში.\","
+
+[[replace]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+mode = "text"
+from = "        \"Un compositeur open source, développé en salle blanche, pour le motion design et les effets visuels : natif sur macOS, Windows et Linux, ainsi que dans le navigateur. Fait partie de la famille d’applications créatives ArtCraft.\","
+to = "        \"Un compositeur open source, développé en salle blanche, pour le motion design et les effets visuels : natif sur macOS, Windows et Linux, ainsi que dans le navigateur.\","
+
+# =====================================================================================================
+# Not shipped, or not ours: kept as they are.
+# =====================================================================================================
+
+[[keep]]
+path = "**/*.attribution"
+contains = "{old_display}"
+reason = "provenance of files upstream made (fixtures, icons, presets, scripts): their authors are named, as their licences ask"
+
+[[keep]]
+path = "**/*.attribution"
+contains = "ArtCraft"
+reason = "provenance: the tool the file's author drew it in"
+
+[[keep]]
+path = "examples/**"
+reason = "upstream's examples (a plug-in catalog template, After Effects oracle scripts): not built or shipped"
+
+[[keep]]
+path = "apps/effectcraft-web/**"
+contains = "{old_display}"
+reason = "the web build's page texts and comments: no web bundle this round"
+
+[[keep]]
+path = "crates/aep/tests/fixtures/corpus.lock"
+reason = "test data: names the corpus repository the AEP tests fetch, never shipped"
+
+[[keep]]
+path = "crates/model/tests/fixtures/**"
+reason = "test fixtures upstream wrote; not shipped"
+
+[[keep]]
+path = "crates/svg/tests/fixtures/**"
+reason = "test fixtures upstream wrote; not shipped"
+
+[[keep]]
+path = "crates/sam2/NOTICE"
+reason = "the crate's licence notice and its copyright line, which the licences require"
+
+[[keep]]
+path = "packaging/macos/package.sh"
+contains = "storytold/"
+reason = "a comment naming upstream issues (the Keep list allows comments naming upstream issues)"
+
+[[keep]]
+path = "NOTICE"
+contains = "storytold/craft-libs"
+reason = "says where the vendored, patched hayro source came from, as its licence asks"
+
+[[keep]]
+path = "crates/helper-host/src/lib.rs"
+contains = "is_helper_name(\"effectcraft\")"
+reason = "a test: the program's own name is not a helper's"
+
+[[keep]]
+path = "crates/text/src/fonts/tests.rs"
+contains = "effectcraft instance test"
+reason = "a test: a made-up font instance name"
+
+[[keep]]
+path = "crates/engine/src/system/logging.rs"
+contains = "effectcraft"
+reason = "selects log records by module name (effectcraft_*), which stays internal"
+
+[[keep]]
+path = "crates/gpu/src/**"
+contains = "\"effectcraft"
+reason = "wgpu debug labels of internal objects: never shown to a person (the binary guard allows the internal id)"
+
+[[keep]]
+path = "crates/sam2/src/gpu.rs"
+contains = "\"effectcraft sam2\""
+reason = "a wgpu debug label of an internal object"
+
+[[keep]]
+path = "crates/script/src/tests/evalfile.rs"
+contains = "effectcraft"
+reason = "BridgeTalk's application specifier, which scripts address the app by; kept so they keep working"
+
+# --- Display name in shipped text that isn't a Rust string: sample scripts, presets, scripting
+# runtime and shaders (all compiled in), the Blender scene script it writes. ---
+
+[[replace]]
+files = ["crates/engine/scripts/**/*.jsx", "extensions/scriptui-panels/*.jsx", "crates/engine/presets/*.json", "crates/script/src/*.js", "crates/expr/src/*.js", "crates/gpu/src/**/*.wgsl", "crates/sam2/src/**/*.wgsl", "crates/engine/src/cmd/blender_scene.py"]
+mode = "text"
+from = "{old_display}"
+to = "{display}"
+
+# --- ATTRIBUTION's brand paragraph: the marks are gone from this branch. ---
+
+[[replace]]
+files = ["ATTRIBUTION.md"]
+mode = "text"
+from = "The ArtCraft name, wordmark and logos are trademarks of the ArtCraft Team. They are not open source and"
+to = "The ArtCraft name, wordmark and logos, which are trademarks of the ArtCraft Team, were removed from this build."
+
+[[keep]]
+path = "ATTRIBUTION.md"
+contains = "were removed from this build"
+reason = "says the marks were removed, as NOTICE does"
+
+[[toml_set]]
+file = "Cargo.toml"
+path = ["workspace", "package", "repository"]
+value = "{help_url}"
+
+# =====================================================================================================
+# Binaries, not packages (rule 1), and the Windows version resource.
+# =====================================================================================================
+
+[[toml_set]]
+file = "apps/effectcraft-cli/Cargo.toml"
+path = ["bin", "0", "name"]
+value = "{cli_bin}"
+
+[[replace]]
+files = ["apps/effectcraft/build.rs"]
+from = "Copyright (c) 2026 The {display} contributors. MIT OR Apache-2.0."
+to = "{copyright}"
+
+[[replace]]
+files = ["apps/effectcraft/build.rs"]
+mode = "text"
+from = "effectcraft.exe"
+to = "{gui_bin}.exe"
+
+[[replace]]
+files = ["apps/effectcraft/build.rs"]
+mode = "whole"
+from = "effectcraft"
+to = "{gui_bin}"
+
+# --- The app id, the AppImage desktop entry and the folders on disk. Windows and macOS folders were
+# renamed by the common rule; these are the Linux one and the portable one. ---
+
+[[replace]]
+files = ["apps/effectcraft/src/appimage.rs"]
+mode = "whole"
+from = "ai.storyteller.effectcraft"
+to = "{app_id}"
+
+[[replace]]
+files = ["apps/effectcraft/src/appimage.rs"]
+mode = "text"
+from = "e.contains(\"Icon=ai.storyteller.effectcraft\\n\")"
+to = "e.contains(\"Icon={app_id}\\n\")"
+
+[[replace]]
+files = ["apps/effectcraft/src/appimage.rs"]
+mode = "text"
+from = "applications/ai.storyteller.effectcraft.desktop"
+to = "applications/{app_id}.desktop"
+
+[[replace]]
+files = ["apps/effectcraft/src/appimage.rs"]
+mode = "text"
+from = "icons/hicolor/256x256/apps/ai.storyteller.effectcraft.png"
+to = "icons/hicolor/256x256/apps/{app_id}.png"
+
+[[replace]]
+files = ["apps/effectcraft/src/appimage.rs"]
+mode = "text"
+from = "//! from the desktop entry named by its app ID (`ai.storyteller.effectcraft.desktop`). The .deb,"
+to = "//! from the desktop entry named by its app ID (`{app_id}.desktop`). The .deb,"
+
+[[replace]]
+files = ["apps/effectcraft/src/appimage.rs"]
+from = "X-{display}-AppImage=true"
+to = "X-{suite}-Effect-AppImage=true"
+
+[[keep]]
+path = "apps/effectcraft/src/appimage.rs"
+contains = "ai.storyteller.effectcraft.png"
+reason = "the icon's file name in the app's own assets: internal, not shipped as text"
+
+[[replace]]
+files = ["crates/host/src/app_dirs.rs"]
+mode = "text"
+from = ".map(|c| c.join(\"effectcraft\"))"
+to = ".map(|c| c.join(\"{gui_bin}\"))"
+
+[[replace]]
+files = ["crates/host/src/app_dirs.rs"]
+from = "{display}Data"
+to = "{display} Data"
+
+# --- What the program calls itself on the command line and in its log. ---
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs", "apps/effectcraft/tests/args.rs"]
+mode = "text"
+from = "\"effectcraft {}"
+to = "\"{gui_bin} {}"
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs"]
+from = "https://github.com/storytold/effectcraft/issues"
+to = "{report_url}"
+
+# --- MCP: the name it gives, and its resource addresses. ---
+
+[[replace]]
+files = ["crates/automation/src/server.rs", "crates/automation/src/tests.rs", "crates/automation/tests/qa/harness.rs", "apps/effectcraft-cli/tests/it/cli.rs"]
+mode = "whole"
+from = "effectcraft"
+to = "{gui_bin}"
+
+[[replace]]
+files = ["crates/automation/src/**/*.rs", "crates/automation/tests/**/*.rs", "apps/effectcraft-cli/**/*.rs", "crates/engine/src/**/*.rs"]
+from = "effectcraft://"
+to = "{gui_bin}://"
+
+# =====================================================================================================
+# FH-21: an engine reads files from strangers, so its allocator hardens itself. The app doesn't take
+# this: `build-freehold.ps1` builds the CLI in its own cargo call.
+# =====================================================================================================
+
+[[replace]]
+files = ["apps/effectcraft-cli/Cargo.toml"]
+from = "rusty_alloc-api = { workspace = true }"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
+# A test's message about a model mirror.
+[[replace]]
+files = ["crates/segment/src/lib.rs"]
+from = "SAM 2 has no app download until a storytold mirror is available"
+to = "SAM 2 has no app download: models come from Install from File"
+
+[[replace]]
+files = ["apps/effectcraft/Cargo.toml"]
+from = "default-run = \"effectcraft\""
+to = "default-run = \"{gui_bin}\"\nautobins = false"
+
+[[append]]
+path = "apps/effectcraft/Cargo.toml"
+text = """
+[[bin]]
+name = "{gui_bin}"
+path = "src/main.rs"
+"""
+
+# =====================================================================================================
+# FH-21: nothing runs on its own (Tim, 2026-11-14). Expressions, WebAssembly plug-ins and the
+# Plug-in Library's packages, external effect helpers, startup and shutdown scripts and the ScriptUI
+# panels that reopen at start stay off in the app, the command line and the MCP server until a
+# person turns them on: Settings ▸ Scripting & Expressions in the app (each choice in a file of its
+# own in the settings folder), `--allow-expressions`, `--allow-plugins`, `--allow-startup-scripts`
+# for one run of the command line. The switches: `effectcraft_project::freehold::run`
+# (templates/effect-freehold-lib.rs). The test: templates/effect-nothing-runs.rs.
+# =====================================================================================================
+
+[[write]]
+path = "crates/project/src/freehold.rs"
+template = "effect-freehold-lib.rs"
+
+[[replace]]
+files = ["crates/project/src/lib.rs"]
+mode = "text"
+from = "pub mod essential;"
+to = "pub mod essential;\npub mod freehold;"
+
+[[keep]]
+path = "crates/project/src/freehold.rs"
+reason = "Freehold's names module: names the files EffectCraft wrote, which Freehold still reads (each a whole literal the binary guard allows by name)"
+
+# --- Expressions: off means a property keeps its keyframed value, as with no expression engine. ---
+
+[[replace]]
+files = ["crates/expr/src/lib.rs"]
+mode = "text"
+from = "            Some(e) => evaluate(self, ctx, layer, prop, value, &e.text),"
+to = "            // Freehold: off until turned on (FH-21); the property keeps its keyframed value.\n            Some(e) if effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Expressions) => evaluate(self, ctx, layer, prop, value, &e.text),\n            Some(_) => Ok(value.clone()),"
+
+[[replace]]
+files = ["crates/expr/src/lib.rs"]
+mode = "text"
+from = "        let Some(e) = prop.expr.as_ref().filter(|_| prop.has_expression()) else {"
+to = "        let on = effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Expressions);\n        let Some(e) = prop.expr.as_ref().filter(|_| prop.has_expression() && on) else {"
+
+[[replace]]
+files = ["crates/expr/src/lib.rs"]
+mode = "text"
+from = "    let TextSelector { index_total: text_sel, value: selector } = text_selector;"
+to = "    // Freehold: no expression runs while expressions are off (FH-21), and each run is counted.\n    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Expressions) {\n        return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Expressions));\n    }\n    effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Expressions);\n    let TextSelector { index_total: text_sel, value: selector } = text_selector;"
+
+[[forbid]]
+files = ["crates/expr/src/lib.rs"]
+contains = "            Some(e) => evaluate(self, ctx, layer, prop, value, &e.text),"
+reason = "Freehold evaluates expressions only when a person has turned them on (FH-21)"
+
+# --- WebAssembly plug-ins (and through them the Plug-in Library's packages). ---
+
+[[replace]]
+files = ["crates/plugin/src/lib.rs"]
+mode = "text"
+from = "pub fn load_wasm(bytes: &[u8], source: &str) -> Result<&'static EffectSpec, String> {"
+to = "pub fn load_wasm(bytes: &[u8], source: &str) -> Result<&'static EffectSpec, String> {\n    // Freehold: no plug-in loads while plug-ins are off (FH-21).\n    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Plugins) {\n        return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Plugins));\n    }"
+
+[[replace]]
+files = ["crates/plugin/src/lib.rs"]
+mode = "text"
+from = "        let p = wasm::WasmPlugin::new(bytes, source)?;"
+to = "        let p = wasm::WasmPlugin::new(bytes, source)?;\n        effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Plugins);"
+
+[[replace]]
+files = ["crates/plugin/src/lib.rs"]
+mode = "text"
+from = "pub fn preview(bytes: &[u8], width: u32, height: u32, pixels: &[[f32; 4]], times: &[f64]) -> Result<(serde_json::Value, Vec<Vec<[f32; 4]>>), String> {"
+to = "pub fn preview(bytes: &[u8], width: u32, height: u32, pixels: &[[f32; 4]], times: &[f64]) -> Result<(serde_json::Value, Vec<Vec<[f32; 4]>>), String> {\n    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Plugins) {\n        return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Plugins));\n    }"
+
+[[replace]]
+files = ["crates/plugin/Cargo.toml"]
+mode = "text"
+from = "effectcraft-effects = { workspace = true }"
+to = "effectcraft-effects = { workspace = true }\n# Freehold: the switch that keeps plug-ins off until turned on.\neffectcraft-project = { workspace = true }"
+
+# --- External effect helpers: programs, started only while plug-ins are on. ---
+
+[[replace]]
+files = ["crates/helper-host/src/client.rs"]
+mode = "text"
+from = "    fn spawn(&self) -> Result<Conn, String> {"
+to = "    fn spawn(&self) -> Result<Conn, String> {\n        // Freehold: no helper program starts while plug-ins are off (FH-21); each start is counted.\n        if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Plugins) {\n            return Err(effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Plugins));\n        }\n        effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Plugins);"
+
+[[replace]]
+files = ["crates/helper-host/Cargo.toml"]
+mode = "text"
+from = "effectcraft-effects = { workspace = true }"
+to = "effectcraft-effects = { workspace = true }\n# Freehold: the switch that keeps helper programs off until turned on.\neffectcraft-project = { workspace = true }"
+
+# --- Startup and shutdown scripts, and the ScriptUI panels that reopen at start. ---
+
+[[replace]]
+files = ["crates/engine/src/cmd/scripts.rs"]
+mode = "text"
+from = "    Ok(run_folder(s, STARTUP_DIR, false))"
+to = "    crate::freehold_run::scripts_or_refuse(|| run_folder(s, STARTUP_DIR, false))"
+
+[[replace]]
+files = ["crates/engine/src/cmd/scripts.rs"]
+mode = "text"
+from = "    Ok(run_folder(s, SHUTDOWN_DIR, true))"
+to = "    crate::freehold_run::scripts_or_refuse(|| run_folder(s, SHUTDOWN_DIR, true))"
+
+[[replace]]
+files = ["crates/engine/src/cmd/scripts.rs"]
+mode = "text"
+from = "fn restore_panels(s: &mut Session, _: &Value) -> Result<Value> {"
+to = "fn restore_panels(s: &mut Session, _: &Value) -> Result<Value> {\n    // Freehold: panels reopen at start only while startup scripts are on (FH-21).\n    if !effectcraft_project::freehold::run::allowed(effectcraft_project::freehold::run::Switch::Scripts) {\n        return Ok(json!({\"opened\": [], \"failed\": [], \"off\": effectcraft_project::freehold::run::refusal(effectcraft_project::freehold::run::Switch::Scripts)}));\n    }"
+
+[[replace]]
+files = ["crates/engine/src/cmd/scripts.rs"]
+mode = "text"
+from = "    Ok(json!({\"opened\": opened, \"failed\": failed}))"
+to = "    opened.iter().for_each(|_| effectcraft_project::freehold::run::note_ran(effectcraft_project::freehold::run::Switch::Scripts));\n    Ok(json!({\"opened\": opened, \"failed\": failed}))"
+
+# --- Settings ▸ Scripting & Expressions: the three switches, which scripts can't change. ---
+
+[[write]]
+path = "crates/engine/src/freehold_run.rs"
+template = "effect-run-prefs.rs"
+
+[[append]]
+path = "crates/engine/src/freehold_run.rs"
+text = """
+/// Startup or shutdown scripts: run while the switch is on (each script run is counted),
+/// otherwise nothing runs and the result says why.
+pub(crate) fn scripts_or_refuse(run: impl FnOnce() -> serde_json::Value) -> crate::Result<serde_json::Value> {
+    if !run::allowed(Switch::Scripts) {
+        return Ok(serde_json::json!({"ran": [], "waiting": [], "failed": [], "off": run::refusal(Switch::Scripts)}));
+    }
+    let out = run();
+    out["ran"].as_array().into_iter().flatten().for_each(|_| run::note_ran(Switch::Scripts));
+    Ok(out)
+}
+"""
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "mod footage;"
+to = "mod footage;\nmod freehold_run;"
+
+[[replace]]
+files = ["crates/engine/src/settings/prefs/sections.rs"]
+mode = "text"
+from = "    enable_js_debugger: bool = false,"
+to = "    enable_js_debugger: bool = false,\n    // Freehold (FH-21): what runs on its own, off until a person turns it on (crate::freehold_run).\n    run_expressions: bool = false,\n    load_plugins: bool = false,\n    run_startup_scripts: bool = false,"
+
+[[replace]]
+files = ["crates/engine/src/settings/prefs/sections.rs"]
+mode = "text"
+from = "            && self.enable_js_debugger == other.enable_js_debugger"
+to = "            && self.enable_js_debugger == other.enable_js_debugger\n            && self.run_expressions == other.run_expressions\n            && self.load_plugins == other.load_plugins\n            && self.run_startup_scripts == other.run_startup_scripts"
+
+[[replace]]
+files = ["crates/engine/src/settings/prefs/sections.rs"]
+mode = "text"
+from = "        self.enable_js_debugger = from.enable_js_debugger;"
+to = "        self.enable_js_debugger = from.enable_js_debugger;\n        self.run_expressions = from.run_expressions;\n        self.load_plugins = from.load_plugins;\n        self.run_startup_scripts = from.run_startup_scripts;"
+
+[[replace]]
+files = ["crates/engine/src/settings/prefs/dialog.rs"]
+mode = "text"
+from = "                s(\"scripting.enableJsDebugger\", \"Enable JavaScript Debugger\", B, false),"
+to = "                s(\"scripting.enableJsDebugger\", \"Enable JavaScript Debugger\", B, false),\n                Section(\"What Runs on Its Own\"),\n                s(\"scripting.runExpressions\", \"Run expressions in projects\", B, true),\n                s(\"scripting.loadPlugins\", \"Load effect plug-ins and effect helpers\", B, true),\n                s(\"scripting.runStartupScripts\", \"Run startup scripts and reopen script panels at start\", B, true),\n                Note(\"Off until you turn them on: a project or a plug-in folder can hold code. Plug-ins and startup scripts take effect at the next start.\"),"
+
+[[replace]]
+files = ["crates/engine/src/cmd/settings.rs"]
+mode = "text"
+from = "    s.prefs = next;"
+to = "    crate::freehold_run::sync_choices(&s.prefs, &next);\n    s.prefs = next;"
+
+[[replace]]
+files = ["crates/engine/src/settings/session_settings.rs"]
+mode = "text"
+from = "        crate::commands::scripts::load_script_settings(self);"
+to = "        crate::commands::scripts::load_script_settings(self);\n        crate::freehold_run::reflect(&mut self.prefs);"
+
+# --- The programs start with everything off. ---
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs"]
+mode = "text"
+from = "fn main() -> eframe::Result {"
+to = "fn main() -> eframe::Result {\n    // Freehold (FH-21): expressions, plug-ins and startup scripts off until a person turns them on;\n    // the person's choices are read from the settings folder below.\n    effectcraft_engine::project::freehold::run::start_with_everything_off();"
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs"]
+mode = "text"
+from = "            if let Some(dir) = effectcraft_host::config_dir() {"
+to = "            if let Some(dir) = effectcraft_host::config_dir() {\n                effectcraft_engine::project::freehold::run::remember_choices_in(dir.clone());"
+
+[[replace]]
+files = ["apps/effectcraft-cli/src/main.rs"]
+mode = "text"
+from = "    if matches!(raw.first().map(String::as_str), Some(\"--version\" | \"-V\" | \"version\")) {"
+to = "    // Freehold (FH-21): expressions, plug-ins and startup scripts off unless this run's flags turn\n    // them on (--allow-expressions, --allow-plugins, --allow-startup-scripts).\n    let mut raw = raw;\n    effectcraft_engine::project::freehold::run::start_with_everything_off();\n    effectcraft_engine::project::freehold::run::take_flags(&mut raw);\n    if matches!(raw.first().map(String::as_str), Some(\"--version\" | \"-V\" | \"version\")) {"
+
+[[forbid]]
+files = ["apps/effectcraft/src/main.rs", "apps/effectcraft-cli/src/main.rs"]
+contains = "run::turn_on_for_this_run("
+reason = "a Freehold program never turns a switch on by itself (FH-21)"
+
+[[replace]]
+files = ["apps/effectcraft-cli/src/main.rs"]
+mode = "text"
+from = "options: --project F.ecproj | --demo | --empty   --save | --save-as F   --bridge PORT   --json   --gpu"
+to = "options: --project F.ecproj | --demo | --empty   --save | --save-as F   --bridge PORT   --json   --gpu\n         --allow-expressions | --allow-plugins | --allow-startup-scripts   turn on for this run (off by default)"
+
+# =====================================================================================================
+# Names in Effect's own files (Tim, 2026-11-07, -08 and -14): Freehold writes the Freehold names
+# and still reads EffectCraft's, so a file EffectCraft saved keeps opening. A file changes name
+# only when a person saves it.
+#   .ecproj -> .free-effect            .ecprojx -> .free-effect-xml (root EffectCraftProject -> FreeholdEffectProject)
+#   .ectemplate -> .free-effect-templatez (a ZIP; entry project.ecproj -> project.free-effect)
+#   .ecpreset -> .free-effect-preset (key effectcraftAnimationPreset -> freehold-effect.animationPreset)
+#   effectcraft-template -> freehold-effect.template; written only: effectcraft-shortcuts ->
+#   freehold-effect.shortcuts, effectcraftGuides -> freehold-effect.guides, MCP _meta
+#   effectcraftAutoSave -> freehold-effect.autoSave; AEP profile "Rec.709 Gamma 2.4 (EffectCraft)"
+#   still recognised.
+# The old names live in one module, `effectcraft_project::freehold` (templates/effect-freehold-lib.rs),
+# and every old-name read asks `reads_old(<old name>)`: `FH_PROOF_OFF=<old name>` in a debug build turns
+# that one read off, which is how each read-old rule is proved. templates/effect-freehold-names.rs is
+# the test. Site rules come first (they read the old names through the module); the blanket renames
+# of the extensions follow.
+# =====================================================================================================
+
+# --- Where an old name is still read. ---
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs"]
+mode = "text"
+from = "        .is_some_and(|ext| ext.eq_ignore_ascii_case(\"ecproj\") || ext.eq_ignore_ascii_case(\"ecprojx\"))"
+to = "        .is_some_and(effectcraft_engine::project::freehold::is_project_ext)"
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs", "apps/effectcraft/src/sheet_dialogs.rs"]
+mode = "text"
+from = ".add_filter(\"{display} Project\", &[\"ecproj\", \"ecprojx\"])"
+to = ".add_filter(\"{display} Project\", &effectcraft_engine::project::freehold::project_open_extensions())"
+
+[[replace]]
+files = ["crates/engine/src/cmd/import_project.rs"]
+mode = "text"
+from = "    lower.ends_with(\".ecproj\") || lower.ends_with(\".ecprojx\")"
+to = "    effectcraft_project::freehold::is_project_name(&lower)"
+
+[[replace]]
+files = ["crates/engine/src/interchange/xml_project.rs"]
+mode = "text"
+from = "    p.ends_with(\".ecprojx\") || p.ends_with(\".xml\")"
+to = "    effectcraft_project::freehold::is_xml_name(&p) || p.ends_with(\".xml\")"
+
+[[replace]]
+files = ["crates/engine/src/interchange/xml_project.rs"]
+mode = "text"
+from = "const ROOT: &str = \"{display}Project\";"
+to = "const ROOT: &str = effectcraft_project::freehold::XML_ROOT;"
+
+[[replace]]
+files = ["crates/engine/src/interchange/xml_project.rs"]
+mode = "text"
+from = "    t.starts_with(\"<?xml\") || t.starts_with(&format!(\"<{ROOT}\"))"
+to = "    t.starts_with(\"<?xml\") || effectcraft_project::freehold::starts_like_xml_project(t)"
+
+[[replace]]
+files = ["crates/engine/src/interchange/xml_project.rs"]
+mode = "text"
+from = "    if root != ROOT {"
+to = "    if !effectcraft_project::freehold::is_xml_root(&root) {"
+
+[[replace]]
+files = ["crates/engine/src/interchange/xml_project.rs"]
+mode = "text"
+from = "    p.close(ROOT)?;"
+to = "    p.close(&root)?;"
+
+[[replace]]
+files = ["crates/project/src/render_queue.rs"]
+mode = "text"
+from = "const PROJECT_EXTENSIONS: [&str; 2] = [\"ecproj\", \"ecprojx\"];"
+to = "const PROJECT_EXTENSIONS: [&str; 4] = [crate::freehold::PROJECT_EXTENSION, crate::freehold::XML_EXTENSION, crate::freehold::OLD_PROJECT_EXTENSION, crate::freehold::OLD_XML_EXTENSION];"
+
+[[replace]]
+files = ["crates/engine/src/cmd/watch_folder.rs"]
+mode = "text"
+from = "            } else if p.extension().is_some_and(|x| x.eq_ignore_ascii_case(\"ecproj\")) && !status_path(&p).exists() {"
+to = "            } else if p.extension().and_then(|x| x.to_str()).is_some_and(effectcraft_project::freehold::is_json_project_ext) && !status_path(&p).exists() {"
+
+[[replace]]
+files = ["crates/engine/src/footage/media_browser.rs"]
+mode = "text"
+from = "    } else if matches!(e, \"ecproj\" | \"ectemplate\" | \"json5\") {"
+to = "    } else if effectcraft_project::freehold::is_json_project_ext(e) || effectcraft_project::freehold::is_template_ext(e) || e == \"json5\" {"
+
+[[replace]]
+files = ["crates/ui-egui/src/prefs_live.rs"]
+mode = "text"
+from = "        l.ends_with(\".ecproj\") || l.ends_with(\".ecprojx\")"
+to = "        effectcraft_project::freehold::is_project_name(&l)"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/effects_presets.rs"]
+mode = "text"
+from = "        .filter(|p| p.extension().is_some_and(|x| x.eq_ignore_ascii_case(\"ecpreset\")))"
+to = "        .filter(|p| p.extension().and_then(|x| x.to_str()).is_some_and(effectcraft_project::freehold::is_preset_ext))"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = "Ask::Import(&[\"aep\", \"aepx\", \"ecproj\", \"ecprojx\"])"
+to = "Ask::Import(&[\"aep\", \"aepx\", effectcraft_project::freehold::PROJECT_EXTENSION, effectcraft_project::freehold::XML_EXTENSION, effectcraft_project::freehold::OLD_PROJECT_EXTENSION, effectcraft_project::freehold::OLD_XML_EXTENSION])"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = "Ask::Open(&[\"ecpreset\", \"json\"])"
+to = "Ask::Open(&[effectcraft_project::freehold::PRESET_EXTENSION, effectcraft_project::freehold::OLD_PRESET_EXTENSION, \"json\"])"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = "\"file.importProject\" => (\"path\", Ask::Open(&[\"ecproj\", \"ecprojx\"])),"
+to = "\"file.importProject\" => (\"path\", Ask::Open(&[effectcraft_project::freehold::PROJECT_EXTENSION, effectcraft_project::freehold::XML_EXTENSION, effectcraft_project::freehold::OLD_PROJECT_EXTENSION, effectcraft_project::freehold::OLD_XML_EXTENSION])),"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = ".is_some_and(|e| e.eq_ignore_ascii_case(\"ecprojx\"));"
+to = ".and_then(|e| e.to_str()).is_some_and(effectcraft_project::freehold::is_xml_ext);"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = "\"essential.importTemplate\" => (\"path\", Ask::Open(&[\"ectemplate\"])),"
+to = "\"essential.importTemplate\" => (\"path\", Ask::Open(&[effectcraft_project::freehold::TEMPLATE_EXTENSION, effectcraft_project::freehold::OLD_TEMPLATE_EXTENSION])),"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/home.rs"]
+mode = "text"
+from = "        Some(\"ecproj\") => \"{display} project\","
+to = "        Some(e) if effectcraft_project::freehold::is_json_project_ext(e) => \"{display} project\","
+
+[[replace]]
+files = ["apps/effectcraft-cli/src/main.rs"]
+mode = "text"
+from = "a.pos.iter().position(|x| x.ends_with(\".ecproj\"))"
+to = "a.pos.iter().position(|x| effectcraft_engine::project::freehold::is_project_name(x))"
+
+[[replace]]
+files = ["crates/aep/src/import/settings.rs"]
+mode = "text"
+from = "        \"Rec.709 Gamma 2.4\" | \"Rec.709 Gamma 2.4 ({display})\" => Some(ColorSpace::Rec709),"
+to = "        \"Rec.709 Gamma 2.4\" | \"Rec.709 Gamma 2.4 ({display})\" => Some(ColorSpace::Rec709),\n        // Freehold: the name EffectCraft's exporter wrote, still recognised.\n        n if effectcraft_project::freehold::is_old_aep_profile(n) => Some(ColorSpace::Rec709),"
+
+# Templates: the format id and the project entry inside.
+[[replace]]
+files = ["crates/engine/src/cmd/essential.rs"]
+mode = "text"
+from = "pub const TEMPLATE_FORMAT: &str = \"effectcraft-template\";"
+to = "pub const TEMPLATE_FORMAT: &str = effectcraft_project::freehold::TEMPLATE_FORMAT;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/essential.rs"]
+mode = "text"
+from = "    if manifest.get(\"format\").and_then(Value::as_str) != Some(TEMPLATE_FORMAT) {"
+to = "    if !manifest.get(\"format\").and_then(Value::as_str).is_some_and(|f| effectcraft_project::freehold::is_format(f, TEMPLATE_FORMAT)) {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/essential.rs"]
+mode = "text"
+from = "    let text = String::from_utf8(get(\"project.ecproj\").ok_or(\"template has no project.ecproj\")?).map_err(|e| e.to_string())?;"
+to = "    let entry = entries.iter().find(|(k, _)| effectcraft_project::freehold::is_template_project_entry(k)).map(|(_, v)| v.clone());\n    let text = String::from_utf8(entry.ok_or(\"the template has no project\")?).map_err(|e| e.to_string())?;"
+
+# Animation presets: the key.
+[[replace]]
+files = ["crates/engine/src/cmd/animation.rs"]
+mode = "text"
+from = "pub const PRESET_TAG: &str = \"effectcraftAnimationPreset\";"
+to = "pub const PRESET_TAG: &str = effectcraft_project::freehold::PRESET_KEY;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/animation.rs"]
+mode = "text"
+from = "    if doc.get(PRESET_TAG).is_none() {"
+to = "    let tag = effectcraft_project::freehold::get_old_or_new(&doc, PRESET_TAG, effectcraft_project::freehold::OLD_PRESET_KEY).cloned();\n    if tag.is_none() {"
+
+[[replace]]
+files = ["crates/engine/src/cmd/animation.rs"]
+mode = "text"
+from = "    if doc[PRESET_TAG].as_u64().unwrap_or(1) < RELATIVE_EFFECT_KEYS"
+to = "    if tag.as_ref().and_then(Value::as_u64).unwrap_or(1) < RELATIVE_EFFECT_KEYS"
+
+# Written only.
+[[replace]]
+files = ["crates/engine/src/settings/shortcuts.rs"]
+from = "effectcraft-shortcuts"
+to = "freehold-effect.shortcuts"
+
+[[replace]]
+files = ["crates/engine/src/cmd/view.rs"]
+mode = "text"
+from = "    let doc = json!({\"effectcraftGuides\": 1, \"width\": comp.width, \"height\": comp.height, \"guides\": comp.guides});"
+to = "    let doc = json!({\"freehold-effect.guides\": 1, \"width\": comp.width, \"height\": comp.height, \"guides\": comp.guides});"
+
+[[replace]]
+files = ["crates/automation/src/server.rs", "crates/automation/src/tests.rs", "apps/effectcraft-cli/tests/it/cli.rs"]
+from = "effectcraftAutoSave"
+to = "freehold-effect.autoSave"
+
+# --- Save on a project EffectCraft saved: Freehold writes it beside, under the Freehold extension,
+# and leaves the old file as it was (unless that name is taken). Save As writes the name chosen. ---
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "    let path = str_p(p, \"path\").map(str::to_string).or_else(|| s.path.clone()).ok_or_else(|| bad(\"file.save\", \"no path: use file.saveAs {path}\"))?;"
+to = "    let path = str_p(p, \"path\").map(str::to_string).or_else(|| s.path.clone()).ok_or_else(|| bad(\"file.save\", \"no path: use file.saveAs {path}\"))?;\n    // Freehold: a project an EffectCraft build saved is saved beside it under Freehold's extension.\n    let path = match effectcraft_project::freehold::renamed_project_path(&path).filter(|n| str_p(p, \"path\").is_none() && !s.file_ops().is_file(std::path::Path::new(n))) {\n        Some(renamed) => {\n            s.toast(format!(\"Saved as {renamed}: the project file it was opened from is left as it was\"));\n            renamed\n        }\n        None => path,\n    };"
+
+# --- The blanket renames: every mention of the old extensions in code, tests, docs and
+# translations, the longest first. ---
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = ".ecprojx"
+to = ".free-effect-xml"
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = "\"ecprojx\""
+to = "\"free-effect-xml\""
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = ".ECPROJX"
+to = ".FREE-EFFECT-XML"
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = ".ecproj"
+to = ".free-effect"
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = "\"ecproj\""
+to = "\"free-effect\""
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = ".ectemplate"
+to = ".free-effect-templatez"
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = "\"ectemplate\""
+to = "\"free-effect-templatez\""
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = ".ecpreset"
+to = ".free-effect-preset"
+
+[[replace]]
+files = ["crates/**", "apps/**", "xtask/**", "extensions/**", "examples/**"]
+skip = ["crates/engine/src/tests/fixtures/**"]
+mode = "text"
+from = "\"ecpreset\""
+to = "\"free-effect-preset\""
+
+
+# =====================================================================================================
+# FH-21: no downloads (Tim, 2026-11-14: MATA delivers pinned models). Removed: the Roto Brush model
+# download (MobileSAM, raw.githubusercontent.com/ChaoningZhang), the face landmarker download
+# (storage.googleapis.com/mediapipe-models; SAM 2.1 already had no app download upstream), and the
+# Plug-in Library's community catalog and plug-ins (raw.githubusercontent.com/storytold/effectcraft-plugins,
+# GitHub release assets). Install from File stays, with its SHA-256 check; the library takes a local
+# catalog file (file://) only. The system `curl` is never started: a forbid keeps it out.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/segment/src/lib.rs"]
+mode = "text"
+from = "    url: \"https://raw.githubusercontent.com/ChaoningZhang/MobileSAM/master/weights/mobile_sam.pt\","
+to = "    url: \"\", // Freehold: no app download (FH-21); Install from File"
+
+[[replace]]
+files = ["crates/segment/src/lib.rs"]
+mode = "text"
+from = "    url: \"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task\","
+to = "    url: \"\", // Freehold: no app download (FH-21); Install from File"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "Command::new(\"curl\")"
+reason = "Freehold downloads nothing (FH-21): MATA delivers models, and Install from File checks them"
+
+# The model download command: every model answers "Install from File" (upstream's own answer for a
+# model without an app download); the code that started curl is gone.
+[[replace]]
+files = ["crates/engine/src/analysis/models.rs"]
+mode = "text"
+from = "        let out = std::process::Command::new(\"curl\")"
+to = "        let out = std::process::Command::new(crate::freehold_run::NO_DOWNLOADER)"
+
+[[replace]]
+files = ["crates/engine/src/analysis/models.rs"]
+mode = "text"
+from = "//! Downloads use the system's `curl` (shipped with Windows 10+, macOS and most Linux systems),"
+to = "//! Freehold downloads nothing (FH-21): every model is installed from a file (MATA delivers them)."
+
+[[replace]]
+files = ["crates/engine/src/analysis/models.rs"]
+mode = "text"
+from = "            \"{id, wait?} — the official weights, verified (desktop; uses the system curl)\","
+to = "            \"{id, wait?} — not in this build: models are installed from a file (Install from File)\","
+
+[[replace]]
+files = ["crates/engine/src/analysis/models.rs"]
+mode = "text"
+from = "            \"{id, wait?} — the official model, verified (desktop; uses the system curl)\","
+to = "            \"{id, wait?} — not in this build: models are installed from a file (Install from File)\","
+
+# The Plug-in Library: no community catalog, no https download.
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "pub const CATALOG_URL: &str = \"https://raw.githubusercontent.com/storytold/effectcraft-plugins/main/index.json\";"
+to = "pub const CATALOG_URL: &str = \"\"; // Freehold: no community catalog (FH-21); a local catalog file only"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "fn source(url: &str, catalog: Option<&str>) -> std::result::Result<Source, String> {"
+to = "fn source(url: &str, catalog: Option<&str>) -> std::result::Result<Source, String> {\n    // Freehold downloads nothing (FH-21): a local catalog (file://) and the files it names only.\n    if !url.starts_with(\"file://\") {\n        return Err(format!(\"`{url}`: {display} downloads nothing; give a local catalog file (file://)\"));\n    }"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "            let out = std::process::Command::new(\"curl\")"
+to = "            let out = std::process::Command::new(crate::freehold_run::NO_DOWNLOADER)"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "    let url = str_p(p, \"catalog\").unwrap_or(CATALOG_URL).to_string();"
+to = "    let url = str_p(p, \"catalog\").unwrap_or(CATALOG_URL).to_string();\n    if url.is_empty() {\n        return Err(bad(c, \"{display} has no community catalog: give a local catalog file (`catalog`: file://…)\"));\n    }"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "//! * Downloads use the system's `curl`, as trained models do ([`crate::models`]), so no"
+to = "//! * Freehold downloads nothing (FH-21): the library reads a local catalog file and the local"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "//!   networking code is linked into EffectCraft. Only `https://` URLs on GitHub's hosts are"
+to = "//!   files it names. (Upstream fetched `https://` URLs on GitHub's hosts with the system curl;"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "//!   fetched, and a download whose redirects end anywhere else is refused; a local catalog (`file://`, for plug-in authors testing their entry) may also name"
+to = "//!   that path is never reached here.) A local catalog (`file://`, for plug-in authors testing their entry) may name"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "        assert!(matches!(source(\"https://github.com/a/b/releases/download/v1/x.wasm\", Some(CATALOG_URL)), Ok(Source::Https(_))));"
+to = "        // Freehold: nothing is downloaded, from GitHub either (FH-21).\n        assert!(source(\"https://github.com/a/b/releases/download/v1/x.wasm\", Some(CATALOG_URL)).is_err());"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "        assert!(matches!(source(\"https://GitHub.com/a\", Some(CATALOG_URL)), Ok(Source::Https(_))));"
+to = "        assert!(source(\"https://GitHub.com/a\", Some(CATALOG_URL)).is_err());"
+
+[[append]]
+path = "crates/engine/src/freehold_run.rs"
+text = """
+/// No program: what upstream's download code would start (the system `curl`), never reached in
+/// Freehold, which downloads nothing (FH-21); starting it fails if it ever were.
+pub(crate) const NO_DOWNLOADER: &str = "";
+"""
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/settings.rs"]
+from = "Test catalog: {} (Refresh returns to the community catalog)"
+to = "Local catalog: {}"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/settings.rs"]
+from = "Nothing is downloaded until you fetch the catalog."
+to = "Nothing is downloaded: give a local catalog file."
+
+# --- Tests and keeps from the earlier loops. ---
+
+[[keep]]
+path = "crates/engine/src/tests/session.rs"
+contains = "\"help.discord\", json!({})).is_err()"
+reason = "a Freehold test: the removed community command answers an error"
+
+[[keep]]
+path = "crates/script/src/tests/evalfile.rs"
+reason = "BridgeTalk's application specifier (`effectcraft`), which scripts address the app by; kept so they keep working"
+
+[[replace]]
+files = ["crates/engine/src/interchange/xml_project.rs"]
+mode = "text"
+from = "EffectCraftProject"
+to = "FreeholdEffectProject"
+
+[[replace]]
+files = ["crates/engine/src/tests/m145.rs"]
+mode = "text"
+from = "text.contains(\"<{display}Project\")"
+to = "text.contains(\"<FreeholdEffectProject\")"
+
+# The one project EffectCraft saved in upstream's fixtures keeps its name (it proves old files open).
+[[replace]]
+files = ["crates/engine/src/tests/roto.rs"]
+mode = "text"
+from = "fixtures/object-matte-0.22.free-effect"
+to = "fixtures/object-matte-0.22.ecproj"
+
+[[keep]]
+path = "crates/engine/src/tests/fixtures/**"
+reason = "a project EffectCraft 0.22.0 saved, kept as it is: it proves old files open"
+
+[[replace]]
+files = ["crates/engine/src/tests/essential.rs"]
+mode = "text"
+from = "    assert_eq!(info[\"format\"], \"effectcraft-template\");"
+to = "    assert_eq!(info[\"format\"], \"freehold-effect.template\");"
+
+# --- The tests. ---
+
+[[write]]
+path = "crates/engine/tests/freehold_names.rs"
+template = "effect-freehold-names.rs"
+
+[[write]]
+path = "crates/host/tests/freehold_nothing_runs.rs"
+template = "effect-nothing-runs.rs"
+
+[[keep]]
+path = "crates/engine/tests/freehold_names.rs"
+reason = "the names test: writes files as EffectCraft wrote them, to prove they still open"
+
+[[keep]]
+path = "crates/host/tests/freehold_nothing_runs.rs"
+reason = "the nothing-runs test: a file named like an external helper program"
+
+[[keep]]
+path = "crates/engine/src/tests/roto.rs"
+contains = "object-matte-0.22.ecproj"
+reason = "the fixture EffectCraft saved, by its own name"
+
+[[append]]
+path = "crates/aep/src/import/settings.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    /// An AEP EffectCraft exported names its working profile after EffectCraft: still recognised.
+    #[test]
+    fn the_profile_effectcraft_named_is_still_rec709() {
+        assert_eq!(super::color_space("Rec.709 Gamma 2.4 (EffectCraft)"), Some(super::ColorSpace::Rec709));
+        assert_eq!(super::color_space("Rec.709 Gamma 2.4 (Freehold Effect)"), Some(super::ColorSpace::Rec709));
+    }
+}
+"""
+
+[[keep]]
+path = "crates/aep/src/import/settings.rs"
+contains = "Rec.709 Gamma 2.4 (EffectCraft)"
+reason = "a test: the profile name EffectCraft's AEP export wrote, still recognised"
+
+# =====================================================================================================
+# FH-21: the control channel. Upstream Effect has no token at all (a real finding): anything on the
+# machine could drive the app over 127.0.0.1:<port> once it was started with `--control`. A web page's
+# POST was already refused (its HTTP request line isn't a JSON request). Same handshake as Freehold
+# Grid, Sound and Deck (templates/effect-control-auth.rs, from Deck's): the first line of every
+# connection must be `{"method":"auth","params":{"token":…}}` with the secret the app made at start
+# (256 random bits, written to a file only this user can read, or EFFECTCRAFT_CONTROL_TOKEN). The
+# shared code is in the engine, which both the app and the CLI's `--bridge` client link.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/control_auth.rs"
+template = "effect-control-auth.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod cmd;"
+to = "pub mod cmd;\npub mod control_auth;"
+
+[[replace]]
+files = ["apps/effectcraft/Cargo.toml"]
+mode = "text"
+from = "effectcraft-engine = { workspace = true }"
+to = "effectcraft-engine = { workspace = true }\n# Freehold: the control channel's token (256 bits from the operating system).\ngetrandom = \"0.3\""
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "use effectcraft_ui_egui::ControlRequest;"
+to = "use effectcraft_engine::control_auth;\nuse effectcraft_ui_egui::ControlRequest;"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "pub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"
+to = "/// The secret of this run (Freehold): the one given in the token variable, else 256 random bits from\n/// the operating system, written to a file only this user can read.\nfn make_token(port: u16) -> std::io::Result<String> {\n    let chosen = std::env::var(control_auth::TOKEN_ENV).ok().map(|t| t.trim().to_string()).filter(|t| !t.is_empty());\n    if let Some(token) = chosen {\n        if token.len() < control_auth::MIN_TOKEN_LEN {\n            return Err(std::io::Error::other(format!(\"{} must have at least {} characters\", control_auth::TOKEN_ENV, control_auth::MIN_TOKEN_LEN)));\n        }\n        return Ok(token);\n    }\n    let mut bytes = [0u8; 32];\n    getrandom::fill(&mut bytes).map_err(|e| std::io::Error::other(format!(\"no random numbers for the control token: {e}\")))?;\n    let token = control_auth::hex(&bytes);\n    let path = control_auth::write_token_file(port, &token)?;\n    log::info!(\"the control token is in {}\", path.display());\n    Ok(token)\n}\n\npub fn start(port: u16, ctx: egui::Context) -> Receiver<ControlRequest> {"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "    std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+to = "    let token: Arc<str> = match make_token(listener.local_addr().map_or(port, |a| a.port())) {\n        Ok(t) => t.into(),\n        Err(e) => {\n            log::error!(\"control server not started, as it has no token: {e}\");\n            return rx;\n        }\n    };\n    std::thread::spawn(move || accept_loop_with(listener, tx, ctx, Some(token)));"
+
+[[forbid]]
+files = ["apps/effectcraft/src/control_server.rs"]
+contains = "    std::thread::spawn(move || accept_loop(listener, tx, ctx));"
+reason = "the app's control server must check the token on every connection"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "fn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {"
+to = "#[cfg(test)]\nfn accept_loop(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context) {\n    accept_loop_with(listener, tx, ctx, None)\n}\n\n/// [`accept_loop`], with every connection's first line checked against `token` (Freehold). `None` is\n/// only ever upstream's tests, which aren't about the handshake.\nfn accept_loop_with(listener: TcpListener, tx: Sender<ControlRequest>, ctx: egui::Context, token: Option<Arc<str>>) {"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "        let ctx = ctx.clone();"
+to = "        let ctx = ctx.clone();\n        let token = token.clone();"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "            serve(stream, &tx, &ctx);"
+to = "            serve(stream, &tx, &ctx, token.as_deref());"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "fn serve(stream: TcpStream, tx: &Sender<ControlRequest>, ctx: &egui::Context) {"
+to = "fn serve(stream: TcpStream, tx: &Sender<ControlRequest>, ctx: &egui::Context, token: Option<&str>) {"
+
+[[replace]]
+files = ["apps/effectcraft/src/control_server.rs"]
+mode = "text"
+from = "    serve_lines(read, stream, |method, params| {"
+to = "    // Freehold: the first line must be the handshake, and is read short; the long lines are for\n    // after it. Anything else (an HTTP request line, a stray request, nothing) is refused the same way.\n    let mut reader = BufReader::new(read);\n    let mut stream = stream;\n    if let Some(token) = token {\n        let mut first = Vec::new();\n        let answer = match read_bounded_line(&mut reader, &mut first, control_auth::MAX_AUTH_LINE) {\n            Ok(true) => control_auth::check_first_line(&String::from_utf8_lossy(&first), token),\n            _ => Err(json!({\"ok\": false, \"error\": \"authentication required\"})),\n        };\n        let authenticated = answer.is_ok();\n        let _ = writeln!(stream, \"{}\", answer.unwrap_or_else(|refused| refused)).and_then(|()| stream.flush());\n        if !authenticated {\n            return;\n        }\n    }\n    serve_lines(reader, stream, |method, params| {"
+
+[[append]]
+path = "apps/effectcraft/src/control_server.rs"
+text = """
+#[cfg(test)]
+mod freehold_tests {
+    use super::*;
+
+    /// The whole server with a real token, and a stand-in UI that counts what reaches it.
+    fn serve_locked() -> (std::net::SocketAddr, Arc<AtomicUsize>) {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let addr = listener.local_addr().unwrap();
+        let (tx, rx) = channel::<ControlRequest>();
+        std::thread::spawn(move || accept_loop_with(listener, tx, egui::Context::default(), Some(Arc::from("the right token, long enough"))));
+        let reached = Arc::new(AtomicUsize::new(0));
+        let count = Arc::clone(&reached);
+        std::thread::spawn(move || {
+            for req in rx {
+                count.fetch_add(1, Ordering::SeqCst);
+                let _ = req.reply.send(json!({"ok": true, "result": req.method}));
+            }
+        });
+        (addr, reached)
+    }
+
+    /// Sends `lines`; returns each reply line until the server closes or stops answering.
+    fn talk(addr: std::net::SocketAddr, lines: &str) -> Vec<String> {
+        let mut c = TcpStream::connect(addr).unwrap();
+        c.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        c.write_all(lines.as_bytes()).unwrap();
+        c.shutdown(std::net::Shutdown::Write).unwrap();
+        BufReader::new(c).lines().map_while(Result::ok).collect()
+    }
+
+    #[test]
+    fn only_the_right_token_reaches_the_app() {
+        let (addr, reached) = serve_locked();
+        let ping = "{\\"id\\":1,\\"method\\":\\"ui.inspect\\"}\\n";
+        for (what, first) in [
+            ("no token", String::new()),
+            ("wrong token", "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"wrong\\"}}\\n".to_string()),
+            ("a web page's POST", "POST / HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\nContent-Type: text/plain\\r\\n\\r\\n".to_string()),
+        ] {
+            let replies = talk(addr, &format!("{first}{ping}"));
+            assert_eq!(replies.len(), 1, "{what}: {replies:?}");
+            assert!(replies[0].contains("authentication required"), "{what}: {replies:?}");
+            assert_eq!(reached.load(Ordering::SeqCst), 0, "{what} reached the app");
+        }
+        let right = "{\\"id\\":0,\\"method\\":\\"auth\\",\\"params\\":{\\"token\\":\\"the right token, long enough\\"}}\\n";
+        let replies = talk(addr, &format!("{right}{ping}"));
+        assert!(replies[0].contains("\\"authenticated\\":true"), "{replies:?}");
+        assert!(replies[1].contains("ui.inspect"), "{replies:?}");
+        assert_eq!(reached.load(Ordering::SeqCst), 1, "the same request gets through with the right token");
+    }
+}
+"""
+
+# The client: the CLI's `--bridge PORT` (and `mcp` through it) sends the handshake when it knows a
+# token (EFFECTCRAFT_CONTROL_TOKEN, or the file the app wrote for that port).
+[[replace]]
+files = ["crates/automation/src/bridge.rs"]
+mode = "text"
+from = "        let r = s.try_clone().map_err(|e| Error::Bridge(e.to_string()))?;"
+to = "        let r = s.try_clone().map_err(|e| Error::Bridge(e.to_string()))?;\n        let mut reader = BufReader::new(r);\n        let mut s = s;\n        // Freehold: the control channel's handshake, when a token is known for this address (only on\n        // this machine: the address is loopback). Without one, the app refuses the first request.\n        if let Ok(token) = effectcraft_engine::control_auth::client_token(&self.addr) {\n            writeln!(s, \"{}\", effectcraft_engine::control_auth::auth_line(0, &token)).and_then(|()| s.flush()).map_err(|e| Error::Bridge(e.to_string()))?;\n            let mut reply = String::new();\n            reader.read_line(&mut reply).map_err(|e| Error::Bridge(e.to_string()))?;\n            let v: Value = serde_json::from_str(reply.trim()).unwrap_or(Value::Null);\n            if v.get(\"ok\").and_then(Value::as_bool) != Some(true) {\n                return Err(Error::Bridge(format!(\"the app refused the control token: {}\", v.get(\"error\").and_then(Value::as_str).unwrap_or(\"authentication required\"))));\n            }\n        }"
+
+[[replace]]
+files = ["crates/automation/src/bridge.rs"]
+mode = "text"
+from = "        Ok((BufReader::new(r), s))"
+to = "        Ok((reader, s))"
+
+# =====================================================================================================
+# FH-21: cargo deny and cargo audit. Upstream Effect has no config for either.
+# =====================================================================================================
+
+[[write]]
+path = "deny.toml"
+template = "effect-deny.toml"
+
+[[write]]
+path = ".cargo/audit.toml"
+template = "effect-audit.toml"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = ".extract("
+reason = "deny.toml ignores zip 7's extract advisories because nothing in Effect calls extract"
+
+[[lock_update]]
+name = "rustix@1.1.5"
+version = "1.1.6"
+
+[[lock_update]]
+name = "async-executor"
+version = "1.14.1"
+
+[[lock_update]]
+name = "clipboard-win"
+version = "5.4.3"
+
+# --- The log file's name and the Linux cache folders, which a person sees on disk; what the program
+# calls itself in its error messages. ---
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs", "apps/effectcraft/src/crash_report.rs"]
+from = "effectcraft.log"
+to = "{gui_bin}.log"
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs", "apps/effectcraft/src/crash_report.rs"]
+from = "effectcraft.{n}.log"
+to = "{gui_bin}.{n}.log"
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs", "apps/effectcraft/src/crash_report.rs"]
+from = "effectcraft.1.log"
+to = "{gui_bin}.1.log"
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs", "apps/effectcraft/src/crash_report.rs"]
+from = "effectcraft.2.log"
+to = "{gui_bin}.2.log"
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs", "apps/effectcraft/src/crash_report.rs"]
+from = "effectcraft.3.log"
+to = "{gui_bin}.3.log"
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs", "apps/effectcraft/src/main.rs"]
+mode = "text"
+from = "Logs/effectcraft.log"
+to = "Logs/{gui_bin}.log"
+
+[[replace]]
+files = ["crates/engine/src/system/logging.rs"]
+mode = "text"
+from = "/// a fresh `effectcraft.log` there"
+to = "/// a fresh `{gui_bin}.log` there"
+
+[[replace]]
+files = ["crates/render/src/disk_cache.rs"]
+from = "effectcraft/disk-cache"
+to = "{gui_bin}/disk-cache"
+
+[[replace]]
+files = ["crates/render/src/disk_cache.rs"]
+from = "effectcraft-disk-cache"
+to = "{gui_bin}-disk-cache"
+
+[[replace]]
+files = ["crates/host/src/app_dirs.rs"]
+from = "home/.config/effectcraft"
+to = "home/.config/{gui_bin}"
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs", "apps/effectcraft/tests/args.rs"]
+mode = "text"
+from = "\"effectcraft: {"
+to = "\"{gui_bin}: {"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "fn community_buttons(app: &mut EffectcraftApp, ui: &mut egui::Ui, p: &egui::Painter, mut rx: f32, cy: f32) -> f32 {"
+to = "fn community_buttons(app: &mut EffectcraftApp, ui: &mut egui::Ui, _p: &egui::Painter, mut rx: f32, cy: f32) -> f32 {"
+
+[[replace]]
+files = ["crates/ui-egui/src/header.rs"]
+mode = "text"
+from = "use crate::icons::{self, Icon};"
+to = "use crate::icons::Icon;"
+
+# --- Fixes from the first full test run of the layer. ---
+
+# The Help menu keeps the home-page item; the GitHub command stays for scripts, out of the menus.
+[[replace]]
+files = ["crates/engine/src/cmd/help.rs"]
+mode = "text"
+from = "cmd!(\"help.github\", \"{display} Help Online\", [\"Help\"],"
+to = "cmd!(\"help.github\", \"{display} Help Online\", [],"
+
+# The commands' catalog rows whose English label changed (the label shows in English) and the
+# interface rows nothing asks for any more.
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs"]
+contains = "(\"help.appPage\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n.rs"]
+contains = "(\"help.github\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+contains = "(\"Community\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+contains = " home page\", "
+
+[[drop_lines]]
+files = ["crates/ui-egui/src/i18n/ui.rs"]
+contains = " on GitHub\", "
+
+
+# README and docs/effects.md are not upstream's on this branch (README is Freehold's; docs are left
+# as upstream wrote them).
+[[replace]]
+files = ["crates/effects/src/catalog.rs"]
+mode = "text"
+from = "    fn readme_effect_counts_are_current() {"
+to = "    #[ignore = \"Freehold: README.md is Freehold's own, without upstream's effect counts\"]\n    fn readme_effect_counts_are_current() {"
+
+[[replace]]
+files = ["crates/effects/src/catalog.rs"]
+mode = "text"
+from = "    fn effects_doc_is_current() {"
+to = "    #[ignore = \"Freehold: docs/** stay as upstream wrote them; the effect names in the registry follow the display name\"]\n    fn effects_doc_is_current() {"
+
+# No model has an app download in Freehold.
+[[replace]]
+files = ["crates/engine/src/tests/models.rs"]
+mode = "text"
+from = "        assert!(m[\"url\"].as_str().unwrap().starts_with(\"https://\") && !m[\"authors\"].as_str().unwrap().is_empty());"
+to = "        // Freehold: no model is downloaded (FH-21); its source page is still named.\n        assert!(m[\"url\"].as_str().unwrap().is_empty() && !m[\"authors\"].as_str().unwrap().is_empty());"
+
+# A font test's names: a PostScript name has no space, and the full name follows the family.
+[[replace]]
+files = ["crates/text/src/fonts/tests.rs", "crates/engine/src/tests/text_edit.rs"]
+mode = "text"
+from = "Freehold EffectInstanceTest"
+to = "FreeholdEffectInstanceTest"
+
+[[replace]]
+files = ["crates/text/src/fonts/tests.rs", "crates/engine/src/tests/text_edit.rs"]
+mode = "text"
+from = "Freehold EffectNamedInstanceTest"
+to = "FreeholdEffectNamedInstanceTest"
+
+[[replace]]
+files = ["crates/text/src/fonts/tests.rs"]
+mode = "text"
+from = "\"effectcraft instance test extra bold\""
+to = "\"freehold effect instance test extra bold\""
+
+# The Plug-in Library refuses an https:// package before its checksum is looked at.
+[[replace]]
+files = ["crates/host/tests/it/library.rs"]
+mode = "text"
+from = "    assert!(e.contains(\"isn't on GitHub\"), \"{e}\");"
+to = "    assert!(e.contains(\"downloads nothing\"), \"{e}\");"
+
+# Scripts: a template's extension has hyphens.
+[[replace]]
+files = ["crates/script/src/prelude.js"]
+mode = "text"
+from = "if (!/\\.[A-Za-z0-9]+$/.test(f)) f += \".free-effect-templatez\";"
+to = "if (!/\\.[A-Za-z0-9-]+$/.test(f)) f += \".free-effect-templatez\";"
+
+# Save dialogs name the XML copy's extension.
+[[replace]]
+files = ["crates/ui-egui/src/menus/tests.rs"]
+mode = "text"
+from = "[ecprojx]"
+to = "[free-effect-xml]"
+
+# The web build: a name typed with EffectCraft's extension gets Freehold's (no web bundle this round).
+[[replace]]
+files = ["apps/effectcraft-web/src/store.rs"]
+mode = "text"
+from = "    assert_eq!(typed_save_name(\"Intro.free-effect\", t(\"Intro.ECPROJ\")).as_deref(), Some(\"Intro.ECPROJ\"));"
+to = "    assert_eq!(typed_save_name(\"Intro.free-effect\", t(\"Intro.FREE-EFFECT\")).as_deref(), Some(\"Intro.FREE-EFFECT\"));"
+
+# FilmCraft from the tagged Freehold Film build: its H.264 encoder note says Freehold Film, and its
+# LATM channel count predates the house fix (Freehold Film -2).
+[[replace]]
+files = ["crates/export/tests/it/movie_bytes.rs"]
+mode = "text"
+from = "    assert_eq!((data.len(), fnv1a(&data)), (102_453, 17_947_305_395_172_937_290), \"H.264 MP4\");"
+to = "    // Freehold: the tagged Freehold Film build's encoder note names Freehold Film (same length).\n    assert_eq!((data.len(), fnv1a(&data)), (102_453, 6_759_947_883_742_737_414), \"H.264 MP4\");"
+
+[[replace]]
+files = ["crates/media/tests/it/aac_layout.rs"]
+mode = "text"
+from = "fn mpeg_aac_mixes_by_the_stream_played() {"
+to = "#[ignore = \"Freehold: the tagged Freehold Film build counts 7.1 LATM as 7 channels; fixed on Film's house branch (3d8c9dfe), in Freehold Film -2\"]\nfn mpeg_aac_mixes_by_the_stream_played() {"
+
+[[replace]]
+files = ["crates/host/tests/it/library.rs"]
+mode = "text"
+from = "json!({\"catalog\": \"https://example.com/index.json\"})).unwrap_err().to_string().contains(\"isn't on GitHub\"));"
+to = "json!({\"catalog\": \"https://example.com/index.json\"})).unwrap_err().to_string().contains(\"downloads nothing\"));"

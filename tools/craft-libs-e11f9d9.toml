@@ -1,0 +1,7 @@
+# The revision EffectCraft v0.24.1 pins for craft-ui, craft-docpath, craft-pdf, craft-quit,
+# craft-i18n, craft-fonts-build and the vendored hayro-syntax and hayro-jbig2. Effect's updater
+# (craft-update) comes from `craft-libs-6e03f65`, which carries the shared hand patch, and nothing
+# Effect links from this branch reaches the network, so this branch has no hand patch.
+[repo]
+library = true
+base = "e11f9d9aebea5f6b8e74643c1ea1ed172ba5f545"
