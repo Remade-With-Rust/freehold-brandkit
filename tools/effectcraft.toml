@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "15985b26"
+base = "ffad00cd"
 
 # Measured versions in the house build. Upstream's v0.24.1 lockfile has serde_json 1.0.154, which
 # silently disables the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases than
@@ -2015,3 +2015,27 @@ files = ["crates/host/tests/it/library.rs"]
 mode = "text"
 from = "json!({\"catalog\": \"https://example.com/index.json\"})).unwrap_err().to_string().contains(\"isn't on GitHub\"));"
 to = "json!({\"catalog\": \"https://example.com/index.json\"})).unwrap_err().to_string().contains(\"downloads nothing\"));"
+
+# =====================================================================================================
+# The updater's identity (as Photo): craft-update knows this program by Freehold's id, name and
+# developer, so a release file MATA names for it matches, and nothing says EffectCraft.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "    ..craft_update::suite::EFFECTCRAFT"
+to = "    id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::EFFECTCRAFT"
+
+# =====================================================================================================
+# Old names the binary carries to read files EffectCraft wrote: each a whole literal, once, in
+# crates/project/src/freehold.rs (lowercase `effectcraft…` names are internal and allowed anyway).
+# =====================================================================================================
+
+[[binary_allow]]
+text = "EffectCraftProject"
+reason = "read-old: the root element of an XML project EffectCraft wrote (.ecprojx), read only; Freehold writes FreeholdEffectProject"
+
+[[binary_allow]]
+text = "Rec.709 Gamma 2.4 (EffectCraft)"
+reason = "read-old: the working-space name After Effects shows for the ICC profile EffectCraft's AEP exporter wrote, read only (AEP import maps it to Rec.709); Freehold writes \"Rec.709 Gamma 2.4 (Freehold Effect)\""
