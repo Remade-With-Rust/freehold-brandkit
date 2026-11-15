@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "ffad00cd"
+base = "a9b07b1a"
 
 # Measured versions in the house build. Upstream's v0.24.1 lockfile has serde_json 1.0.154, which
 # silently disables the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases than
@@ -52,7 +52,7 @@ version = "0.1.2"
 
 [[lock_pin]]
 name = "rusty_flac"
-version = "0.2.2"
+version = "0.5.1"
 
 [[lock_pin]]
 name = "rusty-opus"
@@ -64,27 +64,27 @@ version = "0.4.3"
 
 # =====================================================================================================
 # Where FilmCraft and craft-libs come from. FilmCraft: the tagged Freehold Film build
-# (freehold-film-v0.20.1-1), so Film's brand rules come with it and upstream's brand doesn't come back.
-# craft-libs: every crate from a Freehold branch beside this worktree.
+# (freehold-film-v0.20.1-2 = f4810e21, on Film's house 93def604), so Film's brand rules come with it
+# and upstream's brand doesn't come back. craft-libs: every crate from a Freehold branch beside this
+# worktree.
 #
-# Known gap until Freehold Film -2: the house branch takes Film's house 3d8c9dfe, which counts LATM
-# AAC channels from the configuration table (7.1 LATM in MPEG-TS keeps its right surround); the tag
-# e637dcbf predates that fix, so this build drops the 8th channel of 7.1 LATM AAC. When Film -2 is
-# tagged, the one-line fix is the `to` rev below (and the house branch's `from` rev, if it moved).
-# A house rev isn't used here: it would bring FilmCraft's own names back into exported files.
+# The house branch takes Film's house 93def604; the rule below rewrites that rev to the tag's commit.
+# When Film moves again, change both revs (`from` = the house branch's, `to` = the new tag's) and the
+# forbid after them. A house rev isn't used here: it would bring FilmCraft's own names back into
+# exported files.
 # =====================================================================================================
 
 [[replace]]
 files = ["Cargo.toml"]
 mode = "text"
 from = "# Remade With Rust: FilmCraft's house branch (Remade-With-Rust/freehold-film, house/remade-with-rust),"
-to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-1 = e637dcbf),\n# Film's house branch with its Freehold brand layer,"
+to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-2 = f4810e21),\n# Film's house branch with its Freehold brand layer,"
 
 [[replace]]
 files = ["Cargo.toml"]
 mode = "text"
-from = "rev = \"3d8c9dfec7e24ab2b684d05783e4d541b4d36231\" }"
-to = "rev = \"e637dcbf7d46bf34bd8c7f293f7b130207e72b18\" }"
+from = "rev = \"93def604de7c674713362732439b933c766fe189\" }"
+to = "rev = \"f4810e21a4c0ed2bc7dd1fe507da1917ec911252\" }"
 
 # The vendored hayro crates are patched in for crates.io's: take them from the Freehold branch too.
 [[replace]]
@@ -101,7 +101,7 @@ to = "hayro-jbig2 = { path = \"../craft-libs-e11f9d9/vendor/hayro-jbig2\", versi
 
 [[forbid]]
 files = ["Cargo.toml"]
-contains = "3d8c9dfec7e24ab2b684d05783e4d541b4d36231"
+contains = "93def604de7c674713362732439b933c766fe189"
 reason = "the Freehold build takes FilmCraft from the tagged Freehold Film build, whose brand rules came with it, not from the house branch"
 
 [[append]]
@@ -1996,19 +1996,12 @@ mode = "text"
 from = "    assert_eq!(typed_save_name(\"Intro.free-effect\", t(\"Intro.ECPROJ\")).as_deref(), Some(\"Intro.ECPROJ\"));"
 to = "    assert_eq!(typed_save_name(\"Intro.free-effect\", t(\"Intro.FREE-EFFECT\")).as_deref(), Some(\"Intro.FREE-EFFECT\"));"
 
-# FilmCraft from the tagged Freehold Film build: its H.264 encoder note says Freehold Film, and its
-# LATM channel count predates the house fix (Freehold Film -2).
+# FilmCraft from the tagged Freehold Film build: its H.264 encoder note says Freehold Film.
 [[replace]]
 files = ["crates/export/tests/it/movie_bytes.rs"]
 mode = "text"
 from = "    assert_eq!((data.len(), fnv1a(&data)), (102_453, 17_947_305_395_172_937_290), \"H.264 MP4\");"
 to = "    // Freehold: the tagged Freehold Film build's encoder note names Freehold Film (same length).\n    assert_eq!((data.len(), fnv1a(&data)), (102_453, 6_759_947_883_742_737_414), \"H.264 MP4\");"
-
-[[replace]]
-files = ["crates/media/tests/it/aac_layout.rs"]
-mode = "text"
-from = "fn mpeg_aac_mixes_by_the_stream_played() {"
-to = "#[ignore = \"Freehold: the tagged Freehold Film build counts 7.1 LATM as 7 channels; fixed on Film's house branch (3d8c9dfe), in Freehold Film -2\"]\nfn mpeg_aac_mixes_by_the_stream_played() {"
 
 [[replace]]
 files = ["crates/host/tests/it/library.rs"]
