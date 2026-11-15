@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "19b43863e9be8da1a9b98a739e3833abcf4c0a82"
+base = "93def604de7c674713362732439b933c766fe189"
 
 # Measured versions in the house build. Upstream's v0.20.1 lockfile moved serde_json to 1.0.154,
 # which silently disabled the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases
@@ -49,6 +49,20 @@ version = "0.1.2"
 [[lock_pin]]
 name = "rff-format-ogg"
 version = "0.4.3"
+
+# Film -2: FLAC encode and decode on rusty_flac 0.5.1, rusty-opus 1.1.1, rusty_gif as measured (the
+# GIF still path through read_into_buffer).
+[[lock_pin]]
+name = "rusty_flac"
+version = "0.5.1"
+
+[[lock_pin]]
+name = "rusty-opus"
+version = "1.1.1"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
 
 # =====================================================================================================
 # Not shipped, or not ours: kept as they are.
@@ -484,6 +498,11 @@ files = ["crates/ui-egui/src/lib.rs"]
 mode = "text"
 from = "    ..craft_update::suite::FILMCRAFT"
 to = "    id: \"{gui_bin}\",\n    name: \"{display}\",\n    developer: \"{company}\",\n    ..craft_update::suite::FILMCRAFT"
+
+# FH-21: a test holds the updater's identity (Film -1 had none; Effect's first build missed it).
+[[write]]
+path = "crates/ui-egui/tests/freehold_updater.rs"
+template = "film-updater-identity.rs"
 
 [[keep]]
 path = "crates/ui-egui/src/lib.rs"
