@@ -243,3 +243,20 @@ fn no_new_name_carries_the_old_one() {
     assert_eq!(filmcraft_project::gtemplate::TEMPLATE_FORMAT, "freehold-film.graphicsTemplate");
     assert_eq!(filmcraft_project::gtemplate::TEMPLATE_EXTENSION, "free-film-template");
 }
+
+/// A project FilmCraft saved with its software renderer chosen opens on Freehold's software renderer.
+#[test]
+fn a_project_filmcraft_wrote_keeps_its_renderer() {
+    let dir = temp("renderer");
+    let mut s = demo(&dir);
+    let fresh = dir.join("fresh.free-film");
+    s.execute("file.saveAs", json!({"path": ps(&fresh)})).unwrap();
+    let mut v: Value = serde_json::from_slice(&as_filmcraft_wrote(&fresh, OLD_PROJECT_ID)).unwrap();
+    v["project"]["settings"]["renderer"] = json!(concat!("Film", "Craft Software Only (CPU)"));
+    let old_path = dir.join(format!("cpu.{OLD_PROJECT_EXT}"));
+    std::fs::write(&old_path, serde_json::to_vec(&v).unwrap()).unwrap();
+    let mut t = Session::default();
+    t.execute("file.open", json!({"path": ps(&old_path)})).unwrap();
+    assert_eq!(t.project.settings.renderer, filmcraft_engine::project_tools::RENDERER_SOFTWARE);
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -15,6 +15,7 @@
 //! | Keyboard shortcuts file | `filmcraft-keyboard-shortcuts` | `freehold-film-keyboard-shortcuts` |
 //! | OTIO metadata dictionary | `filmcraft` | `freehold-film` |
 //! | FCP 7 XML effect id prefix | `filmcraft:` | `freehold-film:` |
+//! | Project renderer setting | `FilmCraft GPU Acceleration (wgpu)`, `FilmCraft Software Only (CPU)` | `Freehold Film …` |
 //!
 //! **Read-old proof.** Each old-name read asks [`reads_old`] with its own name (the old name
 //! itself). In a debug build, `FH_PROOF_OFF=<name>[,<name>…]` turns that read off, so the names
@@ -41,14 +42,11 @@ const FORMAT_IDS: [(&str, &str); 6] = [
     ("freehold-film-keyboard-shortcuts", concat!("film", "craft-keyboard-shortcuts")),
 ];
 
-/// The old app's display name, put together at run time, for the names it wrote into AAF and OMF
-/// files (`<name> Effect`, `<name>:SCLP:ClipName`). Built, not spelled out, so the binary carries
-/// no copy of it for the binary guard to find.
-pub fn old_display_name() -> String {
-    let mut name = String::from(concat!("film", "craft"));
-    name[..1].make_ascii_uppercase();
-    name[4..5].make_ascii_uppercase();
-    name
+/// An old name as a whole string, kept whole in the binary (`black_box` stops the compiler from
+/// splitting a comparison with it into pieces), so the binary guard sees exactly the names that are
+/// read, each allowed by name in `tools/filmcraft.toml`.
+pub fn old_name(name: &'static str) -> &'static str {
+    std::hint::black_box(name)
 }
 
 /// Whether the read of the old name `name` is on: always, except in a debug build whose
@@ -111,6 +109,21 @@ pub fn renamed_project_path(path: &str) -> Option<String> {
     has_extension(path, OLD_PROJECT_EXTENSION).then(|| Path::new(path).with_extension(PROJECT_EXTENSION).to_string_lossy().into_owned())
 }
 
+/// A project's renderer as FilmCraft named it (`FilmCraft GPU Acceleration (wgpu)`, `FilmCraft
+/// Software Only (CPU)`) becomes Freehold's name for the same renderer, so a project FilmCraft
+/// saved keeps the renderer it chose. Applied to every project read. Other values are kept.
+pub fn read_old_settings(settings: &mut crate::ProjectSettings) {
+    let renderers = [
+        (old_name(concat!("Film", "Craft GPU Acceleration (wgpu)")), "Freehold Film GPU Acceleration (wgpu)"),
+        (old_name(concat!("Film", "Craft Software Only (CPU)")), "Freehold Film Software Only (CPU)"),
+    ];
+    for (old, new) in renderers {
+        if settings.renderer == old && reads_old("renderer") {
+            settings.renderer = new.into();
+        }
+    }
+}
+
 /// `path` without its project extension, old or new (`a/cut.fcproj` → `a/cut`).
 pub fn strip_project_extension(path: &str) -> &str {
     for ext in [PROJECT_EXTENSION, OLD_PROJECT_EXTENSION] {
@@ -152,6 +165,11 @@ mod tests {
             assert!(!new.contains(concat!("film", "craft")));
         }
         assert!(!is_format("something.else", "freehold-film.project"));
-        assert_eq!(old_display_name(), concat!("Film", "Craft"));
+        let mut st = crate::ProjectSettings { renderer: concat!("Film", "Craft Software Only (CPU)").into(), ..Default::default() };
+        read_old_settings(&mut st);
+        assert_eq!(st.renderer, "Freehold Film Software Only (CPU)");
+        let mut st = crate::ProjectSettings { renderer: "Something else".into(), ..Default::default() };
+        read_old_settings(&mut st);
+        assert_eq!(st.renderer, "Something else");
     }
 }
