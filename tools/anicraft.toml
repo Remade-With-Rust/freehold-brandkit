@@ -1,9 +1,11 @@
-remove_paths = ["src/packaging_tests.rs"]
+remove_paths = ["src/packaging_tests.rs", "tests/flatpak_updates.rs"]
 
-# Freehold Ani: the brand layer on AniCraft's house branch (v0.2.0 + house swaps).
+# Freehold Ani: the brand layer on AniCraft's house branch (v0.2.1 + house swaps).
 # Names come from brand.toml ([tools.anicraft], placeholders until Tim confirms them).
-# AniCraft links no craft-libs crate and has no updater and no network control server: its JSON-lines
-# channel and MCP server are stdio only (crates/cli).
+# AniCraft links one craft-libs crate, craft-update (Help > Check for Updates, new in v0.2.1), taken from
+# the Freehold branch craft-libs-b72cb4d (below). It has no network control server: its JSON-lines
+# channel and MCP server are stdio only (crates/cli). Video export runs no program (house: Remade With
+# Rust encoders).
 
 [repo]
 base = "house/remade-with-rust"
@@ -24,9 +26,66 @@ version = "2.2.7"
 name = "rusty_jpeg"
 version = "0.4.7"
 
+# The house swaps, at the versions measured (Freehold Film -2 and Effect -2's pins; the video crates at
+# the versions the house export was tested with).
 [[lock_pin]]
 name = "rff-core"
 version = "0.4.3"
+
+[[lock_pin]]
+name = "rff-format-ogg"
+version = "0.4.3"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rusty_mp3"
+version = "1.0.5"
+
+[[lock_pin]]
+name = "rusty_vorbis"
+version = "0.1.2"
+
+[[lock_pin]]
+name = "rusty_aac"
+version = "2.0.1"
+
+[[lock_pin]]
+name = "rusty-opus"
+version = "1.1.1"
+
+[[lock_pin]]
+name = "rusty_h264"
+version = "0.17.2"
+
+[[lock_pin]]
+name = "rusty_vp9"
+version = "0.2.1"
+
+[[lock_pin]]
+name = "rff-format-mp4"
+version = "0.5.0"
+
+[[lock_pin]]
+name = "rff-format-mkv"
+version = "0.5.0"
+
+# craft-update (the only craft-libs crate Ani links) from a Freehold branch beside this worktree.
+# v0.2.1 pins craft-libs 6ac2a6a; crates/update and the workspace manifest are byte-identical from
+# 6e03f65 through 6ac2a6a to b72cb4d, so Film's branch serves it, with the shared hand patch (updates come
+# only from the release MATA names in FREEHOLD_APPROVED_RELEASE).
+[[append]]
+path = "Cargo.toml"
+text = """
+[patch."https://github.com/storytold/craft-libs"]
+craft-update = { path = "../craft-libs-b72cb4d/crates/update" }
+"""
 
 # Upstream's own records and tools: not shipped.
 [[keep]]
@@ -146,37 +205,139 @@ mode = "text"
 from = "assert_eq!(init[\"result\"][\"serverInfo\"][\"name\"], \"anicraft\");"
 to = "assert_eq!(init[\"result\"][\"serverInfo\"][\"name\"], \"{gui_bin}\");"
 
+# FH-21: an engine reads files from strangers, so the CLI's allocator hardens itself. The app doesn't
+# take this: build-freehold.ps1 builds the CLI in its own cargo call.
+[[replace]]
+files = ["crates/cli/Cargo.toml"]
+mode = "text"
+from = "rusty_alloc-api.workspace = true"
+to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
+
 # =====================================================================================================
-# FH-21: video export runs ffmpeg, the person's own (ANICRAFT_FFMPEG or the PATH). Upstream also takes the
-# program from the command's `ffmpeg` parameter, so anything that can send a command (an agent over MCP, a
-# batch script) could start any program on the machine. Freehold refuses the parameter.
+# FH-21: the updater (v0.2.1's Help > Check for Updates). Its seam is craft-libs-b72cb4d's (above): no
+# check, no thread, no connection unless FREEHOLD_APPROVED_RELEASE names a release MATA approved. Its
+# identity is Freehold Ani's (Photo's rule: id, name, developer), held by a test; upstream's launcher is
+# MATA here.
 # =====================================================================================================
 
 [[replace]]
-files = ["crates/engine/src/cmds_file.rs"]
+files = ["src/updates.rs"]
 mode = "text"
-from = "    if let Some(x) = opt_str(p, \"ffmpeg\")?.filter(|x| !x.trim().is_empty()) {"
-to = "    if opt_str(p, \"ffmpeg\")?.is_some_and(|x| !x.trim().is_empty()) {"
+from = "pub const APP: App = App::new(\"anicraft\", \"{display}\", \"Animation\", \"storytold/anicraft\");"
+to = "pub const APP: App = App { developer: \"{company}\", ..App::new(\"{gui_bin}\", \"{display}\", \"Animation\", \"freehold/{gui_bin}\") };"
 
 [[replace]]
-files = ["crates/engine/src/cmds_file.rs"]
+files = ["src/updates.rs"]
+from = "ArtCraft Launcher"
+to = "MATA"
+
+[[write]]
+path = "src/freehold_updater_tests.rs"
+template = "ani-updater-identity.rs"
+
+[[replace]]
+files = ["src/main.rs"]
 mode = "text"
-from = "        return Ok(x.into());"
-to = "        return Err(EngineError::Param(\"{display} runs only the ffmpeg named by ANICRAFT_FFMPEG or found on the PATH: the 'ffmpeg' parameter is refused\".into()));"
+from = "mod architecture_tests;"
+to = "mod architecture_tests;\n#[cfg(all(test, not(target_arch = \"wasm32\")))]\nmod freehold_updater_tests;"
+
+# =====================================================================================================
+# FH-21: upstream's video export ran the person's ffmpeg, and its `ffmpeg` parameter let any caller name
+# the program to start. The house branch encodes video itself (crates/engine/src/video.rs) and refuses the
+# parameter; these guards keep any program from being started by an export.
+# =====================================================================================================
+
+[[forbid]]
+files = ["crates/engine/src/cmds_file.rs", "crates/engine/src/video.rs", "crates/engine/src/cmds_sound.rs"]
+contains = "Command::new"
+reason = "video and sound export start no other program"
 
 [[forbid]]
 files = ["crates/engine/src/cmds_file.rs"]
-contains = "opt_str(p, \"ffmpeg\")?.filter("
-reason = "a command must not choose the program video export starts"
+contains = "ANICRAFT_FFMPEG"
+reason = "no ffmpeg is looked for: video is encoded in process"
 
 # =====================================================================================================
-# FH-21: plug-ins run code (WebAssembly in wasmi, fuel-limited; frame scripts run from keyframes while the
-# movie plays). Upstream loads every installed plug-in at start. Freehold Ani starts with plug-ins off until
-# a person turns them on in the Plug-ins window; the choice is kept in its own file beside the preferences
-# (`plug-ins-allowed.txt`, only the word `on` turns them on), which only that window writes. The command line
-# loads plug-ins only when the person starting it names a folder (`--plugins`, or ANICRAFT_PLUGINS), as
-# upstream does.
+# FH-21: plug-ins run code (WebAssembly in wasmi, fuel-limited; loading one already runs its
+# ac_abi_version and ac_manifest; frame-script plug-ins run from keyframes in Test Movie). Upstream loads
+# every installed plug-in at start. Freehold Ani: one process-wide switch in the engine
+# (crates/engine/src/freehold.rs, templates/ani-freehold-plugins.rs), off when either program starts.
+#   - The app turns it on from the Plug-ins window's choice (`plug-ins-allowed.txt` beside the
+#     preferences, only the word `on`, written only by that window), or ANICRAFT_PLUGINS set by whoever
+#     starts it.
+#   - The command line turns it on only when the person starting it names a folder (--plugins,
+#     ANICRAFT_PLUGINS), as upstream loaded plug-ins only then.
+#   - Off: plugin.run and plugin.reload are refused, frame-script plug-ins don't run, and plugin.install
+#     only checks the file and copies it into the plug-ins folder, where it waits.
+#   - From an agent channel (MCP, `serve`), nothing loads even when on: plugin.install copies (that is
+#     how the MCP connector installs a plug-in; the command line's folder is the app's own plug-ins
+#     folder unless --plugins names one), plugin.reload is refused.
+# Nothing is pre-installed: upstream ships plug-in sources only (examples/plugins), never a built one.
+# templates/ani-plugins-off.rs counts module loads and runs, off and on.
 # =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/freehold.rs"
+template = "ani-freehold-plugins.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod vfs;"
+to = "pub mod freehold;\npub mod vfs;"
+
+[[replace]]
+files = ["crates/engine/src/cmds_plugin.rs"]
+mode = "text"
+from = "    let inst = s.plugins.install_file(&path).map_err(plugin_err)?;"
+to = "    if crate::freehold::loading_allowed().is_err() {\n        return crate::freehold::install_without_loading(s, p);\n    }\n    let inst = s.plugins.install_file(&path).map_err(plugin_err)?;"
+
+[[replace]]
+files = ["crates/engine/src/cmds_plugin.rs"]
+mode = "text"
+from = "    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in “{id}” is installed (see plugin.list)\")))?;"
+to = "    if !crate::freehold::plugins_on() {\n        return Err(EngineError::State(crate::freehold::OFF.into()));\n    }\n    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in “{id}” is installed (see plugin.list)\")))?;"
+
+[[replace]]
+files = ["crates/engine/src/cmds_plugin.rs"]
+mode = "text"
+from = "fn reload(s: &mut Session, p: &Value) -> Result<Value> {"
+to = "fn reload(s: &mut Session, p: &Value) -> Result<Value> {\n    crate::freehold::loading_allowed()?;"
+
+# Frame-script plug-ins (Test Movie) follow the switch too.
+[[replace]]
+files = ["crates/engine/src/player.rs"]
+mode = "text"
+from = "        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in “{}” is installed\", script.id)) };"
+to = "        if !crate::freehold::plugins_on() {\n            return fail(crate::freehold::OFF.to_string());\n        }\n        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in “{}” is installed\", script.id)) };"
+
+# The count the test reads: every module instantiated to load runs its code.
+[[append]]
+path = "crates/plugins/src/runtime.rs"
+text = """
+/// Freehold (FH-21): modules instantiated to load, since the process started. Loading runs the
+/// module's `ac_abi_version` and `ac_manifest`, so this counts plug-in code that ran; Freehold Ani's
+/// plug-ins test reads it.
+pub static FREEHOLD_LOADS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+"""
+
+[[replace]]
+files = ["crates/plugins/src/runtime.rs"]
+mode = "text"
+from = "        let mut live = p.instantiate(load_fuel)?;"
+to = "        FREEHOLD_LOADS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);\n        let mut live = p.instantiate(load_fuel)?;"
+
+[[replace]]
+files = ["crates/plugins/src/lib.rs"]
+mode = "text"
+from = "pub use runtime::{ABI_VERSION, IMPORT_MODULE, Limits, Plugin, RunReport};"
+to = "pub use runtime::{ABI_VERSION, FREEHOLD_LOADS, IMPORT_MODULE, Limits, Plugin, RunReport};"
+
+[[write]]
+path = "crates/engine/tests/freehold_plugins.rs"
+template = "ani-plugins-off.rs"
+
+# --- The desktop app: the person's choice, kept in its own file beside the preferences. ---
 
 [[append]]
 path = "src/plugins_ui.rs"
@@ -202,21 +363,28 @@ fn set_freehold_plugins_allowed(on: bool) {
 }
 """
 
-# At start: nothing loads from the plug-ins folder unless they are on. (ANICRAFT_PLUGINS, set by whoever starts
-# the program, still loads its folder, as the command line's --plugins does.)
+# At start: the switch follows the choice (or ANICRAFT_PLUGINS); while off the plug-ins folder is known,
+# so an install waits there, but nothing in it loads.
 [[replace]]
 files = ["src/plugins_ui.rs"]
 mode = "text"
 from = "    let folder = env.or_else(|| if app.shot.is_some() { None } else { platform::plugins_dir() });"
-to = "    let folder = env.or_else(|| if app.shot.is_some() || !freehold_plugins_allowed() { None } else { platform::plugins_dir() });"
+to = "    let on = env.is_some() || freehold_plugins_allowed();\n    anicraft_engine::freehold::set_plugins_on(on);\n    if !on {\n        if app.shot.is_none() {\n            app.s.plugins.set_folder(platform::plugins_dir());\n        }\n        return;\n    }\n    let folder = env.or_else(|| if app.shot.is_some() { None } else { platform::plugins_dir() });"
 
-# The switch, in the Plug-ins window; installing and reloading wait for it.
+# Both programs start with the switch off, before anything else.
 [[replace]]
-files = ["src/plugins_ui.rs"]
+files = ["src/main.rs"]
 mode = "text"
-from = "            if ui.button(tr!(\"Install Plug-in…\")).clicked() {"
-to = "            if ui.add_enabled(freehold_plugins_allowed(), egui::Button::new(tr!(\"Install Plug-in…\"))).clicked() {"
+from = "fn main() -> eframe::Result {"
+to = "fn main() -> eframe::Result {\n    anicraft_engine::freehold::start_with_plugins_off();"
 
+[[replace]]
+files = ["crates/cli/src/main.rs"]
+mode = "text"
+from = "fn main() {"
+to = "fn main() {\n    anicraft_engine::freehold::start_with_plugins_off();"
+
+# The switch, in the Plug-ins window; Reload waits for it.
 [[replace]]
 files = ["src/plugins_ui.rs"]
 mode = "text"
@@ -227,20 +395,46 @@ to = "            if ui.add_enabled(folder.is_some() && freehold_plugins_allowed
 files = ["src/plugins_ui.rs"]
 mode = "text"
 from = "        let folder = app.s.plugins.folder().map(|f| f.to_path_buf());"
-to = "        let mut allowed = freehold_plugins_allowed();\n        if ui.checkbox(&mut allowed, tr!(\"Allow plug-ins to run (they run code; off until you turn this on)\")).changed() {\n            set_freehold_plugins_allowed(allowed);\n            if allowed {\n                action = Some((\"plugin.reload\", String::new()));\n            } else {\n                app.status_err(tr!(\"Plug-ins are off: the ones loaded now stay until the next start\"));\n            }\n        }\n        let folder = app.s.plugins.folder().map(|f| f.to_path_buf());"
+to = "        let mut allowed = freehold_plugins_allowed();\n        if ui.checkbox(&mut allowed, tr!(\"Allow plug-ins to run (they run code; off until you turn this on)\")).changed() {\n            set_freehold_plugins_allowed(allowed);\n            anicraft_engine::freehold::set_plugins_on(allowed);\n            if allowed {\n                action = Some((\"turn_on\", String::new()));\n            } else {\n                app.status_err(tr!(\"Plug-ins are off: none of them runs until you turn them on again\"));\n            }\n        }\n        let folder = app.s.plugins.folder().map(|f| f.to_path_buf());"
 
-# Menus, the palette and dialogs ask `unavailable` first: while plug-ins are off, they can't be installed,
-# reloaded or run.
 [[replace]]
-files = ["src/platform.rs"]
-mode = "text"
-from = "pub fn unavailable(cmd: &str) -> Option<&'static str> {"
-to = "pub fn unavailable(cmd: &str) -> Option<&'static str> {\n    if matches!(cmd, \"plugin.install\" | \"plugin.reload\" | \"plugin.run\") && !crate::plugins_ui::freehold_plugins_allowed() {\n        return Some(tr_noop!(\"Plug-ins are off: turn them on in the Plug-ins window first\"));\n    }"
-
-[[forbid]]
 files = ["src/plugins_ui.rs"]
-contains = "if app.shot.is_some() { None } else { platform::plugins_dir() }"
-reason = "Freehold Ani loads no plug-in at start until a person turns plug-ins on"
+mode = "text"
+from = "        Some((\"plugin.reload\", _)) => app.invoke(\"plugin.reload\"),"
+to = "        Some((\"turn_on\", _)) => load_at_start(app),\n        Some((\"plugin.reload\", _)) => app.invoke(\"plugin.reload\"),"
+
+# --- The command line: on only with a folder the person names; agent channels never load. ---
+
+[[replace]]
+files = ["crates/cli/src/lib.rs"]
+mode = "text"
+from = "    let folder = a.flag(\"plugins\").map(str::to_string).or_else(|| std::env::var(\"ANICRAFT_PLUGINS\").ok().filter(|v| !v.trim().is_empty()));"
+to = "    anicraft_engine::freehold::start_with_plugins_off();\n    anicraft_engine::freehold::set_agent_channel(false);\n    let folder = a.flag(\"plugins\").map(str::to_string).or_else(|| std::env::var(\"ANICRAFT_PLUGINS\").ok().filter(|v| !v.trim().is_empty()));\n    if folder.is_none() {\n        // Installs (an agent's over MCP included) go to the app's plug-ins folder, off.\n        s.plugins.set_folder(anicraft_engine::freehold::app_plugins_dir());\n    }"
+
+[[replace]]
+files = ["crates/cli/src/lib.rs"]
+mode = "text"
+from = "        let r = exec(&mut s, \"plugin.reload\", &json!({\"folder\": folder}))?;"
+to = "        anicraft_engine::freehold::set_plugins_on(true);\n        let r = exec(&mut s, \"plugin.reload\", &json!({\"folder\": folder}))?;"
+
+[[replace]]
+files = ["crates/cli/src/lib.rs"]
+mode = "text"
+from = "            let mut s = session(&a, src)?;"
+to = "            let mut s = session(&a, src)?;\n            anicraft_engine::freehold::set_agent_channel(true);"
+
+[[replace]]
+files = ["crates/cli/src/lib.rs"]
+mode = "text"
+from = "                       Without it, headless runs use no plug-ins, so they are repeatable."
+to = "                       Without it, headless runs use no plug-ins, so they are repeatable,\n                       and plug-ins are off: plugin.install copies into the app's\n                       plug-ins folder, where it waits until a person turns them on.\n                       Over MCP and serve, plug-ins installed never load."
+
+# FH-21: ActionScript in a document runs only in Test Movie, sandboxed and budgeted; a test proves it can
+# reach nothing outside the movie and that a runaway script ends (Tim's rule, 2026-11-15: evaluate if no
+# I/O, proven with a test; otherwise off until turned on).
+[[write]]
+path = "crates/actions/tests/freehold_scripts_sandbox.rs"
+template = "ani-scripts-sandbox.rs"
 
 # =====================================================================================================
 # Ani's own file type moves to Freehold (Tim, 2026-11-07 and 2026-11-08). The build writes the new name and
@@ -255,13 +449,13 @@ reason = "Freehold Ani loads no plug-in at start until a person turns plug-ins o
 files = ["crates/engine/src/format.rs"]
 mode = "text"
 from = "pub const FORMAT_NAME: &str = \"anicraft\";"
-to = "pub const FORMAT_NAME: &str = \"freehold-ani\";\n/// The format name the old app wrote. Still read, never written.\npub const OLD_FORMAT_NAME: &str = \"anicraft\";\n/// The extension Freehold Ani saves documents under, and the old app's (still opened).\npub const EXTENSION: &str = \"free-ani\";\npub const OLD_EXTENSION: &str = \"anicraft\";\n\n/// Where Save writes a document opened from `path` (Freehold): the same name under the new extension when\n/// `path` has the old app's and that name is free, else `path` itself. The old file is left as it was.\npub fn save_path_for(path: &std::path::Path) -> std::path::PathBuf {\n    let old = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(OLD_EXTENSION));\n    let new = path.with_extension(EXTENSION);\n    if old && !crate::vfs::is_file(&new) { new } else { path.to_path_buf() }\n}"
+to = "pub const FORMAT_NAME: &str = \"freehold-ani\";\n/// The format name the old app wrote. Still read, never written.\npub const OLD_FORMAT_NAME: &str = \"anicraft\";\n/// The extension Freehold Ani saves documents under, and the old app's (still opened).\npub const EXTENSION: &str = \"free-ani\";\npub const OLD_EXTENSION: &str = \"anicraft\";\n\n/// Where Save writes a document opened from `path` (Freehold): the same name under the new extension when\n/// `path` has the old app's and that name is free, else `path` itself. The old file is left as it was.\npub fn save_path_for(path: &std::path::Path) -> std::path::PathBuf {\n    let old = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(OLD_EXTENSION)) && crate::freehold::reads_old(\"extension:anicraft\");\n    let new = path.with_extension(EXTENSION);\n    if old && !crate::vfs::is_file(&new) { new } else { path.to_path_buf() }\n}"
 
 [[replace]]
 files = ["crates/engine/src/format.rs"]
 mode = "text"
 from = "    if env.format != FORMAT_NAME {"
-to = "    if env.format != FORMAT_NAME && env.format != OLD_FORMAT_NAME {"
+to = "    if env.format != FORMAT_NAME && !(env.format == OLD_FORMAT_NAME && crate::freehold::reads_old(OLD_FORMAT_NAME)) {"
 
 [[keep]]
 path = "crates/engine/src/format.rs"
@@ -273,6 +467,18 @@ files = ["crates/engine/src/cmds_file.rs"]
 mode = "text"
 from = "        None => s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": …}\".into()))?,"
 to = "        None => crate::format::save_path_for(&s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": …}\".into()))?),"
+
+# Files dropped on the window (v0.2.1): the new extension opens as a document, and the old one still does.
+[[replace]]
+files = ["crates/engine/src/cmds_drop.rs"]
+mode = "text"
+from = "        Some(\"anicraft\") => DropKind::Document,"
+to = "        Some(\"free-ani\") => DropKind::Document,\n        Some(\"anicraft\") if crate::freehold::reads_old(\"extension:anicraft\") => DropKind::Document,"
+
+[[keep]]
+path = "crates/engine/src/cmds_drop.rs"
+contains = "\"anicraft\""
+reason = "the old extension, still opened when dropped"
 
 [[replace]]
 files = ["src/platform.rs"]
@@ -444,3 +650,42 @@ reason = "packaging helper (app id and version variables for MATA's Mac build): 
 files = ["crates/render/src/html.rs", "crates/render/src/html/canvas.js", "crates/render/src/html_tests.rs"]
 from = "anicraft-movie"
 to = "{gui_bin}-movie"
+
+[[keep]]
+path = "crates/engine/tests/freehold_plugins.rs"
+contains = "r#\"(module"
+reason = "the test plug-in imports the ABI module `anicraft`, which plug-ins are compiled against"
+
+# The exported HTML page names its canvas after the program (with the movie data, above); the player
+# finds it there. Pages the old app exported keep working: each carries its own player.
+[[replace]]
+files = ["crates/render/src/html.rs", "crates/render/src/html/canvas.js", "crates/render/src/html_tests.rs"]
+from = "anicraft-stage"
+to = "{gui_bin}-stage"
+
+# The MCP server's tool names, which an agent sees: Freehold Ani's own. (The server's name is above.)
+[[replace]]
+files = ["crates/cli/src/mcp.rs"]
+from = "anicraft_"
+to = "freehold_ani_"
+
+# The shared hand patch's check reads only the release MATA named (FREEHOLD_APPROVED_RELEASE) and opens no
+# connection, so it takes no Http.
+[[replace]]
+files = ["src/updates.rs"]
+mode = "text"
+from = "                .and_then(|http| craft_update::check_for_update(&APP, &http, VERSION));"
+to = "                .and_then(|_http| craft_update::check_for_update(&APP, VERSION));"
+
+# Asking "replace the installed plug-in?" reads the new module's manifest, which runs it: while plug-ins may
+# not load, nothing is asked (the install without loading asks for "confirm" itself).
+[[replace]]
+files = ["crates/engine/src/confirm.rs"]
+mode = "text"
+from = "            let (m, dest) = s.plugins.install_overwrites(path)?;"
+to = "            crate::freehold::loading_allowed().ok()?;\n            let (m, dest) = s.plugins.install_overwrites(path)?;"
+
+# FH-21: rustix 1.1.5 is unsound (RUSTSEC-2026-0486); 1.1.6 is semver-compatible (as Film).
+[[lock_update]]
+name = "rustix@1.1.5"
+version = "1.1.6"

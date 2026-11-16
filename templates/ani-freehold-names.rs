@@ -17,6 +17,14 @@ fn saved(v: &Value) -> std::path::PathBuf {
 }
 
 #[test]
+fn an_old_document_dropped_on_the_window_opens() {
+    use anicraft_engine::cmds_drop::{DropKind, kind_of};
+    assert_eq!(kind_of(std::path::Path::new("Walk.free-ani")), DropKind::Document);
+    assert_eq!(kind_of(std::path::Path::new("Old Walk.anicraft")), DropKind::Document, "the old app's extension still opens");
+    assert_eq!(kind_of(std::path::Path::new("OLD.ANICRAFT")), DropKind::Document);
+}
+
+#[test]
 fn a_saved_document_carries_the_freehold_format_name() {
     let d = dir("new");
     let mut s = Session::new(anicraft_engine::doc::sample::demo());
