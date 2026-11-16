@@ -689,3 +689,55 @@ to = "            crate::freehold::loading_allowed().ok()?;\n            let (m,
 [[lock_update]]
 name = "rustix@1.1.5"
 version = "1.1.6"
+
+# =====================================================================================================
+# What the binary guard found in the app (first -Test run): the About box embeds NOTICE, the licences and
+# the crate inventory, and Help > Project Files compiled in the build folder's path.
+# =====================================================================================================
+
+# Help > Project Files pointed at env!("CARGO_MANIFEST_DIR"): the build machine's folder, compiled into the
+# program (a private path, and here one holding the old brand). It points at the program's own folder; the
+# docs and sources aren't shipped, so their rows show greyed out, as upstream's do for missing files.
+[[replace]]
+files = ["src/app.rs"]
+mode = "text"
+from = "        let root = PathBuf::from(env!(\"CARGO_MANIFEST_DIR\"));"
+to = "        let root = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::Path::to_path_buf)).unwrap_or_default();"
+
+[[forbid]]
+files = ["src/app.rs"]
+contains = "PathBuf::from(env!(\"CARGO_MANIFEST_DIR\"))"
+reason = "no build path compiled into the program"
+
+# NOTICE: what Freehold Ani says about itself is said in its own name.
+[[replace]]
+files = ["NOTICE"]
+from = "Adobe Inc. AniCraft is an independent,"
+to = "Adobe Inc. {display} is an independent,"
+
+[[replace]]
+files = ["NOTICE"]
+from = "AniCraft uses it under its permissive licence."
+to = "{display} uses it under its permissive licence."
+
+# Upstream's copyright and notice, which the licences require to be kept (NOTICE, LICENSE-MIT,
+# LICENSE-APACHE, shown in About).
+[[binary_allow]]
+text = "Copyright (c) 2026 ArtCraft Team and the AniCraft contributors"
+reason = "upstream's copyright line in NOTICE and the licence texts, which the licences require"
+
+[[binary_allow]]
+text = "AniCraft\r\nCopyright (c) 2026 ArtCraft Team and the AniCraft contributors"
+reason = "upstream NOTICE's first lines (its heading and copyright), kept as Apache-2.0 section 4(d) asks"
+
+[[binary_allow]]
+text = "AniCraft\nCopyright (c) 2026 ArtCraft Team and the AniCraft contributors"
+reason = "the same, with LF line endings"
+
+[[binary_allow]]
+text = "The ArtCraft name and marks, which are trademarks of the ArtCraft Team, were removed from this"
+reason = "NOTICE's sentence saying the marks were removed from this build"
+
+[[binary_allow]]
+text = "AniCraft third-party crate inventory"
+reason = "the title of upstream's crate licence inventory (docs/legal, shown in About; docs are outside the rules)"
