@@ -5,11 +5,21 @@
 
 use materialcraft_engine::core::{Graph, GraphInstance, Package};
 use materialcraft_engine::formats::sbs::write_sbs;
-use materialcraft_engine::freehold_paths::{missing_packages, stored};
+use materialcraft_engine::freehold_paths::{missing_packages, set_link_cache_file, stored};
 use materialcraft_engine::{execute, sample_session};
 use serde_json::json;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+/// The link cache is one setting for the process: one test at a time, each with its own cache file (never the
+/// app-data one).
+static SERIAL: Mutex<()> = Mutex::new(());
+
+fn cache(file: &Path) {
+    let _ = std::fs::remove_file(file);
+    set_link_cache_file(Some(file.to_path_buf()));
+}
 
 fn dir(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("freehold-material-paths-{name}-{}", std::process::id()));
@@ -81,7 +91,10 @@ fn the_rule() {
 
 #[test]
 fn a_saved_package_names_inside_files_relatively_and_others_by_name_and_the_missing_one_is_located_once() {
+    let _one = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let d = dir("roundtrip");
+    let author = d.join("author-link-cache.json");
+    cache(&author);
     let proj = d.join("proj");
     let inside = proj.join("libs").join("noise.sbs");
     let outside = d.join("elsewhere").join("far.sbs");
@@ -101,7 +114,18 @@ fn a_saved_package_names_inside_files_relatively_and_others_by_name_and_the_miss
     assert_eq!(files, ["far.sbs", "libs/noise.sbs"], "{xml}");
     no_host_path(&xml, &d);
 
-    // Opened again: the inside one is found beside the package; the outside one isn't there, and is located.
+    // The author's PC: reopened, both resolve silently (the outside one from this PC's link cache, which holds
+    // the absolute path the file never does).
+    let cached = std::fs::read_to_string(&author).unwrap();
+    assert!(cached.contains("far.sbs") && cached.contains("elsewhere"), "{cached}");
+    let mut s = sample_session();
+    execute(&mut s, "file.open", &json!({"path": main.to_str().unwrap()})).unwrap();
+    assert!(missing_packages(&s).is_empty(), "the author's PC resolves silently");
+
+    // Another PC (a fresh cache): the inside one is found beside the package; the outside one isn't, and is asked
+    // for once.
+    let other = d.join("other-pc-link-cache.json");
+    cache(&other);
     let mut s = sample_session();
     execute(&mut s, "file.open", &json!({"path": main.to_str().unwrap()})).unwrap();
     let missing = missing_packages(&s);
@@ -114,6 +138,11 @@ fn a_saved_package_names_inside_files_relatively_and_others_by_name_and_the_miss
     let xml = std::fs::read_to_string(&main).unwrap();
     no_host_path(&xml, &d);
     assert!(dependency_files(&xml).iter().any(|f| f == "far.sbs"), "{xml}");
+    // Answered once: the next open on that PC resolves silently.
+    let mut s2 = sample_session();
+    execute(&mut s2, "file.open", &json!({"path": main.to_str().unwrap()})).unwrap();
+    assert!(missing_packages(&s2).is_empty(), "the answer was cached");
+    set_link_cache_file(None);
     // A wrong answer is refused, and nothing else changes.
     assert!(execute(&mut s, "file.locatePackage", &json!({"missing": "nothing.sbs", "path": outside.to_str().unwrap()})).is_err());
     let _ = std::fs::remove_dir_all(&d);
@@ -121,7 +150,9 @@ fn a_saved_package_names_inside_files_relatively_and_others_by_name_and_the_miss
 
 #[test]
 fn an_old_package_with_absolute_paths_opens_and_the_next_save_strips_them() {
+    let _one = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let d = dir("old");
+    cache(&d.join("link-cache.json"));
     let proj = d.join("proj");
     let inside = proj.join("libs").join("noise.sbs");
     let outside = d.join("elsewhere").join("far.sbs");
@@ -147,7 +178,9 @@ fn an_old_package_with_absolute_paths_opens_and_the_next_save_strips_them() {
 
 #[test]
 fn a_portable_materials_source_names_no_host_path() {
+    let _one = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let d = dir("mcmat");
+    cache(&d.join("link-cache.json"));
     let lib = d.join("libs").join("noise.sbs");
     library(&lib, "noise");
     let mut s = sample_session();

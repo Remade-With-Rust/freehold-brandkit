@@ -9,7 +9,11 @@
 //! - on open, a stored name is looked for beside the package (as upstream resolves relative names); one that
 //!   can't be found is asked for once in the desktop app (`file.locatePackage`, which agents can't run: every
 //!   `file.*` command is refused to them), then stored by the same rule on the next save;
-//! - old files with absolute paths still open (the absolute path is followed), and the next save strips it.
+//! - old files with absolute paths still open (the absolute path is followed), and the next save strips it;
+//! - each PC keeps a private **link cache** in {data_folder}'s app-data folder (`link-cache.json`, never in a
+//!   document): document + stored name -> the absolute path where the file was found. Saves and the ask-once answer
+//!   fill it; on open, a name not found beside the document is looked up there first, so the author's own PC
+//!   resolves silently and another PC asks once.
 //!
 //! `.free-material` archives already carry every dependency and resource inside them (upstream), and `.mcmat`
 //! manifests name only their own entries. Recent files and the last folder are app settings, never written into a
@@ -19,7 +23,78 @@ use crate::commands::{CommandSpec, bad, has_package, strp};
 use crate::{Result, Session};
 use materialcraft_core::Package;
 use serde_json::{Value as J, json};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+static CACHE_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+/// Where this PC's link cache lives: {data_folder}'s app-data folder (tests point it elsewhere with
+/// [`set_link_cache_file`]).
+pub fn link_cache_file() -> Option<PathBuf> {
+    if let Some(p) = CACHE_FILE.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone() {
+        return Some(p);
+    }
+    let base = if cfg!(windows) {
+        std::env::var_os("APPDATA").map(PathBuf::from)
+    } else if cfg!(target_os = "macos") {
+        std::env::var_os("HOME").map(|h| PathBuf::from(h).join("Library").join("Application Support"))
+    } else {
+        std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local").join("share")))
+    }?;
+    Some(base.join("{data_folder}").join("data").join("link-cache.json"))
+}
+
+/// Points the link cache at `file` (`None`: back to the app-data folder). For tests.
+pub fn set_link_cache_file(file: Option<PathBuf>) {
+    *CACHE_FILE.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = file;
+}
+
+fn cache_key(document: &str, stored: &str) -> String {
+    format!("{}|{stored}", crate::document_path::normalize(document))
+}
+
+fn read_cache() -> serde_json::Map<String, J> {
+    let Some(file) = link_cache_file() else { return serde_json::Map::new() };
+    std::fs::read(&file).ok().and_then(|b| serde_json::from_slice::<J>(&b).ok()).and_then(|v| v.as_object().cloned()).unwrap_or_default()
+}
+
+/// Remembers, on this PC only, that `stored` in `document` was found at `absolute`.
+pub fn remember(entries: &[(String, String, String)]) {
+    let Some(file) = link_cache_file() else { return };
+    if entries.is_empty() {
+        return;
+    }
+    let mut cache = read_cache();
+    for (document, stored, absolute) in entries {
+        cache.insert(cache_key(document, stored), J::String(absolute.clone()));
+    }
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if let Ok(bytes) = serde_json::to_vec_pretty(&J::Object(cache)) {
+        let _ = std::fs::write(&file, bytes);
+    }
+}
+
+/// On open: every reference of `package` (opened from `document`) that isn't a file on disk is looked up in this
+/// PC's link cache, and pointed at the cached file when that exists.
+pub fn apply_link_cache(package: &mut Package, document: &str) {
+    let cache = read_cache();
+    if cache.is_empty() {
+        return;
+    }
+    for instance in package.graphs.iter_mut().flat_map(|graph| graph.instances_mut()) {
+        let path = &instance.package;
+        if path.is_empty() || path.contains("://") || Path::new(path).is_file() {
+            continue;
+        }
+        if let Some(J::String(found)) = cache.get(&cache_key(document, &stored(Some(document), path)))
+            && Path::new(found).is_file()
+        {
+            instance.package = crate::document_path::normalize(found);
+        }
+    }
+}
 
 /// How `source` (a host path, as the session holds it: absolute) is stored in a file saved at `owner`.
 pub fn stored(owner: Option<&str>, source: &str) -> String {
@@ -40,7 +115,21 @@ pub fn stored(owner: Option<&str>, source: &str) -> String {
 }
 
 /// Every host path `package` names, stored by [`stored`] for a file saved at `owner` (`None`: no folder).
+/// Remembers in this PC's link cache where each package `package` refers to was found, for a save at `owner`.
+pub fn remember_found(package: &Package, owner: Option<&str>) {
+    let Some(owner) = owner else { return };
+    let mut found = Vec::new();
+    for instance in package.graphs.iter().flat_map(|graph| graph.instances()) {
+        let path = &instance.package;
+        if !path.is_empty() && !path.contains("://") && Path::new(path).is_file() {
+            found.push((owner.to_string(), stored(Some(owner), path), crate::document_path::normalize(path)));
+        }
+    }
+    remember(&found);
+}
+
 pub fn store_references(package: &mut Package, owner: Option<&str>) {
+    remember_found(package, owner);
     for resource in &mut package.resources {
         if !resource.source.is_empty() {
             resource.source = stored(owner, &resource.source);
@@ -106,5 +195,8 @@ fn locate(s: &mut Session, p: &J) -> Result<J> {
     s.linked_sources.extend(package.dependencies.clone());
     s.pkg.dependencies.extend(package.dependencies);
     s.refresh_links_from(std::collections::BTreeSet::from([target.clone()]));
+    if let Some(document) = s.path.clone() {
+        remember(&[(document.clone(), stored(Some(&document), &missing), target.clone())]);
+    }
     Ok(json!({"missing": missing, "path": target, "references": references, "unresolved": missing_packages(s)}))
 }

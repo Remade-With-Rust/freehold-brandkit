@@ -703,7 +703,7 @@ to = "                instance.package = crate::freehold_paths::stored(Some(path
 files = ["crates/engine/src/file_cmds.rs"]
 mode = "text"
 from = "    let mut package = session.pkg.clone();"
-to = "    let mut package = session.pkg.clone();\n    if path.is_none() {\n        crate::freehold_paths::store_references(&mut package, None);\n    }"
+to = "    let mut package = session.pkg.clone();\n    crate::freehold_paths::remember_found(&package, path);\n    if path.is_none() {\n        crate::freehold_paths::store_references(&mut package, None);\n    }"
 
 [[replace]]
 files = ["crates/engine/src/material_cmds.rs"]
@@ -754,3 +754,11 @@ files = ["crates/engine/src/document_path.rs"]
 mode = "text"
 from = "pub(crate) fn relative(owner: &str, source: &str) -> String {"
 to = "#[allow(dead_code)] // Freehold: saves store host paths with freehold_paths::stored\npub(crate) fn relative(owner: &str, source: &str) -> String {"
+
+# This PC's link cache (the user's refinement, 2026-11-18): on open, a referenced package that isn't beside the
+# document is looked up in Freehold Material's app-data `link-cache.json` before it counts as missing.
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "    let link_warnings = crate::linked_files::load(&mut read.pkg);"
+to = "    if let Some(name) = &name {\n        crate::freehold_paths::apply_link_cache(&mut read.pkg, name);\n    }\n    let link_warnings = crate::linked_files::load(&mut read.pkg);"
