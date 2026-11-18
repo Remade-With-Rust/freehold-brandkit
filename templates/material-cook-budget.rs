@@ -71,6 +71,7 @@ pub fn set_memory_bytes(bytes: u64) {
 struct Inner {
     #[cfg(not(target_arch = "wasm32"))]
     deadline: std::time::Instant,
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     seconds: u64,
     memory: u64,
     used: AtomicU64,

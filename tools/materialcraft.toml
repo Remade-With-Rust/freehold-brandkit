@@ -728,7 +728,7 @@ template = "material-freehold-locate.rs"
 files = ["crates/ui-egui/src/lib.rs"]
 mode = "text"
 from = "mod annotation;"
-to = "mod annotation;\n/// Freehold: a package an opened document can't find is asked for once.\nmod freehold_locate;"
+to = "mod annotation;\n/// Freehold: a package an opened document can't find is asked for once (the desktop's file dialogs).\n#[cfg(not(target_arch = \"wasm32\"))]\nmod freehold_locate;"
 
 [[replace]]
 files = ["crates/ui-egui/src/native_dialogs.rs"]
