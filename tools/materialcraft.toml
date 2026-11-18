@@ -337,7 +337,7 @@ to = "(\"{display} Project (*.free-material)\", &[\"free-material\"])"
 [[replace]]
 files = ["crates/ui-egui/src/windows.rs"]
 from = "All formats (*.sbs *.mcraft)"
-to = "All formats (*.sbs *.free-material *.mcraft)"
+to = "All formats (*.sbs *.free-material)"
 
 [[keep]]
 path = "crates/formats/src/project.rs"
@@ -589,3 +589,35 @@ files = ["crates/eval/src/node_execution.rs"]
 mode = "text"
 from = "        outputs: Arc::new(vec![NodeOutput::Image(error_image(w, h)); output_ports.len().max(1)]),"
 to = "        outputs: Arc::new(vec![\n            NodeOutput::Image(if message.contains(materialcraft_nodes::freehold_budget::EXCEEDED) { error_image(1, 1) } else { error_image(w, h) });\n            output_ports.len().max(1)\n        ]),"
+
+# Save dialogs name an archive with Freehold's extension (the code's bare "mcraft" escapes the `.mcraft` rule), and
+# upstream's dialog tests expect the new extension (the Open dialog still lists the old one: OPEN_EXTS).
+[[replace]]
+files = ["crates/ui-egui/src/native_dialogs.rs"]
+mode = "text"
+from = "    let extension = if archive { \"mcraft\" } else { \"sbs\" };"
+to = "    let extension = if archive { materialcraft_engine::formats::project::EXT } else { \"sbs\" };"
+
+[[replace]]
+files = ["crates/ui-egui/src/web_files/package_save.rs"]
+mode = "text"
+from = "            let extension = if request.archive { \"mcraft\" } else { \"sbs\" };"
+to = "            let extension = if request.archive { materialcraft_engine::formats::project::EXT } else { \"sbs\" };"
+
+[[replace]]
+files = ["crates/ui-egui/src/native_dialogs.test.rs"]
+mode = "text"
+from = "(*.free-material)\", &[\"mcraft\"])"
+to = "(*.free-material)\", &[\"free-material\"])"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.test.rs"]
+mode = "text"
+from = "(*.free-material)\", &[\"mcraft\"][..])"
+to = "(*.free-material)\", &[\"free-material\"][..])"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.test.rs"]
+mode = "text"
+from = "&[\"sbs\", \"mcraft\"][..]"
+to = "&[\"sbs\", \"free-material\", \"mcraft\"][..]"
