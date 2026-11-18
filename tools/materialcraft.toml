@@ -1,11 +1,28 @@
-# Freehold Material: the brand layer on MaterialCraft's house branch (v0.4.0 + house swaps).
+# Upstream's Flatpak update check (new in v0.4.1) reads the Linux packaging, which Freehold doesn't ship (MATA
+# installs tools); the check goes with it, as Ani's and Texture's did.
+remove_paths = ["crates/ui-egui/tests/flatpak_updates.rs"]
+
+# Freehold Material: the brand layer on MaterialCraft's house branch (v0.4.1 + house swaps).
 # Names come from brand.toml ([tools.materialcraft], placeholders until Tim confirms them).
 
 [repo]
 base = "house/remade-with-rust"
 
-# Measured versions in the house build. Upstream's v0.4.0 lockfile has serde_json 1.0.154, which
-# leaves the rusty_json_turbo patch (1.0.151) unused; the house branch pins these.
+# Measured versions in the house build. Upstream's lockfile has serde_json 1.0.154, which leaves the
+# rusty_json_turbo patch (1.0.151) unused; the house branch pins these. The picture codecs are Film -2's, Ani's
+# and Texture's versions (cargo would pick newer ones).
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.2"
+
 [[lock_pin]]
 name = "serde_json"
 version = "1.0.151"
@@ -127,20 +144,24 @@ files = ["crates/ui-egui/src/updates_ui.test.rs"]
 from = "storytold/materialcraft"
 to = "freehold/{gui_bin}"
 
-# Every craft-libs crate Material links (all pinned at 1b34eba upstream) comes from the Freehold branch at that
-# revision, which carries the shared hand patch.
+# Every craft-libs crate Material links (all pinned at 6e03f65 by v0.4.1) comes from the existing Freehold branch
+# at that revision (Texture's, `freehold/rev-6e03f65`), which carries the shared hand patch.
 [[append]]
 path = "Cargo.toml"
 text = """
 [patch."https://github.com/storytold/craft-libs"]
-craft-ui = { path = "../craft-libs-1b34eba/crates/ui" }
-craft-window = { path = "../craft-libs-1b34eba/crates/window" }
-craft-update = { path = "../craft-libs-1b34eba/crates/update" }
-craft-dialogs = { path = "../craft-libs-1b34eba/crates/dialogs" }
-craft-keymap = { path = "../craft-libs-1b34eba/crates/keymap" }
-craft-quit = { path = "../craft-libs-1b34eba/crates/quit" }
-craft-menu = { path = "../craft-libs-1b34eba/crates/menu" }
+craft-ui = { path = "../craft-libs-6e03f65/crates/ui" }
+craft-window = { path = "../craft-libs-6e03f65/crates/window" }
+craft-update = { path = "../craft-libs-6e03f65/crates/update" }
+craft-dialogs = { path = "../craft-libs-6e03f65/crates/dialogs" }
+craft-keymap = { path = "../craft-libs-6e03f65/crates/keymap" }
+craft-quit = { path = "../craft-libs-6e03f65/crates/quit" }
+craft-menu = { path = "../craft-libs-6e03f65/crates/menu" }
 """
+
+[[write]]
+path = "crates/ui-egui/tests/freehold_updater.rs"
+template = "material-updater-identity.rs"
 
 # =====================================================================================================
 # Binaries, not packages (rule 1), and the Windows version resource.
@@ -249,8 +270,22 @@ template = "deny-materialcraft.toml"
 # Stays: .sbs (the Substance package format, a conventional format and the default save), and .mcmat (the
 # portable material that TextureCraft and Freehold Texture both read: renaming it is a cross-tool decision,
 # asked of Tim; it carries no ArtCraft name).
-# `templates/material-freehold-names.rs` proves it.
+# `templates/material-freehold-names.rs` proves it. Each old-name read asks `materialcraft_core::reads_old`, so
+# the read-old proofs can switch one off (FH_PROOF_OFF, debug builds only).
 # =====================================================================================================
+
+[[append]]
+path = "crates/core/src/lib.rs"
+text = """
+
+/// Freehold: whether this build still reads the old app's `name` (`extension:mcraft`,
+/// `sbs:materialcraft.preview`, `sbs:materialcraftInterface`). Always true in a release build. In a debug
+/// build `FH_PROOF_OFF=<name>` turns that one read off, so the tests that cover it can be shown to fail
+/// without it (the read-old proofs).
+pub fn reads_old(name: &str) -> bool {
+    if cfg!(debug_assertions) { std::env::var("FH_PROOF_OFF").map_or(true, |off| off != name) } else { true }
+}
+"""
 
 [[replace]]
 files = ["crates/formats/src/project.rs"]
@@ -265,7 +300,8 @@ pub const OLD_EXT: &str = "mcraft";"""
 files = ["crates/engine/src/file_cmds.rs"]
 mode = "text"
 from = "    has_extension(path, materialcraft_formats::project::EXT)\n}"
-to = """    has_extension(path, materialcraft_formats::project::EXT) || has_extension(path, materialcraft_formats::project::OLD_EXT)
+to = """    has_extension(path, materialcraft_formats::project::EXT)
+        || (has_extension(path, materialcraft_formats::project::OLD_EXT) && materialcraft_core::reads_old("extension:mcraft"))
 }
 
 /// Where Save writes a package opened from `path` (Freehold): the same name under the new extension when
@@ -273,7 +309,7 @@ to = """    has_extension(path, materialcraft_formats::project::EXT) || has_exte
 #[cfg(not(target_arch = "wasm32"))]
 pub fn save_path_for(path: &str) -> String {
     let p = std::path::Path::new(path);
-    if !has_extension(path, materialcraft_formats::project::OLD_EXT) {
+    if !has_extension(path, materialcraft_formats::project::OLD_EXT) || !materialcraft_core::reads_old("extension:mcraft") {
         return path.to_string();
     }
     let new = p.with_extension(materialcraft_formats::project::EXT);
@@ -324,6 +360,13 @@ template = "material-freehold-names.rs"
 
 # Yanked versions in upstream's lockfile; the next patch releases are semver-compatible (async-executor:
 # the Linux accessibility stack; clipboard-win: the Windows clipboard behind eframe).
+# An advisory in v0.4.1's lockfile, fixed by a semver-compatible release (cargo deny, 2026-11-18): rmcp 3.8.0
+# (the MCP server, used here over stdio only): RUSTSEC-2026-0462 (Streamable HTTP client body buffering). Material
+# uses no HTTP transport, but the fix is a compatible release: 3.11.0 (rust-version 1.88), Texture's pin.
+[[lock_update]]
+name = "rmcp"
+version = "3.11.0"
+
 [[lock_update]]
 name = "async-executor"
 version = "1.14.1"
@@ -372,19 +415,19 @@ to = "const LINEAR_PREFIX: &str = \"freehold-material.previewLinear.\";\nconst O
 files = ["crates/formats/src/sbs/preview_binding.rs"]
 mode = "text"
 from = "    if let Some(identifier) = name.strip_prefix(IMAGE_PREFIX) {"
-to = "    if let Some(identifier) = name.strip_prefix(IMAGE_PREFIX).or_else(|| name.strip_prefix(OLD_IMAGE_PREFIX)) {"
+to = "    if let Some(identifier) = name.strip_prefix(IMAGE_PREFIX).or_else(|| name.strip_prefix(OLD_IMAGE_PREFIX).filter(|_| materialcraft_core::reads_old(\"sbs:materialcraft.preview\"))) {"
 
 [[replace]]
 files = ["crates/formats/src/sbs/preview_binding.rs"]
 mode = "text"
 from = "    } else if let Some(identifier) = name.strip_prefix(LINEAR_PREFIX)"
-to = "    } else if let Some(identifier) = name.strip_prefix(LINEAR_PREFIX).or_else(|| name.strip_prefix(OLD_LINEAR_PREFIX))"
+to = "    } else if let Some(identifier) = name.strip_prefix(LINEAR_PREFIX).or_else(|| name.strip_prefix(OLD_LINEAR_PREFIX).filter(|_| materialcraft_core::reads_old(\"sbs:materialcraft.preview\")))"
 
 [[replace]]
 files = ["crates/formats/src/sbs/function_instance.rs"]
 mode = "text"
 from = "child_element(element, \"materialcraftInterface\")"
-to = "child_element(element, \"freeholdMaterialInterface\").or_else(|| child_element(element, \"materialcraftInterface\"))"
+to = "child_element(element, \"freeholdMaterialInterface\").or_else(|| child_element(element, \"materialcraftInterface\").filter(|_| materialcraft_core::reads_old(\"sbs:materialcraftInterface\")))"
 
 [[replace]]
 files = ["crates/formats/src/sbs/function_instance.rs"]
@@ -417,3 +460,132 @@ template = "material-audit.toml"
 files = ["crates/**/*.rs", "apps/**/*.rs"]
 contains = ".extract("
 reason = "zip 2's advisories are in extract: Material reads archive members by name and never extracts"
+
+[[keep]]
+path = "crates/formats/src/sbs/function_instance.rs"
+contains = "materialcraftInterface"
+reason = "the element name the old app wrote, still read (gate sbs:materialcraftInterface)"
+
+# =====================================================================================================
+# FH-21: code a document carries. MaterialCraft is node-based: pixel processors, value processors, FX-map
+# parameters and dynamic parameters hold function graphs, which the engine evaluates whenever a package cooks
+# (so on open). There is no WGSL/GLSL or other shader text anywhere (the 3D view and renders are CPU), and no
+# expression language besides these graphs. The interpreter has no file, network, process or host operation
+# (`freehold_function_sandbox` tries each and holds the catalog to the reviewed list), and each evaluation stops
+# after 100,000 steps (upstream). What upstream lacked is a bound for a whole cook: a pixel processor runs one
+# evaluation per pixel (up to 8192 x 8192), and the cancel flag was read only between nodes. The user's rule
+# (2026-11-15): graphs evaluate on open only if tests prove both, so the layer adds a budget for every cook
+# (`templates/material-cook-budget.rs`: 100 s of wall time, below Freehold Texture's 120 s, and 4 GiB of images, both settable;
+# the app's cancel is read inside the pixel loop) and `freehold_cook_budget` proves it. Graphs stay on.
+# =====================================================================================================
+
+[[write]]
+path = "crates/nodes/src/freehold_budget.rs"
+template = "material-cook-budget.rs"
+
+[[replace]]
+files = ["crates/nodes/src/lib.rs"]
+mode = "text"
+from = "pub mod pattern;"
+to = "pub mod pattern;\n/// Freehold: the time and memory budget of a cook.\npub mod freehold_budget;"
+
+[[replace]]
+files = ["crates/nodes/src/function/processor.rs"]
+mode = "text"
+from = "    let (width, height) = materialcraft_image::clamp_size(context.w, context.h);"
+to = "    let (width, height) = materialcraft_image::clamp_size(context.w, context.h);\n    // Freehold: the cook's budget (time and the app's cancel), checked every 64 pixels on every thread.\n    let budget = crate::freehold_budget::current();"
+
+[[replace]]
+files = ["crates/nodes/src/function/processor.rs"]
+mode = "text"
+from = "        for (x, target) in row.chunks_exact_mut(channels).enumerate() {"
+to = "        for (x, target) in row.chunks_exact_mut(channels).enumerate() {\n            if x % 64 == 0\n                && let Some(budget) = &budget\n            {\n                budget.check()?;\n            }"
+
+[[replace]]
+files = ["crates/nodes/src/pattern/evaluation.rs"]
+mode = "text"
+from = "        remaining = remaining.checked_sub(1).ok_or(\"pattern graph exceeded its execution budget\")?;"
+to = "        remaining = remaining.checked_sub(1).ok_or(\"pattern graph exceeded its execution budget\")?;\n        crate::freehold_budget::check_current()?;"
+
+[[replace]]
+files = ["crates/eval/src/graph_execution.rs"]
+mode = "text"
+from = "    let started_ms = now_ms();"
+to = "    let started_ms = now_ms();\n    // Freehold: the outermost cook on this thread starts the budget; graph instances cook within it, and\n    // what an instance counted inside is forgotten once it hands back its outputs.\n    let _freehold_budget = materialcraft_nodes::freehold_budget::enter(None);\n    let freehold_mark = materialcraft_nodes::freehold_budget::used();"
+
+[[replace]]
+files = ["crates/eval/src/graph_execution.rs"]
+mode = "text"
+from = "    cooked.ms = (now_ms() - started_ms) as f32;"
+to = "    if options.depth > 0 {\n        materialcraft_nodes::freehold_budget::release_to(freehold_mark);\n    }\n    cooked.ms = (now_ms() - started_ms) as f32;"
+
+[[replace]]
+files = ["crates/eval/src/node_execution.rs"]
+mode = "text"
+from = "        cook_instance(package, graph_index, node, input_ports, output_ports, &incoming, &parameters, (w, h), base, options, cache)"
+to = "        materialcraft_nodes::freehold_budget::before_node(w, h)\n            .and_then(|()| cook_instance(package, graph_index, node, input_ports, output_ports, &incoming, &parameters, (w, h), base, options, cache))"
+
+[[replace]]
+files = ["crates/eval/src/node_execution.rs"]
+mode = "text"
+from = "        (definition.cook)(&context).map(|images| images.into_iter().map(NodeOutput::Image).collect())"
+to = "        materialcraft_nodes::freehold_budget::before_node(w, h)\n            .and_then(|()| (definition.cook)(&context))\n            .map(|images| images.into_iter().map(NodeOutput::Image).collect())"
+
+[[replace]]
+files = ["crates/eval/src/node_execution.rs"]
+mode = "text"
+from = "            lock(cache).put(key, outputs.clone());"
+to = "            materialcraft_nodes::freehold_budget::spent(outputs.iter().map(NodeOutput::memory_bytes).sum::<usize>() as u64);\n            lock(cache).put(key, outputs.clone());"
+
+# The app's preview cook hands its cancel flag to the budget, so an edit stops a running pixel processor.
+[[replace]]
+files = ["crates/ui-egui/src/cook.rs"]
+mode = "text"
+from = "        opts.cancel = Some(&thread_flag);"
+to = "        opts.cancel = Some(&thread_flag);\n        let _budget = materialcraft_engine::nodes::freehold_budget::enter(Some(thread_flag.clone()));"
+
+[[write]]
+path = "crates/nodes/tests/freehold_function_sandbox.rs"
+template = "material-function-sandbox.rs"
+
+[[write]]
+path = "crates/eval/tests/freehold_cook_budget.rs"
+template = "material-cook-budget-tests.rs"
+
+# Freehold Texture cooks linked materials by starting this program (its interface, tested from Texture's call).
+[[write]]
+path = "apps/materialcraft-cli/tests/freehold_texture_link.rs"
+template = "material-texture-link-tests.rs"
+
+# Freehold Texture keeps a linked material's source package (what `.mcmat` carries: SBS XML, `source.sbs`
+# inside) and hands it back for a cook as `<dir>/source.mcraft`. Upstream read any `.mcraft` name as a ZIP
+# archive, so that cook failed ("invalid Zip archive"; untouched v0.4.1's CLI fails the same way, checked in the
+# round trip). A package is now read by what it is: an archive when it starts like one, SBS XML when it is that,
+# whatever its name.
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "    if materialcraft_formats::project::is_archive(bytes) || is_mcraft(name) {"
+to = "    if materialcraft_formats::project::is_archive(bytes) || (is_mcraft(name) && !materialcraft_formats::sbs::is_sbs(bytes)) {"
+
+# A cook stopped by its budget fails the export that asked for it (with the budget's message), rather than writing
+# the stopped nodes' error images: Freehold Texture then reports the error instead of painting with them.
+[[replace]]
+files = ["crates/engine/src/material_cmds.rs"]
+mode = "text"
+from = "    let cooked = materialcraft_eval::cook(&pkg, gi, &opts, &s.cache);"
+to = "    let cooked = materialcraft_eval::cook(&pkg, gi, &opts, &s.cache);\n    if let Some(e) = cooked.nodes.values().filter_map(|r| r.error.as_deref()).find(|e| e.contains(materialcraft_nodes::freehold_budget::EXCEEDED)) {\n        return Err(bad(\"file.exportMaterial\", e.to_string()));\n    }"
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "    let cooked = materialcraft_eval::cook(&package, request.graph, &options, &s.cache);"
+to = "    let cooked = materialcraft_eval::cook(&package, request.graph, &options, &s.cache);\n    if let Some(e) = cooked.nodes.values().filter_map(|r| r.error.as_deref()).find(|e| e.contains(materialcraft_nodes::freehold_budget::EXCEEDED)) {\n        return Err(bad(\"file.export\", e.to_string()));\n    }"
+
+# A node the budget stops gets a one-pixel error image: a full-size one (upstream's, 1 GiB at 8192 x 8192) would
+# allocate the very memory the budget refused, once for every node left in the graph.
+[[replace]]
+files = ["crates/eval/src/node_execution.rs"]
+mode = "text"
+from = "        outputs: Arc::new(vec![NodeOutput::Image(error_image(w, h)); output_ports.len().max(1)]),"
+to = "        outputs: Arc::new(vec![\n            NodeOutput::Image(if message.contains(materialcraft_nodes::freehold_budget::EXCEEDED) { error_image(1, 1) } else { error_image(w, h) });\n            output_ports.len().max(1)\n        ]),"
