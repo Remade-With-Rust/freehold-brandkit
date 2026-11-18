@@ -138,6 +138,14 @@ files = ["crates/ui-egui/src/updates_ui.rs"]
 from = "storytold/texturecraft"
 to = "freehold/{gui_bin}"
 
+# Upstream's asset-picking test names a release's files after the updater's id, which is now the program's
+# (`the_update_app_finds_the_assets_a_release_publishes` failed with the old stems). The web bundle stays a
+# distractor under its old name.
+[[replace]]
+files = ["crates/ui-egui/src/updates_ui.rs"]
+from = "texturecraft-0.4.0-"
+to = "{gui_bin}-0.4.0-"
+
 # Every craft-libs crate Texture links (all pinned at 6e03f65 upstream since v0.6.1) comes from the Freehold branch at that
 # revision, which carries the shared hand patch (MATA names the release in a file; nothing else is asked).
 [[append]]
@@ -557,6 +565,19 @@ to = "            let run = crate::freehold::run_material_cli(quiet(&cli).arg(\"
 files = ["crates/engine/src/link_cmds.rs"]
 contains = ".output().map_err(|e| {"
 reason = "a cook runs through freehold::run_material_cli (switch, no token, time budget)"
+
+# The two doc comments that still said "or on PATH" (the code above no longer looks there).
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "/// program, or on `PATH`)."
+to = "/// program; never one on `PATH`)."
+
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "(`$MATERIALCRAFT_CLI`, next to this program, or on"
+to = "(`$MATERIALCRAFT_CLI`, or next to this program; never one on"
 
 # The app's own cooks (the link panel, on a worker thread) ask first, on the interface thread.
 [[replace]]
