@@ -1,0 +1,1437 @@
+# cargo-about configuration for the THIRD-PARTY-NOTICES.txt of every Freehold tool.
+# Run through make-notices.ps1, which also checks that every crate got its licence text (README.md).
+
+# Exactly the licences found in the shipped dependency graphs of the 17 tools (2026-11-18), in order
+# of preference: for `A OR B`, cargo-about uses the first one listed here. A crate under any other
+# licence fails the run until someone checks it and adds it here.
+accepted = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "BSL-1.0",
+  "CC0-1.0",
+  "MPL-2.0",
+  "OFL-1.1",
+  "CDLA-Permissive-2.0",
+  "IJG",
+  "Ubuntu-font-1.0",
+]
+# Default target; make-notices.ps1 passes its -Target, which overrides this.
+targets = ["x86_64-pc-windows-msvc"]
+# Notices cover what ships: normal and build dependencies, not dev-dependencies.
+ignore-dev-dependencies = true
+ignore-build-dependencies = false
+# cargo-about's own checked clarifications for crates it knows are packaged without their texts.
+workarounds = ["bitvec", "chrono", "clap", "prost", "ring", "rustls", "rustix", "linux-raw-sys", "unicode-ident", "wasmtime"]
+
+# Clarifications: crates whose licence text cargo-about does not find on its own, either because the
+# package leaves it out (then the text comes from the crate's repository at the published commit,
+# `git`) or because the file is there but not recognised (odd name such as `license-mit`, a combined
+# file, or an `A OR B` crate that ships only B's text: `files`). A clarification names the licence the
+# crate is used under; for `A OR B`, the alternative whose text the crate provides. The checksum is
+# SHA-256 of the exact text. A clarification applies to every version of the crate; a version whose
+# file differs fails the check and falls back to cargo-about's own scan.
+
+# ab_glyph 0.2.32: declared Apache-2.0
+#   Apache-2.0: package file LICENSE
+[ab_glyph.clarify]
+license = "Apache-2.0"
+[[ab_glyph.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+
+# ab_glyph_rasterizer 0.1.10: declared Apache-2.0
+#   Apache-2.0: package file LICENSE
+[ab_glyph_rasterizer.clarify]
+license = "Apache-2.0"
+[[ab_glyph_rasterizer.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+
+# accesskit 0.24.1, 0.25.1, 0.25.2: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.24.1: a55d3e1a18bb, 0.25.1: ce8164ba9299, 0.25.2: f3026222559c)
+[accesskit.clarify]
+license = "MIT"
+[[accesskit.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# accesskit_consumer 0.35.0, 0.39.1, 0.39.2: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.35.0: 1bbcf100942b, 0.39.1: ce8164ba9299, 0.39.2: f3026222559c)
+[accesskit_consumer.clarify]
+license = "MIT"
+[[accesskit_consumer.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# accesskit_windows 0.32.1, 0.35.1, 0.35.2: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.32.1: 1bbcf100942b, 0.35.1: ce8164ba9299, 0.35.2: f3026222559c)
+[accesskit_windows.clarify]
+license = "MIT"
+[[accesskit_windows.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# accesskit_winit 0.32.2, 0.34.1, 0.34.2: declared Apache-2.0
+#   Apache-2.0: LICENSE-APACHE in the crate's repository at the commit in its .cargo_vcs_info.json (0.32.2: 1bbcf100942b, 0.34.1: ce8164ba9299, 0.34.2: f3026222559c)
+[accesskit_winit.clarify]
+license = "Apache-2.0"
+[[accesskit_winit.clarify.git]]
+path = "LICENSE-APACHE"
+license = "Apache-2.0"
+checksum = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+
+# alloc-stdlib 0.2.4: declared BSD-3-Clause
+#   BSD-3-Clause: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.2.4: ae42d22078b9)
+[alloc-stdlib.clarify]
+license = "BSD-3-Clause"
+[[alloc-stdlib.clarify.git]]
+path = "LICENSE"
+license = "BSD-3-Clause"
+checksum = "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae"
+
+# aws-lc-rs 1.18.1, 1.18.2, 1.19.0: declared ISC AND (Apache-2.0 OR ISC)
+#   ISC: package file LICENSE
+[aws-lc-rs.clarify]
+license = "ISC AND (Apache-2.0 OR ISC)"
+[[aws-lc-rs.clarify.files]]
+path = "LICENSE"
+license = "ISC"
+checksum = "b50b376e7d24a0598488b730c3034ffcd0b58dd36c0913a24b9903a3cfd04bf7"
+
+# aws-lc-sys 0.45.0, 0.46.0, 0.47.0: declared ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)
+#   Apache-2.0 AND BSD-3-Clause AND ISC: package file LICENSE
+#   MIT: package file aws-lc/third_party/fiat/LICENSE
+[aws-lc-sys.clarify]
+license = "ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)"
+[[aws-lc-sys.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0 AND BSD-3-Clause AND ISC"
+checksum = "728536b4160e051f86d7c9c388f704866b3d512cd7df97ac3516c65279523c4e"
+[[aws-lc-sys.clarify.files]]
+path = "aws-lc/third_party/fiat/LICENSE"
+license = "MIT"
+checksum = "43e358d7b6eb109d0f51f7b3a090fd82607965767c25fadee39e922475de2061"
+
+# blake3 1.8.7: declared CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception
+#   Apache-2.0: package file LICENSE_A2
+[blake3.clarify]
+license = "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception"
+[[blake3.clarify.files]]
+path = "LICENSE_A2"
+license = "Apache-2.0"
+checksum = "00fcc7a934ddbc9ece2a7cc063ac788e284b703b1d705ccbba72d462aa97921e"
+
+# boa_ast 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_ast.clarify]
+license = "MIT"
+[[boa_ast.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# boa_engine 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_engine.clarify]
+license = "MIT"
+[[boa_engine.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# boa_gc 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_gc.clarify]
+license = "MIT"
+[[boa_gc.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# boa_interner 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_interner.clarify]
+license = "MIT"
+[[boa_interner.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# boa_macros 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_macros.clarify]
+license = "MIT"
+[[boa_macros.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# boa_parser 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_parser.clarify]
+license = "MIT"
+[[boa_parser.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# boa_string 0.22.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.22.0: 337a3668a0dc)
+[boa_string.clarify]
+license = "MIT"
+[[boa_string.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# brotli-decompressor 5.0.3: declared BSD-3-Clause OR MIT
+#   BSD-3-Clause: package file LICENSE
+[brotli-decompressor.clarify]
+license = "BSD-3-Clause"
+[[brotli-decompressor.clarify.files]]
+path = "LICENSE"
+license = "BSD-3-Clause"
+checksum = "c0c56f26d9c051cac4d200c34c84e7ae9aaa853e01a982a1df08b09931e518ae"
+
+# cadmpeg-codec-freecad 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-codec-freecad.clarify]
+license = "Apache-2.0"
+[[cadmpeg-codec-freecad.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# cadmpeg-codec-rhino 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-codec-rhino.clarify]
+license = "Apache-2.0"
+[[cadmpeg-codec-rhino.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# cadmpeg-codec-step 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-codec-step.clarify]
+license = "Apache-2.0"
+[[cadmpeg-codec-step.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# cadmpeg-container 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-container.clarify]
+license = "Apache-2.0"
+[[cadmpeg-container.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# cadmpeg-core 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-core.clarify]
+license = "Apache-2.0"
+[[cadmpeg-core.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# cadmpeg-ir 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-ir.clarify]
+license = "Apache-2.0"
+[[cadmpeg-ir.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# cadmpeg-registry 0.6.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: b504b8857432)
+[cadmpeg-registry.clarify]
+license = "Apache-2.0"
+[[cadmpeg-registry.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "db7332814a00615b025608278dc1cc53148209baaa4d71073e5f67cac82f979e"
+
+# candle-core 0.11.0, 0.9.2: declared MIT OR Apache-2.0
+#   Apache-2.0: package file LICENSE
+[candle-core.clarify]
+license = "Apache-2.0"
+[[candle-core.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# candle-nn 0.11.0, 0.9.2: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.11.0: 31f35b147389, 0.9.2: 3b39794c14b1)
+[candle-nn.clarify]
+license = "MIT"
+[[candle-nn.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# clipboard-win 5.4.1, 5.4.3: declared BSL-1.0
+#   BSL-1.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (5.4.1: 3b27cf2bfd1a, 5.4.3: ed27008ae5d1)
+[clipboard-win.clarify]
+license = "BSL-1.0"
+[[clipboard-win.clarify.git]]
+path = "LICENSE"
+license = "BSL-1.0"
+checksum = "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+
+# com-scrape-types 0.1.1: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.1: 33f1859fbdcf)
+[com-scrape-types.clarify]
+license = "MIT"
+[[com-scrape-types.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# constant_time_eq 0.4.2, 0.6.1: declared CC0-1.0 OR MIT-0 OR Apache-2.0
+#   Apache-2.0: package file LICENSE-APACHE
+[constant_time_eq.clarify]
+license = "Apache-2.0"
+[[constant_time_eq.clarify.files]]
+path = "LICENSE-APACHE"
+license = "Apache-2.0"
+checksum = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+
+# curve25519-dalek 4.1.3: declared BSD-3-Clause
+#   BSD-3-Clause: package file LICENSE
+[curve25519-dalek.clarify]
+license = "BSD-3-Clause"
+[[curve25519-dalek.clarify.files]]
+path = "LICENSE"
+license = "BSD-3-Clause"
+checksum = "cca0bd3c4fcdba74145ef9d49c62337e2c9fbf9368288f11d0547f1b0273219f"
+
+# dpi 0.1.2: declared Apache-2.0 AND MIT
+#   Apache-2.0: package file LICENSE
+#   MIT: package file LICENSE-LIBM-MIT
+[dpi.clarify]
+license = "Apache-2.0 AND MIT"
+[[dpi.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a"
+[[dpi.clarify.files]]
+path = "LICENSE-LIBM-MIT"
+license = "MIT"
+checksum = "9eff396a99bafd208e7126602420d6864f6066c08b84485a5b032320a9c01997"
+
+# dunce 1.0.5: declared CC0-1.0 OR MIT-0 OR Apache-2.0
+#   CC0-1.0: package file LICENSE
+[dunce.clarify]
+license = "CC0-1.0"
+[[dunce.clarify.files]]
+path = "LICENSE"
+license = "CC0-1.0"
+checksum = "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+
+# ecolor 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 7c0b40402271)
+[ecolor.clarify]
+license = "MIT"
+[[ecolor.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# eframe 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 3c6eb8261c32)
+[eframe.clarify]
+license = "MIT"
+[[eframe.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# egui 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 7c0b40402271)
+[egui.clarify]
+license = "MIT"
+[[egui.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# egui-wgpu 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05)
+[egui-wgpu.clarify]
+license = "MIT"
+[[egui-wgpu.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# egui-winit 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 7c0b40402271)
+[egui-winit.clarify]
+license = "MIT"
+[[egui-winit.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# egui_extras 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT at the root of the locked git checkout (https://github.com/storytold/egui.git)
+[egui_extras.clarify]
+license = "MIT"
+[[egui_extras.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# egui_glow 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 7c0b40402271)
+[egui_glow.clarify]
+license = "MIT"
+[[egui_glow.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# emath 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 7c0b40402271)
+[emath.clarify]
+license = "MIT"
+[[emath.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# epaint 0.36.2, 0.37.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.36.2: 49682f8baa05, 0.37.0: 7c0b40402271)
+[epaint.clarify]
+license = "MIT"
+[[epaint.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "95ca92f5f8ea5231f1580b3a2a799e8260af3114b900e1def5355a7f44bcf60c"
+
+# equator 0.1.10: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.10: 725432ffbe29)
+[equator.clarify]
+license = "MIT"
+[[equator.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "97d3424e347e8fa236806725ce9837bb453d4dfc9ce1d4733fd6023a8038000a"
+
+# equator-macro 0.1.9: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.9: 444beec918bb)
+[equator-macro.clarify]
+license = "MIT"
+[[equator-macro.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "97d3424e347e8fa236806725ce9837bb453d4dfc9ce1d4733fd6023a8038000a"
+
+# exr 1.74.2: declared BSD-3-Clause
+#   BSD-3-Clause: package file LICENSE.md
+[exr.clarify]
+license = "BSD-3-Clause"
+[[exr.clarify.files]]
+path = "LICENSE.md"
+license = "BSD-3-Clause"
+checksum = "97e4d3aa7a9e8ac31979c16ca8bb2b628a9cb72c3362185ad2bf4ad77f43551f"
+
+# gl_generator 0.14.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.14.0: ea503e8d5fb6)
+[gl_generator.clarify]
+license = "Apache-2.0"
+[[gl_generator.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+# i_key_sort 0.12.0: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.12.0: 688424e09b77)
+[i_key_sort.clarify]
+license = "MIT"
+[[i_key_sort.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "47e00f18b265d350a2860d3899f17dd1c7689b966545e929df8ffa7033f5acdc"
+
+# i_overlay 9.1.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (9.1.0: 117637e3a658)
+[i_overlay.clarify]
+license = "MIT"
+[[i_overlay.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "260cc580f53a756821a0f35475e2cd6da790f8fed0efc058252fe1bed8f2689e"
+
+# jpeg-encoder 0.7.1: declared (MIT OR Apache-2.0) AND IJG
+#   IJG: package file LICENSE-IJG
+#   MIT: package file LICENSE-MIT
+[jpeg-encoder.clarify]
+license = "(MIT OR Apache-2.0) AND IJG"
+[[jpeg-encoder.clarify.files]]
+path = "LICENSE-IJG"
+license = "IJG"
+checksum = "a21e92ec88aefc6823f0c51994783571a849e8d9b43d9ade61ec9d886776721e"
+[[jpeg-encoder.clarify.files]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "4d022727ea392ebba2fe5e9a5f78c610a0eae506b491f3db29c78b6d430d6503"
+
+# katexit 0.1.5: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.5: 763213e70762)
+[katexit.clarify]
+license = "MIT"
+[[katexit.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "5f07d298ab8ed26facce3ec504062337c0dee01a9e7a251940f225ce81415cc1"
+
+# khronos_api 3.1.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (3.1.0: f150967b1c44)
+[khronos_api.clarify]
+license = "Apache-2.0"
+[[khronos_api.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+# krilla-svg 0.8.1: declared MIT OR Apache-2.0
+#   MIT: LICENSE_MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.8.1: 3ffdf0588cf9)
+[krilla-svg.clarify]
+license = "MIT"
+[[krilla-svg.clarify.git]]
+path = "LICENSE_MIT"
+license = "MIT"
+checksum = "9d1eb142840c7acfd5511b4dd298cece3f0053f5809228906445cd8a3365592f"
+
+# libm 0.2.16: declared MIT
+#   MIT: package file LICENSE.txt
+[libm.clarify]
+license = "MIT"
+[[libm.clarify.files]]
+path = "LICENSE.txt"
+license = "MIT"
+checksum = "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"
+
+# lyon_geom 1.0.20: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (1.0.20: db98d26a1a90)
+[lyon_geom.clarify]
+license = "MIT"
+[[lyon_geom.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+
+# lyon_path 1.0.19: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (1.0.19: 56219c95c658)
+[lyon_path.clarify]
+license = "MIT"
+[[lyon_path.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+
+# lyon_tessellation 1.0.23: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (1.0.23: db98d26a1a90)
+[lyon_tessellation.clarify]
+license = "MIT"
+[[lyon_tessellation.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+
+# matrixcompare-core 0.1.0: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.0: d4517f8ecfaa)
+[matrixcompare-core.clarify]
+license = "MIT"
+[[matrixcompare-core.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "e9306dd6396046f8e887952447e1a1276ba198d65351590d85d641a7181bdf48"
+
+# minisign-verify 0.3.0: declared MIT
+#   MIT: package file LICENSE
+[minisign-verify.clarify]
+license = "MIT"
+[[minisign-verify.clarify.files]]
+path = "LICENSE"
+license = "MIT"
+checksum = "42c8695fbc468866d9756be99af0ba4e37d733f8daa3c8827c8d80b8bec1b2f9"
+
+# ouroboros 0.18.5: declared MIT OR Apache-2.0
+#   MIT: package file LICENSE_MIT
+[ouroboros.clarify]
+license = "MIT"
+[[ouroboros.clarify.files]]
+path = "LICENSE_MIT"
+license = "MIT"
+checksum = "b87740f87cbb0e8be9c4c21db4a265d5f297cd9ee3ea0ff4cf702de819ef6de7"
+
+# ouroboros_macro 0.18.5: declared MIT OR Apache-2.0
+#   MIT: package file LICENSE_MIT
+[ouroboros_macro.clarify]
+license = "MIT"
+[[ouroboros_macro.clarify.files]]
+path = "LICENSE_MIT"
+license = "MIT"
+checksum = "b87740f87cbb0e8be9c4c21db4a265d5f297cd9ee3ea0ff4cf702de819ef6de7"
+
+# owned_ttf_parser 0.25.1: declared Apache-2.0
+#   Apache-2.0: package file LICENSE
+[owned_ttf_parser.clarify]
+license = "Apache-2.0"
+[[owned_ttf_parser.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+
+# profiling 1.0.18: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (1.0.18: 8271551172eb)
+[profiling.clarify]
+license = "MIT"
+[[profiling.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "c8167fdeeed46d3f244d3f85c5bf998ce889343691c32be2c61a8bc4b5c08333"
+
+# profiling-procmacros 1.0.18: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (1.0.18: 8271551172eb)
+[profiling-procmacros.clarify]
+license = "MIT"
+[[profiling-procmacros.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "c8167fdeeed46d3f244d3f85c5bf998ce889343691c32be2c61a8bc4b5c08333"
+
+# pulp-wasm-simd-flag 0.1.1: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.1: 5eb07fd7b68e)
+[pulp-wasm-simd-flag.clarify]
+license = "MIT"
+[[pulp-wasm-simd-flag.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "d64f878c89bd5f1e5ada7e4aad57690b122727cf5229b7b87ea1980c188da1d9"
+
+# qrcodegen 1.8.0: declared MIT; the MIT text is only in the header comment of src/lib.rs
+#   MIT: package file src/lib.rs
+[qrcodegen.clarify]
+license = "MIT"
+[[qrcodegen.clarify.files]]
+path = "src/lib.rs"
+license = "MIT"
+start = "Copyright (c) Project Nayuki. (MIT License)"
+end = "dealings in the\n *   Software."
+checksum = "7e3ac657eca690cd970a465baa2b19e62e420665bc63a62118223faf83a85f2f"
+
+# ratex-font 0.1.14: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.14: 08cae0537793)
+[ratex-font.clarify]
+license = "MIT"
+[[ratex-font.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "f65e10eaa978c50a58c5e792110b4be5014b865edcb2ade49076bfcc98fa92b0"
+
+# ratex-layout 0.1.14: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.14: 08cae0537793)
+[ratex-layout.clarify]
+license = "MIT"
+[[ratex-layout.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "f65e10eaa978c50a58c5e792110b4be5014b865edcb2ade49076bfcc98fa92b0"
+
+# ratex-lexer 0.1.14: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.14: 08cae0537793)
+[ratex-lexer.clarify]
+license = "MIT"
+[[ratex-lexer.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "f65e10eaa978c50a58c5e792110b4be5014b865edcb2ade49076bfcc98fa92b0"
+
+# ratex-parser 0.1.14: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.14: 08cae0537793)
+[ratex-parser.clarify]
+license = "MIT"
+[[ratex-parser.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "f65e10eaa978c50a58c5e792110b4be5014b865edcb2ade49076bfcc98fa92b0"
+
+# ratex-types 0.1.14: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.14: 08cae0537793)
+[ratex-types.clarify]
+license = "MIT"
+[[ratex-types.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "f65e10eaa978c50a58c5e792110b4be5014b865edcb2ade49076bfcc98fa92b0"
+
+# rff-codec 0.4.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777)
+[rff-codec.clarify]
+license = "Apache-2.0"
+[[rff-codec.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-codec-pcm 0.4.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777)
+[rff-codec-pcm.clarify]
+license = "Apache-2.0"
+[[rff-codec-pcm.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-codec-vorbis 0.4.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777)
+[rff-codec-vorbis.clarify]
+license = "Apache-2.0"
+[[rff-codec-vorbis.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-core 0.4.3, 0.5.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777, 0.5.0: cb20b2bd2c00)
+[rff-core.clarify]
+license = "Apache-2.0"
+[[rff-core.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format 0.4.3, 0.5.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777, 0.5.0: cb20b2bd2c00)
+[rff-format.clarify]
+license = "Apache-2.0"
+[[rff-format.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-mkv 0.4.3, 0.5.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777, 0.5.0: cb20b2bd2c00)
+[rff-format-mkv.clarify]
+license = "Apache-2.0"
+[[rff-format-mkv.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-mp4 0.4.3, 0.5.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777, 0.5.0: cb20b2bd2c00)
+[rff-format-mp4.clarify]
+license = "Apache-2.0"
+[[rff-format-mp4.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-ogg 0.4.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777)
+[rff-format-ogg.clarify]
+license = "Apache-2.0"
+[[rff-format-ogg.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-wav 0.4.3: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777)
+[rff-format-wav.clarify]
+license = "Apache-2.0"
+[[rff-format-wav.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-subtitle 0.4.3, 0.5.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.3: 0fa510be8777, 0.5.0: cb20b2bd2c00)
+[rff-subtitle.clarify]
+license = "Apache-2.0"
+[[rff-subtitle.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rmcp 3.11.0, 3.8.0: declared Apache-2.0
+#   Apache-2.0: package file LICENSE
+[rmcp.clarify]
+license = "Apache-2.0"
+[[rmcp.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "0382b0057770ca05e9c350a50aa3b1c1fea84da0bc81d723bf00b9aa841be58a"
+
+# rmcp-macros 3.10.0, 3.11.0: declared Apache-2.0
+#   Apache-2.0: package file LICENSE
+[rmcp-macros.clarify]
+license = "Apache-2.0"
+[[rmcp-macros.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "0382b0057770ca05e9c350a50aa3b1c1fea84da0bc81d723bf00b9aa841be58a"
+
+# rstar 0.13.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.13.0: 82c969d4677a)
+[rstar.clarify]
+license = "MIT"
+[[rstar.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "9b3a76c27bac8f3e0ff2d1f64f65941c50310ae3ff69318cea230bd4a36822c5"
+
+# rusty_alloc 2.2.7: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (2.2.7: 3e95fa48afde)
+[rusty_alloc.clarify]
+license = "MIT"
+[[rusty_alloc.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "5ae63a6a5c8efacf08c3e30106123ba1bfe78b2c991bce55f9843aac1b801f37"
+
+# rusty_alloc-api 2.2.7: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (2.2.7: 3e95fa48afde)
+[rusty_alloc-api.clarify]
+license = "MIT"
+[[rusty_alloc-api.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "5ae63a6a5c8efacf08c3e30106123ba1bfe78b2c991bce55f9843aac1b801f37"
+
+# rusty_esp_audio-core 0.1.2: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.2: c8fc88a1290e)
+[rusty_esp_audio-core.clarify]
+license = "MIT"
+[[rusty_esp_audio-core.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "214697538b9d18a051308239e108aeaa919f1c5047d4973fa623795f3c513d37"
+
+# rusty_esp_core 0.1.4: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.4: ad55b57f3311)
+[rusty_esp_core.clarify]
+license = "MIT"
+[[rusty_esp_core.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "214697538b9d18a051308239e108aeaa919f1c5047d4973fa623795f3c513d37"
+
+# rusty_esp_dsp 0.1.2: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.2: cd8a791f2b6b)
+[rusty_esp_dsp.clarify]
+license = "MIT"
+[[rusty_esp_dsp.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "214697538b9d18a051308239e108aeaa919f1c5047d4973fa623795f3c513d37"
+
+# rusty_h264 0.17.2: declared BSD-2-Clause
+#   BSD-2-Clause: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.17.2: 995fe06596b8)
+[rusty_h264.clarify]
+license = "BSD-2-Clause"
+[[rusty_h264.clarify.git]]
+path = "LICENSE"
+license = "BSD-2-Clause"
+checksum = "238db9d6a751f2ba7d6e33edf4a6131d95bc80f3d0f6dadb35e4589956108381"
+
+# rusty_h264-common 0.17.2: declared BSD-2-Clause
+#   BSD-2-Clause: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.17.2: 995fe06596b8)
+[rusty_h264-common.clarify]
+license = "BSD-2-Clause"
+[[rusty_h264-common.clarify.git]]
+path = "LICENSE"
+license = "BSD-2-Clause"
+checksum = "238db9d6a751f2ba7d6e33edf4a6131d95bc80f3d0f6dadb35e4589956108381"
+
+# rusty_h264-decoder 0.17.2: declared BSD-2-Clause
+#   BSD-2-Clause: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.17.2: 995fe06596b8)
+[rusty_h264-decoder.clarify]
+license = "BSD-2-Clause"
+[[rusty_h264-decoder.clarify.git]]
+path = "LICENSE"
+license = "BSD-2-Clause"
+checksum = "238db9d6a751f2ba7d6e33edf4a6131d95bc80f3d0f6dadb35e4589956108381"
+
+# rusty_h264-encoder 0.17.2: declared BSD-2-Clause
+#   BSD-2-Clause: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.17.2: 995fe06596b8)
+[rusty_h264-encoder.clarify]
+license = "BSD-2-Clause"
+[[rusty_h264-encoder.clarify.git]]
+path = "LICENSE"
+license = "BSD-2-Clause"
+checksum = "238db9d6a751f2ba7d6e33edf4a6131d95bc80f3d0f6dadb35e4589956108381"
+
+# rusty_jpeg 0.4.7, 0.4.8: declared (MIT OR Apache-2.0) AND IJG
+#   MIT: package file LICENSE-MIT
+#   IJG: package file NOTICE.md
+[rusty_jpeg.clarify]
+license = "(MIT OR Apache-2.0) AND IJG"
+[[rusty_jpeg.clarify.files]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "22b83fb92a50418c7df9564b9c179fa2a0e74f293bc58b72dd7e218fc0902143"
+[[rusty_jpeg.clarify.files]]
+path = "NOTICE.md"
+license = "IJG"
+checksum = "5dc938b64cd9a13e0ce2514a4616486c63d8dec8358b57e5dfd0c034e0a87feb"
+
+# ryu 1.0.23: declared Apache-2.0 OR BSL-1.0
+#   Apache-2.0: package file LICENSE-APACHE
+[ryu.clarify]
+license = "Apache-2.0"
+[[ryu.clarify.files]]
+path = "LICENSE-APACHE"
+license = "Apache-2.0"
+checksum = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+
+# ryu-js 1.0.3: declared Apache-2.0 OR BSL-1.0
+#   Apache-2.0: package file LICENSE-APACHE
+[ryu-js.clarify]
+license = "Apache-2.0"
+[[ryu-js.clarify.files]]
+path = "LICENSE-APACHE"
+license = "Apache-2.0"
+checksum = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+
+# sigstore-bundle 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-bundle.clarify]
+license = "Apache-2.0"
+[[sigstore-bundle.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-crypto 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-crypto.clarify]
+license = "Apache-2.0"
+[[sigstore-crypto.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-merkle 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-merkle.clarify]
+license = "Apache-2.0"
+[[sigstore-merkle.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-rekor 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-rekor.clarify]
+license = "Apache-2.0"
+[[sigstore-rekor.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-trust-root 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-trust-root.clarify]
+license = "Apache-2.0"
+[[sigstore-trust-root.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-tsa 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-tsa.clarify]
+license = "Apache-2.0"
+[[sigstore-tsa.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-types 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-types.clarify]
+license = "Apache-2.0"
+[[sigstore-types.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# sigstore-verify 0.6.6: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.6: c9d76063833c)
+[sigstore-verify.clarify]
+license = "Apache-2.0"
+[[sigstore-verify.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# small_btree 0.1.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.0: ad8739f5e0b5)
+[small_btree.clarify]
+license = "MIT"
+[[small_btree.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# spirv 0.4.0+sdk-1.4.341.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.0+sdk-1.4.341.0: 8afc3d0ac8e1)
+[spirv.clarify]
+license = "Apache-2.0"
+[[spirv.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+# symphonia 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia.clarify]
+license = "MPL-2.0"
+[[symphonia.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-bundle-flac 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-bundle-flac.clarify]
+license = "MPL-2.0"
+[[symphonia-bundle-flac.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-bundle-mp3 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-bundle-mp3.clarify]
+license = "MPL-2.0"
+[[symphonia-bundle-mp3.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-codec-aac 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-codec-aac.clarify]
+license = "MPL-2.0"
+[[symphonia-codec-aac.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-codec-adpcm 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-codec-adpcm.clarify]
+license = "MPL-2.0"
+[[symphonia-codec-adpcm.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-codec-alac 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-codec-alac.clarify]
+license = "MPL-2.0"
+[[symphonia-codec-alac.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-codec-pcm 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-codec-pcm.clarify]
+license = "MPL-2.0"
+[[symphonia-codec-pcm.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-codec-vorbis 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-codec-vorbis.clarify]
+license = "MPL-2.0"
+[[symphonia-codec-vorbis.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-core 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-core.clarify]
+license = "MPL-2.0"
+[[symphonia-core.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-format-caf 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-format-caf.clarify]
+license = "MPL-2.0"
+[[symphonia-format-caf.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-format-isomp4 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-format-isomp4.clarify]
+license = "MPL-2.0"
+[[symphonia-format-isomp4.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-format-mkv 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-format-mkv.clarify]
+license = "MPL-2.0"
+[[symphonia-format-mkv.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-format-ogg 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-format-ogg.clarify]
+license = "MPL-2.0"
+[[symphonia-format-ogg.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-format-riff 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-format-riff.clarify]
+license = "MPL-2.0"
+[[symphonia-format-riff.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-metadata 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-metadata.clarify]
+license = "MPL-2.0"
+[[symphonia-metadata.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# symphonia-utils-xiph 0.5.5: declared MPL-2.0
+#   MPL-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.5: 6d533f261509)
+[symphonia-utils-xiph.clarify]
+license = "MPL-2.0"
+[[symphonia-utils-xiph.clarify.git]]
+path = "LICENSE"
+license = "MPL-2.0"
+checksum = "c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30"
+
+# sync_wrapper 1.0.2: declared Apache-2.0
+#   Apache-2.0: package file LICENSE
+[sync_wrapper.clarify]
+license = "Apache-2.0"
+[[sync_wrapper.clarify.files]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+
+# tag_ptr 0.1.0: declared Unlicense OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.0: ad8739f5e0b5)
+[tag_ptr.clarify]
+license = "MIT"
+[[tag_ptr.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "60d7cf4b66cef6bab24701e25f87829c4ce01fb734def53c41e5ed79ab434cb3"
+
+# truck-base 0.5.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.5.0: 487292c3686c)
+[truck-base.clarify]
+license = "Apache-2.0"
+[[truck-base.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# truck-derivers 0.1.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.0: 487292c3686c)
+[truck-derivers.clarify]
+license = "Apache-2.0"
+[[truck-derivers.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# truck-geotrait 0.4.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.0: 487292c3686c)
+[truck-geotrait.clarify]
+license = "Apache-2.0"
+[[truck-geotrait.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# truck-modeling 0.6.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.0: 487292c3686c)
+[truck-modeling.clarify]
+license = "Apache-2.0"
+[[truck-modeling.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# truck-polymesh 0.6.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.0: 487292c3686c)
+[truck-polymesh.clarify]
+license = "Apache-2.0"
+[[truck-polymesh.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# truck-topology 0.6.0: declared Apache-2.0
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.0: 487292c3686c)
+[truck-topology.clarify]
+license = "Apache-2.0"
+[[truck-topology.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# type-map 0.5.1: declared MIT OR Apache-2.0
+#   MIT: package file LICENSE-MIT
+[type-map.clarify]
+license = "MIT"
+[[type-map.clarify.files]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "b47fb719a40d9ef9c8e3be525c41ce129c46d613cfc96a91bddd7c19dcebf7a1"
+
+# wasmi 2.0.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (2.0.0: 2970aa871cc1)
+[wasmi.clarify]
+license = "MIT"
+[[wasmi.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "172bc1497507c1c363496bc23b0f16de8fa8e94befa85db6c8d9fa790e0a8657"
+
+# wasmi_collections 2.0.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (2.0.0: 2970aa871cc1)
+[wasmi_collections.clarify]
+license = "MIT"
+[[wasmi_collections.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "172bc1497507c1c363496bc23b0f16de8fa8e94befa85db6c8d9fa790e0a8657"
+
+# wasmi_core 2.0.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (2.0.0: 2970aa871cc1)
+[wasmi_core.clarify]
+license = "MIT"
+[[wasmi_core.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "172bc1497507c1c363496bc23b0f16de8fa8e94befa85db6c8d9fa790e0a8657"
+
+# wasmi_ir 2.0.0: declared MIT OR Apache-2.0
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (2.0.0: 2970aa871cc1)
+[wasmi_ir.clarify]
+license = "MIT"
+[[wasmi_ir.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "172bc1497507c1c363496bc23b0f16de8fa8e94befa85db6c8d9fa790e0a8657"
+
+# wasmparser 0.228.0: declared Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.228.0: e66235859a6e)
+[wasmparser.clarify]
+license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT"
+[[wasmparser.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# wide 0.7.33: declared Zlib OR Apache-2.0 OR MIT
+#   Zlib: package file LICENSE-ZLIB.md
+[wide.clarify]
+license = "Zlib"
+[[wide.clarify.files]]
+path = "LICENSE-ZLIB.md"
+license = "Zlib"
+checksum = "c43b9a9b1387ed53d2c49263838261129a010e280e3a174a792242c3e2c98db9"
+
+# windows 0.54.0, 0.61.3, 0.62.2: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows.clarify]
+license = "MIT"
+[[windows.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-collections 0.2.0, 0.3.2: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-collections.clarify]
+license = "MIT"
+[[windows-collections.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-core 0.54.0, 0.61.2, 0.62.2: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-core.clarify]
+license = "MIT"
+[[windows-core.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-future 0.2.1, 0.3.2: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-future.clarify]
+license = "MIT"
+[[windows-future.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-implement 0.60.2: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-implement.clarify]
+license = "MIT"
+[[windows-implement.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-interface 0.59.3: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-interface.clarify]
+license = "MIT"
+[[windows-interface.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-link 0.1.3, 0.2.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-link.clarify]
+license = "MIT"
+[[windows-link.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-numerics 0.2.0, 0.3.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-numerics.clarify]
+license = "MIT"
+[[windows-numerics.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-registry 0.6.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-registry.clarify]
+license = "MIT"
+[[windows-registry.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-result 0.1.2, 0.3.4, 0.4.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-result.clarify]
+license = "MIT"
+[[windows-result.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-strings 0.4.2, 0.5.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-strings.clarify]
+license = "MIT"
+[[windows-strings.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-sys 0.52.0, 0.59.0, 0.60.2, 0.61.2: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-sys.clarify]
+license = "MIT"
+[[windows-sys.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-targets 0.52.6, 0.53.5: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-targets.clarify]
+license = "MIT"
+[[windows-targets.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows-threading 0.1.0, 0.2.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows-threading.clarify]
+license = "MIT"
+[[windows-threading.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# windows_x86_64_msvc 0.52.6, 0.53.1: declared MIT OR Apache-2.0
+#   MIT: package file license-mit
+[windows_x86_64_msvc.clarify]
+license = "MIT"
+[[windows_x86_64_msvc.clarify.files]]
+path = "license-mit"
+license = "MIT"
+checksum = "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+
+# wuff 0.2.9: declared MIT
+#   MIT: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.2.9: 78e67f52713c)
+[wuff.clarify]
+license = "MIT"
+[[wuff.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "4b373ba4395e35d44ba1f41202c179b57ca3c5ba5e4a1aaafa1547aede7e1eb7"
+
+# zune-jpeg 0.4.21: declared MIT OR Apache-2.0 OR Zlib
+#   Zlib: LICENSE-ZLIB in the crate's repository at the commit in its .cargo_vcs_info.json (0.4.21: fa2c767a01d7)
+[zune-jpeg.clarify]
+license = "Zlib"
+[[zune-jpeg.clarify.git]]
+path = "LICENSE-ZLIB"
+license = "Zlib"
+checksum = "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352"

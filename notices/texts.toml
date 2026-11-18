@@ -1,0 +1,109 @@
+# Licence texts that make-notices.ps1 adds itself, after cargo-about, for crates that are still
+# without one and that a cargo-about clarification can't cover (README.md has the reasons):
+#
+# - `path` entries: crates built from local source (path dependencies, git checkouts). A clarify
+#   checksum covers the exact bytes, and git writes these files with CRLF or LF depending on
+#   core.autocrlf, so the same file has a different checksum in a worktree and in cargo's checkout.
+#   Here the checksum is SHA-256 of the text with CRLF turned into LF. `base` is `workspace` (the
+#   root of the crate's own workspace, found with `cargo locate-project --workspace`; the default)
+#   or `crate` (the crate's folder).
+# - `url` entries: registry crates whose repository cargo-about can't fetch from: no `repository`
+#   in their metadata, or a URL it can't turn into a raw-file address (one ending in `.git`). The URL
+#   names the repository and the commit from the package's .cargo_vcs_info.json. Only for registry
+#   crates.
+#
+# Match on `crate` (a name) or `repository` (a crate whose `repository` field is this, or whose git
+# source starts with it), optionally narrowed by `version`. `license` is the licence the text is;
+# for an `A OR B` crate, a text for either alternative covers it.
+
+# craft-libs: ArtCraft's shared crates, used as path dependencies (sibling worktrees) and as git
+# dependencies. Their licence files are at the craft-libs root.
+[[text]]
+repository = "https://github.com/storytold/craft-libs"
+base = "workspace"
+path = "LICENSE-MIT"
+license = "MIT"
+sha256 = "2f42c0cafc8ad394d91373fe1f342aee5453850b151a51405c68cae9ada86d26"
+
+# freehold-film: Film's engine crates (filmcraft-*), a git dependency of Effect and Ani.
+[[text]]
+repository = "https://github.com/Remade-With-Rust/freehold-film"
+base = "workspace"
+path = "LICENSE-MIT"
+license = "MIT"
+sha256 = "d2d8416f0883694c23b473e26372506e9e11f5f41b55a92b7388dab921d9a207"
+
+# serde_json here is rusty_json_turbo's serde_json shim (a git dependency), not the registry crate.
+[[text]]
+crate = "serde_json"
+base = "workspace"
+path = "LICENSE-MIT"
+license = "MIT"
+sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# krilla 0.8.2, vendored in craft-libs (vendor/krilla). The registry package has no licence file;
+# craft-libs keeps upstream's texts in licenses/pdf-writer (vendor/krilla/README.craft.md).
+[[text]]
+crate = "krilla"
+version = "0.8.2"
+base = "crate"
+path = "../../licenses/pdf-writer/LICENSE_MIT"
+license = "MIT"
+sha256 = "9d1eb142840c7acfd5511b4dd298cece3f0053f5809228906445cd8a3365592f"
+
+# truck-* crates vendored in Solid (vendor/truck-*): each has the Apache-2.0 text as LICENSE, which
+# cargo-about's scan doesn't recognise in this copy.
+[[text]]
+crate = "truck-geometry"
+base = "crate"
+path = "LICENSE"
+license = "Apache-2.0"
+sha256 = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+
+[[text]]
+crate = "truck-meshalgo"
+base = "crate"
+path = "LICENSE"
+license = "Apache-2.0"
+sha256 = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+
+[[text]]
+crate = "truck-shapeops"
+base = "crate"
+path = "LICENSE"
+license = "Apache-2.0"
+sha256 = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+
+[[text]]
+crate = "truck-stepio"
+base = "crate"
+path = "LICENSE"
+license = "Apache-2.0"
+sha256 = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+
+# zune-core 0.4.12 and zune-inflate 0.2.54 (MIT OR Apache-2.0 OR Zlib) have no licence file and no
+# repository field. Their .cargo_vcs_info.json points into etemesi254/zune-image, whose only licence
+# text at those commits is LICENSE-ZLIB.
+[[text]]
+crate = "zune-core"
+version = "0.4.12"
+url = "https://raw.githubusercontent.com/etemesi254/zune-image/f8fbb123d5ed04441e8324a555bfcda0cb1bd28f/LICENSE-ZLIB"
+license = "Zlib"
+sha256 = "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352"
+
+[[text]]
+crate = "zune-inflate"
+version = "0.2.54"
+url = "https://raw.githubusercontent.com/etemesi254/zune-image/69502ce83fdfecdd0beefd677e2abb3781b29d98/LICENSE-ZLIB"
+license = "Zlib"
+sha256 = "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352"
+
+# dasp_sample 0.11.0 (MIT OR Apache-2.0) has no licence file, and its repository field ends in `.git`
+# (https://github.com/rustaudio/sample.git), which cargo-about's raw-file URL keeps. The repository is
+# now rustaudio/dasp; the commit is the one in its .cargo_vcs_info.json.
+[[text]]
+crate = "dasp_sample"
+version = "0.11.0"
+url = "https://raw.githubusercontent.com/rustaudio/dasp/97c3bb9b2363c0b46ac1633858bf1054fd02a980/LICENSE-MIT"
+license = "MIT"
+sha256 = "b1d6df41ed3aa96806e74c729444d7c121d90e6660a6aed01d298e03fde475a0"
