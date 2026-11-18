@@ -621,3 +621,18 @@ files = ["crates/ui-egui/src/windows.test.rs"]
 mode = "text"
 from = "&[\"sbs\", \"mcraft\"][..]"
 to = "&[\"sbs\", \"free-material\", \"mcraft\"][..]"
+
+# The binary guard found the build folder's path in both programs: the SBS library root fell back to
+# `env!("CARGO_MANIFEST_DIR")/../../assets/sbs`, so a release build carried (and, on the build machine, read) the
+# source tree. The fallback stays for debug builds (upstream's tests read the library there); a release build
+# without an `assets/sbs` folder beside it uses the bundled library, as upstream's does on any other machine.
+[[replace]]
+files = ["crates/formats/src/sbs/library.rs"]
+mode = "text"
+from = "    std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"../../assets/sbs\")"
+to = "    #[cfg(debug_assertions)]\n    return std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\")).join(\"../../assets/sbs\");\n    #[cfg(not(debug_assertions))]\n    std::path::PathBuf::new()"
+
+[[forbid]]
+files = ["crates/formats/src/sbs/library.rs"]
+contains = "    std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\"))"
+reason = "a release build must not carry the build folder's path (binary guard, 2026-11-18)"
