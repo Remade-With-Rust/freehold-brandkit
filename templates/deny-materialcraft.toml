@@ -61,6 +61,13 @@ ignore = [
     { id = "RUSTSEC-2026-0368", reason = "zip 2 extract only, never called" },
     { id = "RUSTSEC-2026-0369", reason = "zip 2 extract only, never called" },
     { id = "RUSTSEC-2026-0429", reason = "zip 2 extract only, never called" },
+    # Published after the 11-11 config (checked 2026-11-18): -0545 is in zip's AES decryption, which Material's zip
+    # is built without (features: deflate only, no aes-crypto); -0548 is in ZipStreamReader, which Material never
+    # uses (it opens archives with ZipArchive and reads members by name). The fixes are in zip 9, not
+    # semver-compatible with zip 2. chrono is unmaintained, with no flaw reported (craft-update, rmcp, schemars).
+    { id = "RUSTSEC-2026-0545", reason = "zip AES only; Material's zip has no aes-crypto feature" },
+    { id = "RUSTSEC-2026-0548", reason = "zip ZipStreamReader only; never used" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; craft-update, rmcp, schemars" },
 ]
 
 # egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences, attributed as
