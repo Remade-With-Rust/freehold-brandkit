@@ -132,8 +132,10 @@ fn a_graph_asking_for_huge_images_stops_at_the_memory_budget() {
 /// At the default budget (4 GiB, no setting): eight 8192 x 8192 colour nodes (1 GiB each) would
 /// take 8 GiB. Four cook, the other four are refused before a pixel is allocated, and the next cook
 /// works. The process's images peak at the budget (the live check samples the machine's free
-/// memory while this runs).
+/// memory while this runs). It allocates the whole default budget (4 GiB), so it doesn't run in the full suite,
+/// where other test binaries and other sessions share the machine: run it alone with `--ignored`.
 #[test]
+#[ignore = "allocates the default 4 GiB budget: run alone with --ignored (materialcraft2-tools/memprobe.ps1)"]
 fn a_huge_graph_stops_at_the_default_memory_budget() {
     let _one = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     freehold_budget::set_memory_bytes(0);
