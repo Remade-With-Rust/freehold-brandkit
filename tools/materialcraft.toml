@@ -637,36 +637,120 @@ files = ["crates/formats/src/sbs/library.rs"]
 contains = "    std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\"))"
 reason = "a release build must not carry the build folder's path (binary guard, 2026-11-18)"
 
-# Freehold Texture reads `.mcmat` manifests up to version 1 (its `mcmat.rs`); MaterialCraft writes 2 and reads only 2,
-# with the same schema (format `craft-material`, name, graph, size, maps, parameters, inputs, presets, source). So
-# untouched TextureCraft refuses every material MaterialCraft exports, and the result of every linked-material
-# cook. Freehold Material writes 1, the version Texture reads, and reads 1 and 2. Name and format are unchanged
-# (the user's decision to keep `.mcmat`); untouched MaterialCraft, which insists on 2, can't read Freehold's.
-[[replace]]
-files = ["crates/formats/src/material/archive.rs"]
-mode = "text"
-from = "/// Newest manifest version this build reads and writes"
-to = "/// Freehold: the manifest version written, 1, which Freehold Texture reads (2, which MaterialCraft wrote, has the\n/// same schema, and Texture refuses it)"
-
-[[replace]]
-files = ["crates/formats/src/material/archive.rs"]
-mode = "text"
-from = "pub const VERSION: u32 = 2;"
-to = "pub const VERSION: u32 = 1;\n/// The newest manifest version read: MaterialCraft's 2, the same schema.\npub const NEWEST_READ: u32 = 2;"
-
+# `.mcmat` stays at manifest version 2, as MaterialCraft writes it (the user's decision, 2026-11-18). Freehold
+# Texture -1 reads only up to version 1 (the same schema), so it can't read Material's materials; Freehold Texture
+# -2 reads version 2. Freehold Material reads versions 1 and 2 (MaterialCraft read only 2).
 [[replace]]
 files = ["crates/formats/src/material/archive.rs"]
 mode = "text"
 from = "    if manifest.format != FORMAT || manifest.version != VERSION {"
-to = "    if manifest.format != FORMAT || !(1..=NEWEST_READ).contains(&manifest.version) {"
+to = "    if manifest.format != FORMAT || !(1..=VERSION).contains(&manifest.version) {"
 
 [[replace]]
 files = ["crates/formats/src/material/archive.rs"]
 mode = "text"
 from = "        let newer = Manifest { version: VERSION + 1, ..m };"
-to = "        let newer = Manifest { version: NEWEST_READ + 1, ..m.clone() };\n        // MaterialCraft's version 2 still reads.\n        assert!(read_material(&write_material(&Manifest { version: 2, ..m.clone() }, &[], b\"\").unwrap()).is_ok());"
+to = "        let newer = Manifest { version: VERSION + 1, ..m.clone() };\n        // Version 1 (the same schema; Freehold Texture -1's version) still reads.\n        assert!(read_material(&write_material(&Manifest { version: 1, ..m.clone() }, &[], b\"\").unwrap()).is_ok());"
+
+# =====================================================================================================
+# No absolute paths in the files a document travels in (the user's rule, 2026-11-18, first decided for Freehold
+# Texture's meshes). Audit of what Material writes:
+#   - `.free-material` archives: every dependency package and resource is copied inside (upstream), so no host
+#     path; library aliases (`sbs://`) stay names.
+#   - `.sbs` saves: resources are written into `resources/` beside the package (relative, upstream). References to
+#     other `.sbs` packages (graph and function instances) were stored by `document_path::relative`: `../`-climbing
+#     paths outside the folder, and **absolute paths** on another drive.
+#   - Byte-only SBS (the source package inside a `.mcmat`, recovery bytes, Send to Freehold Texture): references
+#     to other packages were stored **absolute**, as the session holds them.
+#   - `.mcmat` manifests name only their own entries. Recent files and the last folder live in the app's settings,
+#     never in a document.
+# `templates/material-freehold-paths.rs` stores every host path by the rule; `file.locatePackage` and the desktop's
+# ask-once dialog (`templates/material-freehold-locate.rs`) locate a package that can't be found;
+# `freehold_paths` (tests) proves it.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/freehold_paths.rs"
+template = "material-freehold-paths.rs"
+
+[[append]]
+path = "crates/engine/src/lib.rs"
+text = """
+
+/// Freehold: no absolute paths in saved files, and locating a package that can't be found.
+pub mod freehold_paths;
+"""
+
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "        v.extend(crate::file_cmds::specs());"
+to = "        v.extend(crate::file_cmds::specs());\n        v.extend(crate::freehold_paths::specs());"
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "                resource.source = crate::document_path::relative(path, &resource.source);"
+to = "                resource.source = crate::freehold_paths::stored(Some(path), &resource.source);"
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "                instance.package = crate::document_path::relative(path, &instance.package);"
+to = "                instance.package = crate::freehold_paths::stored(Some(path), &instance.package);"
+
+[[replace]]
+files = ["crates/engine/src/file_cmds.rs"]
+mode = "text"
+from = "    let mut package = session.pkg.clone();"
+to = "    let mut package = session.pkg.clone();\n    if path.is_none() {\n        crate::freehold_paths::store_references(&mut package, None);\n    }"
+
+[[replace]]
+files = ["crates/engine/src/material_cmds.rs"]
+mode = "text"
+from = "    let source = materialcraft_formats::sbs::write_sbs(&pkg)?;"
+to = "    let source = {\n        let mut pkg = pkg.clone();\n        crate::freehold_paths::store_references(&mut pkg, None);\n        materialcraft_formats::sbs::write_sbs(&pkg)?\n    };"
 
 [[forbid]]
-files = ["crates/formats/src/material/archive.rs"]
-contains = "pub const VERSION: u32 = 2;"
-reason = "Freehold Texture reads .mcmat manifests up to version 1"
+files = ["crates/engine/src/file_cmds.rs"]
+contains = "crate::document_path::relative(path,"
+reason = "saved files store host paths by Freehold's rule (freehold_paths::stored)"
+
+[[write]]
+path = "crates/engine/tests/freehold_paths.rs"
+template = "material-freehold-paths-tests.rs"
+
+[[write]]
+path = "crates/ui-egui/src/freehold_locate.rs"
+template = "material-freehold-locate.rs"
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "mod annotation;"
+to = "mod annotation;\n/// Freehold: a package an opened document can't find is asked for once.\nmod freehold_locate;"
+
+[[replace]]
+files = ["crates/ui-egui/src/native_dialogs.rs"]
+mode = "text"
+from = "    BindInput(Value, GraphRef),"
+to = "    BindInput(Value, GraphRef),\n    /// Freehold: the file for a package `document` refers to and couldn't find\n    LocatePackage {\n        document: u64,\n        missing: String,\n    },"
+
+[[replace]]
+files = ["crates/ui-egui/src/native_dialogs.rs"]
+mode = "text"
+from = "        Then::OpenPackage => crate::windows::open_path(app, &picked),"
+to = "        Then::OpenPackage => crate::windows::open_path(app, &picked),\n        Then::LocatePackage { document, missing } => crate::freehold_locate::located(app, document, &missing, &picked),"
+
+[[replace]]
+files = ["crates/ui-egui/src/windows.rs"]
+mode = "text"
+from = "        after_open(app);"
+to = "        after_open(app);\n        crate::freehold_locate::ask(app);"
+
+# Saves use freehold_paths::stored now; upstream's relative() stays (unused) so its own logic is untouched.
+[[replace]]
+files = ["crates/engine/src/document_path.rs"]
+mode = "text"
+from = "pub(crate) fn relative(owner: &str, source: &str) -> String {"
+to = "#[allow(dead_code)] // Freehold: saves store host paths with freehold_paths::stored\npub(crate) fn relative(owner: &str, source: &str) -> String {"
