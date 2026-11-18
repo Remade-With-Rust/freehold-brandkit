@@ -1,4 +1,8 @@
-# Freehold Texture: the brand layer on TextureCraft's house branch (v0.6.0 + house swaps).
+# Upstream's Flatpak update check (new in v0.6.1) reads the Linux packaging, which Freehold doesn't ship (MATA
+# installs tools); the check goes with it, as Ani's did.
+remove_paths = ["crates/ui-egui/tests/flatpak_updates.rs"]
+
+# Freehold Texture: the brand layer on TextureCraft's house branch (v0.6.1 + house swaps).
 # Names come from brand.toml ([tools.texturecraft], placeholders until Tim confirms them).
 
 [repo]
@@ -21,6 +25,14 @@ version = "2.2.7"
 [[lock_pin]]
 name = "rusty_jpeg"
 version = "0.4.7"
+
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.2"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.1.3"
 
 # Upstream's code-review bot settings: not shipped, and nothing here runs it.
 [[keep]]
@@ -126,19 +138,19 @@ files = ["crates/ui-egui/src/updates_ui.rs"]
 from = "storytold/texturecraft"
 to = "freehold/{gui_bin}"
 
-# Every craft-libs crate Texture links (all pinned at 1b34eba upstream) comes from the Freehold branch at that
+# Every craft-libs crate Texture links (all pinned at 6e03f65 upstream since v0.6.1) comes from the Freehold branch at that
 # revision, which carries the shared hand patch (MATA names the release in a file; nothing else is asked).
 [[append]]
 path = "Cargo.toml"
 text = """
 [patch."https://github.com/storytold/craft-libs"]
-craft-ui = { path = "../craft-libs-1b34eba/crates/ui" }
-craft-window = { path = "../craft-libs-1b34eba/crates/window" }
-craft-update = { path = "../craft-libs-1b34eba/crates/update" }
-craft-dialogs = { path = "../craft-libs-1b34eba/crates/dialogs" }
-craft-keymap = { path = "../craft-libs-1b34eba/crates/keymap" }
-craft-quit = { path = "../craft-libs-1b34eba/crates/quit" }
-craft-menu = { path = "../craft-libs-1b34eba/crates/menu" }
+craft-ui = { path = "../craft-libs-6e03f65/crates/ui" }
+craft-window = { path = "../craft-libs-6e03f65/crates/window" }
+craft-update = { path = "../craft-libs-6e03f65/crates/update" }
+craft-dialogs = { path = "../craft-libs-6e03f65/crates/dialogs" }
+craft-keymap = { path = "../craft-libs-6e03f65/crates/keymap" }
+craft-quit = { path = "../craft-libs-6e03f65/crates/quit" }
+craft-menu = { path = "../craft-libs-6e03f65/crates/menu" }
 """
 
 # =====================================================================================================
@@ -279,7 +291,14 @@ pub const OLD_PROJECT_EXT: &str = "tcraft";
 
 /// Whether `ext` (no dot, any case) is a project's: Freehold's extension or the old app's.
 pub fn is_project_ext(ext: &str) -> bool {
-    ext.eq_ignore_ascii_case(PROJECT_EXT) || ext.eq_ignore_ascii_case(OLD_PROJECT_EXT)
+    ext.eq_ignore_ascii_case(PROJECT_EXT) || (ext.eq_ignore_ascii_case(OLD_PROJECT_EXT) && reads_old("extension:tcraft"))
+}
+
+/// Whether this build still reads the old app's `name` (an extension such as `extension:tcraft`).
+/// Always true in a release build. In a debug build `FH_PROOF_OFF=<name>` turns that one read off, so
+/// the tests that cover it can be shown to fail without it (the read-old proofs).
+pub fn reads_old(name: &str) -> bool {
+    if cfg!(debug_assertions) { std::env::var("FH_PROOF_OFF").map_or(true, |off| off != name) } else { true }
 }
 
 /// Where Save writes a project opened from `path` (Freehold): the same name under the new extension when
@@ -287,7 +306,7 @@ pub fn is_project_ext(ext: &str) -> bool {
 pub fn save_path_for(path: &str) -> String {
     let p = std::path::Path::new(path);
     match p.extension().and_then(std::ffi::OsStr::to_str) {
-        Some(ext) if ext.eq_ignore_ascii_case(OLD_PROJECT_EXT) => {
+        Some(ext) if ext.eq_ignore_ascii_case(OLD_PROJECT_EXT) && reads_old("extension:tcraft") => {
             let new = p.with_extension(PROJECT_EXT);
             if new.exists() { path.to_string() } else { new.to_string_lossy().into_owned() }
         }
@@ -350,7 +369,12 @@ to = "        if !texturecraft_engine::core::is_project_ext(&ext_of(path)) {"
 files = ["apps/texturecraft-cli/src/main.rs"]
 mode = "text"
 from = "Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(PROJECT_EXT))"
-to = "Path::new(path).extension().is_some_and(|e| e.eq_ignore_ascii_case(PROJECT_EXT) || e.eq_ignore_ascii_case(texturecraft_engine::core::OLD_PROJECT_EXT))"
+to = "Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(texturecraft_engine::core::is_project_ext)"
+
+# The CLI's project check now asks core::is_project_ext, so its PROJECT_EXT import goes.
+[[drop_lines]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+contains = "use texturecraft_engine::core::PROJECT_EXT;"
 
 [[replace]]
 files = ["crates/ui-egui/src/web_files.rs"]
@@ -407,26 +431,20 @@ to = "            Some(p) if texturecraft_engine::core::is_project_ext(&ext_of(p
 files = ["crates/engine/src/material_lib.rs"]
 mode = "text"
 from = "    let path = if path.ends_with(&format!(\".{SMART_MATERIAL_EXT}\")) { path.to_string() } else { format!(\"{path}.{SMART_MATERIAL_EXT}\") };"
-to = "    let path = if path.ends_with(&format!(\".{SMART_MATERIAL_EXT}\")) || path.ends_with(&format!(\".{OLD_SMART_MATERIAL_EXT}\")) { path.to_string() } else { format!(\"{path}.{SMART_MATERIAL_EXT}\") };"
+to = "    let path = if path.ends_with(&format!(\".{SMART_MATERIAL_EXT}\")) || (path.ends_with(&format!(\".{OLD_SMART_MATERIAL_EXT}\")) && texturecraft_core::reads_old(\"extension:tcmat\")) { path.to_string() } else { format!(\"{path}.{SMART_MATERIAL_EXT}\") };"
 
 # The shelves list both extensions from the user's folders.
 [[replace]]
 files = ["crates/ui-egui/src/shelf.rs"]
 mode = "text"
 from = "x == \"tcmat\" || x == MCMAT_EXT"
-to = "x == texturecraft_engine::material_lib::SMART_MATERIAL_EXT || x == texturecraft_engine::material_lib::OLD_SMART_MATERIAL_EXT || x == MCMAT_EXT"
-
-[[replace]]
-files = ["crates/ui-egui/src/shelf.rs"]
-mode = "text"
-from = "    use texturecraft_engine::brush_preset_cmds::BRUSH_EXT;"
-to = "    use texturecraft_engine::brush_preset_cmds::{BRUSH_EXT, OLD_BRUSH_EXT};"
+to = "texturecraft_engine::freehold::is_smart_material_ext(x) || x == MCMAT_EXT"
 
 [[replace]]
 files = ["crates/ui-egui/src/shelf.rs"]
 mode = "text"
 from = "p.extension().is_some_and(|x| x == BRUSH_EXT)"
-to = "p.extension().is_some_and(|x| x == BRUSH_EXT || x == OLD_BRUSH_EXT)"
+to = "p.extension().is_some_and(texturecraft_engine::freehold::is_brush_ext)"
 
 [[forbid]]
 files = ["crates/core/src/lib.rs"]
@@ -456,3 +474,197 @@ version = "1.14.1"
 [[lock_update]]
 name = "clipboard-win"
 version = "5.4.3"
+
+# Advisories in v0.6.1's lockfile, fixed by semver-compatible releases (cargo deny, 2026-11-18):
+#   rmcp 3.5.1 (the MCP server, used here over stdio only): RUSTSEC-2026-0457 (OAuth client SSRF filter),
+#   -0461 (Streamable HTTP server schema cache), -0462 (Streamable HTTP client body buffering). Texture uses
+#   none of those transports, but the fix is a compatible release: 3.11.0 (rust-version 1.88).
+#   rustix 1.1.5: RUSTSEC-2026-0486 (xattr functions, unsound). The lock has two rustix versions (0.38 too),
+#   so the update names 1.1.5 (Ani's lesson).
+[[lock_update]]
+name = "rmcp"
+version = "3.11.0"
+
+[[lock_update]]
+name = "rustix@1.1.5"
+version = "1.1.6"
+# =====================================================================================================
+# FH-21: linked materials. A linked material keeps a Freehold Material graph (a `.mcraft` package) inside the
+# project, and a cook runs that graph in another program. Texture can't prove that program has no file,
+# network or process access, or that a runaway graph stops, so (the user's rule, 2026-11-15) cooking stays off
+# until a person turns it on. One switch for the process (crates/engine/src/freehold.rs,
+# templates/texture-freehold-engine.rs), off when either program starts:
+#   - the app turns it on from a check box in a linked material's panel (`material-link-allowed.txt` beside
+#     the settings, only the word `on`, written only by that check box; scripted runs keep it off);
+#   - the command line turns it on only for `run` and `batch`, only with `--material-link`.
+# Agent channels never start it, even when it is on: the command line's `mcp` and `serve` (the whole process)
+# and the app's control channel (each request, on its thread). The program is Freehold Material's
+# (`freehold-material-cli`, `freehold-material`) next to this program, or the one MATERIALCRAFT_CLI /
+# MATERIALCRAFT or the in-process setting names; never one found on PATH (the coordinator, 2026-11-18). It
+# gets no control token, and a cook that runs past 120 s is stopped.
+# templates/texture-freehold-material-link.rs counts programs started, off and on.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/freehold.rs"
+template = "texture-freehold-engine.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod link_cmds;"
+to = "pub mod freehold;\npub mod link_cmds;"
+
+# The program: the in-process setting, the variable, or next to this program; never PATH.
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "/// A MaterialCraft executable: `$<env>`, else next to this program, else `name` on `PATH`."
+to = "/// A Freehold Material executable: the setting or `$<env>`, else next to this program; never one on `PATH`\n/// (Freehold: `freehold::material_tool`)."
+
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "pub fn materialcraft_tool(name: &str, env: &str) -> std::path::PathBuf {\n    if let Some(p) = std::env::var_os(env).filter(|p| !p.is_empty()) {\n        return p.into();\n    }\n    let exe = format!(\"{name}{}\", std::env::consts::EXE_SUFFIX);\n    std::env::current_exe().ok().and_then(|e| Some(e.parent()?.join(&exe))).filter(|p| p.is_file()).unwrap_or_else(|| exe.into())\n}"
+to = "pub fn materialcraft_tool(name: &str, env: &str) -> std::path::PathBuf {\n    crate::freehold::material_tool(name, env)\n}"
+
+[[forbid]]
+files = ["crates/engine/src/link_cmds.rs"]
+contains = ".filter(|p| p.is_file()).unwrap_or_else(|| exe.into())"
+reason = "the Freehold Material program never comes from PATH"
+
+# Open in Freehold Material: only when turned on, not for an agent, without the token.
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "    quiet(&app).arg(package).spawn().map(drop).map_err(|e| {"
+to = "    crate::freehold::may_start_material()?;\n    crate::freehold::spawn_material_app(quiet(&app).arg(package)).map_err(|e| {"
+
+# Cooks: refused while off or for an agent; run without the token and within the time budget.
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "        let other = |e: String| EngineError::Other(e);\n        let n = NEXT_JOB"
+to = "        crate::freehold::may_start_material()?;\n        let other = |e: String| EngineError::Other(e);\n        let n = NEXT_JOB"
+
+[[replace]]
+files = ["crates/engine/src/link_cmds.rs"]
+mode = "text"
+from = "            let run = quiet(&cli).arg(\"run\").arg(&src).arg(\"file.exportMaterial\").arg(params.to_string()).output().map_err(|e| {"
+to = "            let run = crate::freehold::run_material_cli(quiet(&cli).arg(\"run\").arg(&src).arg(\"file.exportMaterial\").arg(params.to_string())).map_err(|e| {"
+
+[[forbid]]
+files = ["crates/engine/src/link_cmds.rs"]
+contains = ".output().map_err(|e| {"
+reason = "a cook runs through freehold::run_material_cli (switch, no token, time budget)"
+
+# The app's own cooks (the link panel, on a worker thread) ask first, on the interface thread.
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "        match self.session.link_job(layer, &serde_json::Map::new()) {"
+to = "        if let Err(e) = texturecraft_engine::freehold::may_start_material() {\n            self.toast(e.to_string(), true);\n            return;\n        }\n        match self.session.link_job(layer, &serde_json::Map::new()) {"
+
+# The app's control channel: every request runs as an agent's.
+[[replace]]
+files = ["crates/ui-egui/src/control.rs"]
+mode = "text"
+from = "pub fn handle(app: &mut TextureCraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {"
+to = "/// Freehold: everything the control channel asks runs as an agent's request, so it never starts Freehold\n/// Material (`texturecraft_engine::freehold`).\npub fn handle(app: &mut TextureCraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {\n    texturecraft_engine::freehold::as_agent(|| handle_request(app, ctx, method, p))\n}\n\nfn handle_request(app: &mut TextureCraftApp, ctx: &egui::Context, method: &str, p: &Value) -> Value {"
+
+# The person's switch, in a linked material's panel.
+[[write]]
+path = "crates/ui-egui/src/freehold_link.rs"
+template = "texture-freehold-link-switch.rs"
+
+[[replace]]
+files = ["crates/ui-egui/src/lib.rs"]
+mode = "text"
+from = "pub mod file_dialogs;"
+to = "pub mod file_dialogs;\npub mod freehold_link;"
+
+[[replace]]
+files = ["crates/ui-egui/src/dock.rs"]
+mode = "text"
+from = "    #[cfg(not(target_arch = \"wasm32\"))]\n    ui.horizontal(|ui| {\n        if ui.button(tr(\"Re-cook\")).clicked() {"
+to = "    #[cfg(not(target_arch = \"wasm32\"))]\n    crate::freehold_link::switch(app, ui);\n    #[cfg(not(target_arch = \"wasm32\"))]\n    ui.horizontal(|ui| {\n        if ui.button(tr(\"Re-cook\")).clicked() {"
+
+# Both programs start with it off; the app then takes the person's remembered choice.
+[[replace]]
+files = ["apps/texturecraft/src/main.rs"]
+mode = "text"
+from = "    if let Some(file) = &ui_file {\n        let _ = ui_state_store::FILE.set(file.clone());"
+to = "    // Freehold: linked materials cook only once a person turns that on (their choice, beside the settings).\n    texturecraft_engine::freehold::start_with_material_link_off();\n    texturecraft_ui_egui::freehold_link::load_choice(if persistence_path.is_some() { None } else { eframe::storage_dir(APP_NAME).map(|folder| folder.join(\"material-link-allowed.txt\")) });\n    if let Some(file) = &ui_file {\n        let _ = ui_state_store::FILE.set(file.clone());"
+
+[[replace]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+mode = "text"
+from = "fn main() {\n    let args: Vec<String> = std::env::args().skip(1).collect();"
+to = "fn main() {\n    texturecraft_engine::freehold::start_with_material_link_off();\n    let args: Vec<String> = std::env::args().skip(1).collect();"
+
+[[replace]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+mode = "text"
+from = "    (\"run\", &[\"-o\"], &[]),\n    (\"batch\", &[], &[]),"
+to = "    (\"run\", &[\"-o\"], &[\"--material-link\"]),\n    (\"batch\", &[], &[\"--material-link\"]),"
+
+[[replace]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+mode = "text"
+from = "        \"run\" => run(a),\n        \"batch\" => batch(a),"
+to = "        \"run\" => {\n            texturecraft_engine::freehold::set_material_link(a.has(\"--material-link\"));\n            run(a)\n        }\n        \"batch\" => {\n            texturecraft_engine::freehold::set_material_link(a.has(\"--material-link\"));\n            batch(a)\n        }"
+
+[[replace]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+mode = "text"
+from = "        \"mcp\" => mcp(a),\n        \"serve\" => serve(a),"
+to = "        \"mcp\" => {\n            texturecraft_engine::freehold::set_agent_channel(true);\n            mcp(a)\n        }\n        \"serve\" => {\n            texturecraft_engine::freehold::set_agent_channel(true);\n            serve(a)\n        }"
+
+[[replace]]
+files = ["apps/texturecraft-cli/src/main.rs"]
+mode = "text"
+from = "      Run one command and print its JSON result; -o saves the project."
+to = "      Run one command and print its JSON result; -o saves the project. --material-link lets a\n      linked material cook in Freehold Material (off without it)."
+
+[[write]]
+path = "crates/engine/tests/freehold_material_link.rs"
+template = "texture-freehold-material-link.rs"
+
+# =====================================================================================================
+# FH-21: a menu item an agent invokes over MCP (`ui_menu_invoke`, bridged to `ui.menu.invoke`) passes the same
+# command policy as `command_run` (the coordinator, 2026-11-18). Upstream forwarded any id, so a refused
+# `file.*` command ran as a "menu item", and Reimport Mesh read whatever file the project names (a host path
+# the document chose). Agents use `mesh_reimport`. templates/texture-menu-policy-tests.rs proves it.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/automation/src/workspace.rs"]
+mode = "text"
+from = "/// Whether `params` names a host path or folder at its own top level"
+to = "/// Freehold: a menu item an agent invokes (MCP's `ui_menu_invoke`) passes the same policy as `command_run`,\n/// with no parameters; and Reimport Mesh, which from a menu reads the mesh file the project names wherever it\n/// is, is refused (agents use `mesh_reimport`).\npub fn authorize_menu_item(id: &str) -> Result<(), AutomationError> {\n    if id == \"file.reimportMesh\" {\n        return Err(bad(\"`file.reimportMesh` from a menu reads the mesh file the project names, anywhere on this computer: use mesh_reimport\".to_string()));\n    }\n    authorize_command(id, &Value::Null)\n}\n\n/// Whether `params` names a host path or folder at its own top level"
+
+[[replace]]
+files = ["crates/automation/src/server.rs"]
+mode = "text"
+from = "                \"project.save\" if p.get(\"path\").is_none() => b.call(\"ui.menu.invoke\", json!({\"id\": \"file.save\"})).await,"
+to = "                \"ui.menu.invoke\" => {\n                    // Freehold: a menu item passes the same policy as command_run.\n                    crate::workspace::authorize_menu_item(p.get(\"id\").and_then(Value::as_str).unwrap_or_default())?;\n                    b.call(method, p).await\n                }\n                \"project.save\" if p.get(\"path\").is_none() => b.call(\"ui.menu.invoke\", json!({\"id\": \"file.save\"})).await,"
+
+[[write]]
+path = "crates/automation/src/freehold_menu_tests.rs"
+template = "texture-menu-policy-tests.rs"
+
+[[append]]
+path = "crates/automation/src/server.rs"
+text = """
+#[cfg(test)]
+#[path = "freehold_menu_tests.rs"]
+mod freehold_menu_tests;
+"""
+
+# =====================================================================================================
+# FH-21: the updater's identity, with a test.
+# =====================================================================================================
+
+[[write]]
+path = "crates/ui-egui/tests/freehold_updater.rs"
+template = "texture-updater-identity.rs"

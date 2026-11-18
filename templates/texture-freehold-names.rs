@@ -7,7 +7,7 @@ use texturecraft_engine::geom::primitives;
 use texturecraft_engine::{Session, execute};
 
 fn session() -> Session {
-    Session::new_project("names", primitives::sphere(1.0, 24, 12), "builtin:sphere", None, 64).unwrap()
+    Session::new_project("names", primitives::sphere(1.0, 24, 12), "builtin:sphere", None, 128).unwrap()
 }
 
 fn dir(name: &str) -> std::path::PathBuf {
@@ -85,6 +85,9 @@ fn smart_materials_and_brush_presets_save_new_and_load_old() {
     let old_mat = d.join("Rust.tcmat");
     std::fs::copy(&mat, &old_mat).unwrap();
     execute(&mut s, "material.load", &json!({"path": old_mat.to_str().unwrap()})).unwrap();
+    // A name typed with the old app's extension is kept (the file is the same format).
+    let typed = path_of(&execute(&mut s, "material.save", &json!({"path": d.join("Typed.tcmat").to_str().unwrap()})).unwrap());
+    assert!(typed.ends_with("Typed.tcmat"), "{typed}");
 
     let brush = d.join("Mine.free-texture-brush");
     execute(&mut s, "brush.preset.save", &json!({"path": brush.to_str().unwrap()})).unwrap();
@@ -92,4 +95,16 @@ fn smart_materials_and_brush_presets_save_new_and_load_old() {
     std::fs::copy(&brush, &old_brush).unwrap();
     execute(&mut s, "brush.preset.load", &json!({"path": old_brush.to_str().unwrap()})).unwrap();
     let _ = std::fs::remove_dir_all(&d);
+}
+
+#[test]
+fn the_shelves_list_the_old_apps_smart_materials_and_brush_presets() {
+    use std::ffi::OsStr;
+    use texturecraft_engine::freehold::{is_brush_ext, is_smart_material_ext};
+    assert!(is_smart_material_ext(OsStr::new("free-texture-material")));
+    assert!(is_smart_material_ext(OsStr::new("tcmat")), "the old app's smart materials are listed");
+    assert!(!is_smart_material_ext(OsStr::new("tcbrush")));
+    assert!(is_brush_ext(OsStr::new("free-texture-brush")));
+    assert!(is_brush_ext(OsStr::new("tcbrush")), "the old app's brush presets are listed");
+    assert!(!is_brush_ext(OsStr::new("tcmat")));
 }
