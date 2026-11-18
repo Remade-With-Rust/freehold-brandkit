@@ -110,6 +110,8 @@ fn a_cook_from_freehold_textures_call_writes_the_material_it_asked_for() {
     assert!(took < Duration::from_secs(120));
     let (cooked, source) = read_material(&std::fs::read(d.join("out.mcmat")).unwrap()).unwrap();
     assert_eq!(cooked.size, [64, 64], "the size Texture asked for");
+    assert!(cooked.version <= 1, "Freehold Texture reads .mcmat manifests up to version 1, not {}", cooked.version);
+    assert!(manifest.version <= 1, "the material Texture links was written at a version it reads");
     assert!(cooked.maps.iter().any(|m| m.usage == "normal"), "{:?}", cooked.maps);
     assert!(!source.is_empty(), "the source package travels with the material");
     let _ = std::fs::remove_dir_all(&d);

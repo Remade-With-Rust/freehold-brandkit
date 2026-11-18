@@ -636,3 +636,37 @@ to = "    #[cfg(debug_assertions)]\n    return std::path::Path::new(env!(\"CARGO
 files = ["crates/formats/src/sbs/library.rs"]
 contains = "    std::path::Path::new(env!(\"CARGO_MANIFEST_DIR\"))"
 reason = "a release build must not carry the build folder's path (binary guard, 2026-11-18)"
+
+# Freehold Texture reads `.mcmat` manifests up to version 1 (its `mcmat.rs`); MaterialCraft writes 2 and reads only 2,
+# with the same schema (format `craft-material`, name, graph, size, maps, parameters, inputs, presets, source). So
+# untouched TextureCraft refuses every material MaterialCraft exports, and the result of every linked-material
+# cook. Freehold Material writes 1, the version Texture reads, and reads 1 and 2. Name and format are unchanged
+# (the user's decision to keep `.mcmat`); untouched MaterialCraft, which insists on 2, can't read Freehold's.
+[[replace]]
+files = ["crates/formats/src/material/archive.rs"]
+mode = "text"
+from = "/// Newest manifest version this build reads and writes"
+to = "/// Freehold: the manifest version written, 1, which Freehold Texture reads (2, which MaterialCraft wrote, has the\n/// same schema, and Texture refuses it)"
+
+[[replace]]
+files = ["crates/formats/src/material/archive.rs"]
+mode = "text"
+from = "pub const VERSION: u32 = 2;"
+to = "pub const VERSION: u32 = 1;\n/// The newest manifest version read: MaterialCraft's 2, the same schema.\npub const NEWEST_READ: u32 = 2;"
+
+[[replace]]
+files = ["crates/formats/src/material/archive.rs"]
+mode = "text"
+from = "    if manifest.format != FORMAT || manifest.version != VERSION {"
+to = "    if manifest.format != FORMAT || !(1..=NEWEST_READ).contains(&manifest.version) {"
+
+[[replace]]
+files = ["crates/formats/src/material/archive.rs"]
+mode = "text"
+from = "        let newer = Manifest { version: VERSION + 1, ..m };"
+to = "        let newer = Manifest { version: NEWEST_READ + 1, ..m.clone() };\n        // MaterialCraft's version 2 still reads.\n        assert!(read_material(&write_material(&Manifest { version: 2, ..m.clone() }, &[], b\"\").unwrap()).is_ok());"
+
+[[forbid]]
+files = ["crates/formats/src/material/archive.rs"]
+contains = "pub const VERSION: u32 = 2;"
+reason = "Freehold Texture reads .mcmat manifests up to version 1"
