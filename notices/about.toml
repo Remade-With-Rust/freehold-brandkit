@@ -1524,3 +1524,12 @@ license = "Apache-2.0"
 path = "LICENSE"
 license = "Apache-2.0"
 checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-mp3 0.6.3: declared Apache-2.0 (new in Sound and Deck -4: raw MPEG Layer I/II framing)
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.3: 64310fd32ed6)
+[rff-format-mp3.clarify]
+license = "Apache-2.0"
+[[rff-format-mp3.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
