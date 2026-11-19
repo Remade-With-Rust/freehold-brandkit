@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "93def604de7c674713362732439b933c766fe189"
+base = "19eb973e76eb6c8565816c480e9614ae184fd260"
 
 # Measured versions in the house build. Upstream's v0.20.1 lockfile moved serde_json to 1.0.154,
 # which silently disabled the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases
@@ -36,7 +36,7 @@ version = "0.1.3"
 
 [[lock_pin]]
 name = "rusty_aac"
-version = "2.0.1"
+version = "2.1.0"
 
 [[lock_pin]]
 name = "rusty_mp3"
@@ -1408,3 +1408,251 @@ reason = "read-old: the renderer name FilmCraft saved in a project, read only an
 [[binary_allow]]
 text = "FilmCraft Software Only (CPU)"
 reason = "read-old: the renderer name FilmCraft saved in a project, read only and mapped to Freehold's"
+
+# ==== Freehold Film -3: no absolute paths in saved files (begin) ====
+# =====================================================================================================
+# No absolute paths in saved files, and a private link cache per PC (the user's rule, 2026-11-18; Film -3,
+# PATH-AUDIT items 1-5, 7 and 8). The module is templates/film-freehold-paths.rs (crate::freehold_paths):
+# every writer of a project file stores media and proxies relative inside the project's folder, else by
+# file name; ProjectLut.source_path by name; Scratch Disks and the ingest destination relative inside the
+# project, else in this PC's link cache (%APPDATA%\Freehold Film\data\link-cache.json, Material's
+# format); Auto-Save copies relative to their own folder; an exported preset file names its watermark.
+# Opening finds files silently (old local absolute paths with reads_old("media-path:absolute"), beside the
+# project with a fingerprint check for name-only paths, then the link cache); a person's open asks through
+# the Link Media dialog (upstream's), which caches each answer; agents (MCP; the app's control channel)
+# never ask, and MCP never reads the cache. Interchange exports (item 10) stay as upstream.
+# =====================================================================================================
+
+[[write]]
+path = "crates/engine/src/freehold_paths.rs"
+template = "film-freehold-paths.rs"
+
+[[write]]
+path = "crates/engine/tests/freehold_paths.rs"
+template = "film-freehold-paths-tests.rs"
+
+[[write]]
+path = "crates/ui-egui/tests/it/freehold_paths_ui.rs"
+template = "film-freehold-paths-ui-tests.rs"
+
+[[write]]
+path = "crates/automation/tests/freehold_paths_mcp.rs"
+template = "film-freehold-paths-mcp-tests.rs"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod export_tools;"
+to = "pub mod export_tools;\npub mod freehold_paths;"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/main.rs"]
+mode = "text"
+from = "mod audio51_ui;"
+to = "mod audio51_ui;\nmod freehold_paths_ui;"
+
+# Open: files found beside the project or in this PC's link cache, in memory absolute.
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "    let loaded = filmcraft_format::decode(&bytes).map_err(|e| EngineError::Other(format!(\"{path}: {e}\")))?;"
+to = "    let mut loaded = filmcraft_format::decode(&bytes).map_err(|e| EngineError::Other(format!(\"{path}: {e}\")))?;\n    // Freehold: the files the project names, found silently and held absolute (crate::freehold_paths)\n    let opened = crate::freehold_paths::open_document(&mut loaded.project, path, &*s.services);"
+
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "    install_project(s, loaded.project, Some(path.to_string()), true);"
+to = "    install_project(s, loaded.project, Some(path.to_string()), true);\n    crate::freehold_paths::after_install(s, &opened);"
+
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "    Ok(json!({\"path\": path, \"schemaVersion\": from, \"migrated\": migrated, \"missingMedia\": missing}))"
+to = "    Ok(json!({\"path\": path, \"schemaVersion\": from, \"migrated\": migrated, \"missingMedia\": missing, \"missingFiles\": opened.json()}))"
+
+# New Project from Template: the template's files, as an open finds them.
+[[replace]]
+files = ["crates/engine/src/project_tools.rs"]
+mode = "text"
+from = "    let mut proj = filmcraft_format::decode(&bytes).map_err(|e| EngineError::Other(e.to_string()))?.project;"
+to = "    let mut proj = filmcraft_format::decode(&bytes).map_err(|e| EngineError::Other(e.to_string()))?.project;\n    let opened = crate::freehold_paths::open_document(&mut proj, &path, &*s.services);"
+
+[[replace]]
+files = ["crates/engine/src/project_tools.rs"]
+mode = "text"
+from = "    s.media.add_stored(&s.project, Some(path.as_str()));"
+to = "    s.media.add_stored(&s.project, Some(path.as_str()));\n    crate::freehold_paths::after_install(s, &opened);"
+
+# Save, Save As, Save a Copy: the paths by Freehold's rule; this PC's link cache learns where the files are.
+[[replace]]
+files = ["crates/engine/src/commands.rs"]
+mode = "text"
+from = "    let bytes = filmcraft_format::encode_with_view(&s.project, Some(&view), false);"
+to = "    let bytes = crate::freehold_paths::file_bytes_with_view(&s.project, Some(&view), path);"
+
+# Save as Template and Export Selection as Project.
+[[replace]]
+files = ["crates/engine/src/project_tools.rs"]
+mode = "text"
+from = "    s.services.write_file(&path, &filmcraft_format::encode(&proj, false))"
+to = "    s.services.write_file(&path, &crate::freehold_paths::file_bytes(&proj, &path))"
+
+[[replace]]
+files = ["crates/engine/src/project_tools.rs"]
+mode = "text"
+from = "    s.services.write_file(&path, &filmcraft_format::encode(&sub, false))"
+to = "    s.services.write_file(&path, &crate::freehold_paths::file_bytes(&sub, &path))"
+
+# Project Manager (Collect Files, Consolidate): relative to the new project.
+[[replace]]
+files = ["crates/engine/src/project_manager.rs"]
+mode = "text"
+from = "    let data = filmcraft_format::encode(&proj, false);"
+to = "    let data = crate::freehold_paths::file_bytes(&proj, project_path);"
+
+# Auto-Save copies relative to their own folder; the recovery journal (app data) as it was.
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "        let Some(s) = &self.latest else { return Err(\"no unsaved recovery state to write\".into()) };"
+to = "        let Some(s) = &self.latest else { return Err(\"no unsaved recovery state to write\".into()) };\n        // the recovery journal lives in app data and never travels: its paths stay as they are\n        let (dir, journal) = (self.session_dir.clone(), true);"
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "        let Some(s) = &self.latest else { return Err(\"nothing to save\".into()) };"
+to = "        let Some(s) = &self.latest else { return Err(\"nothing to save\".into()) };\n        let journal = false;"
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "        let bytes = filmcraft_format::encode(&s.project, false);"
+to = "        let bytes = crate::freehold_paths::autosave_bytes(&s.project, &dir, journal);"
+
+[[replace]]
+files = ["crates/engine/src/autosave.rs"]
+mode = "text"
+from = "        let r = names::write_auto_save(&dir, &name, unix, (self.local_offset)(unix), &bytes, self.prefs.max_versions as usize);"
+to = "        let r = names::write_auto_save(&dir, &name, unix, (self.local_offset)(unix), &bytes, self.prefs.max_versions as usize);\n        if let Ok(path) = &r {\n            crate::freehold_paths::remember(&s.project, &path.to_string_lossy());\n        }"
+
+# Link Media: each file the person links is cached for this project.
+[[replace]]
+files = ["crates/engine/src/relink.rs"]
+mode = "text"
+from = "        s.media.allow(&p.cand.path);"
+to = "        s.media.allow(&p.cand.path);\n        if let Some(doc) = s.path.as_deref() {\n            crate::freehold_paths::remember_path(doc, &p.cand.path);\n        }"
+
+# Relink others: the first linked file's folder tree is searched by name.
+[[replace]]
+files = ["crates/engine/src/relink.rs"]
+mode = "text"
+from = "    let new_dir = Path::new(new).parent().map(Path::to_path_buf);"
+to = "    let new_dir = Path::new(new).parent().map(Path::to_path_buf);\n    // Freehold: a project stores names, so a folder remap may have nothing to work from; the chosen\n    // file's folder tree is searched for the others too\n    let index = new_dir.as_deref().map(|d| index_folder(d, 20_000)).unwrap_or_default();"
+
+[[replace]]
+files = ["crates/engine/src/relink.rs"]
+mode = "text"
+from = "            tries.push(d.join(&m.file_name).to_string_lossy().into_owned());"
+to = "            tries.push(d.join(&m.file_name).to_string_lossy().into_owned());\n        }\n        for found in index.get(&m.file_name.to_ascii_lowercase()).into_iter().flatten() {\n            tries.push(found.to_string_lossy().into_owned());"
+
+# Agents are told what is missing; they never get the dialog.
+[[replace]]
+files = ["crates/engine/src/relink.rs"]
+mode = "text"
+from = "                s.offline.prompt = !list.is_empty();"
+to = "                s.offline.prompt = !list.is_empty() && !crate::freehold_paths::agent_channel();"
+
+[[replace]]
+files = ["crates/engine/src/relink.rs"]
+mode = "text"
+from = "    s.offline.prompt = missing > 0;"
+to = "    s.offline.prompt = missing > 0 && !crate::freehold_paths::agent_channel();"
+
+[[replace]]
+files = ["crates/engine/src/relink.rs"]
+mode = "text"
+from = "        list.iter().filter(|m| m.status == \"missing\").filter_map(|m| s.media.follow(&m.path).err().map(|why| format!(\"{} ({why})\", m.path))).collect();"
+to = "        list.iter().filter(|m| m.status == \"missing\" && !crate::freehold_paths::is_refused(&m.path)).filter_map(|m| s.media.follow(&m.path).err().map(|why| format!(\"{} ({why})\", m.path))).collect();"
+
+# A name-only file beside the project whose fingerprint differs stays missing until the person links it.
+[[replace]]
+files = ["crates/engine/src/media_pool.rs"]
+mode = "text"
+from = "        match self.stored.read().unwrap_or_else(PoisonError::into_inner).get(path) {"
+to = "        // Freehold: a file beside the project with a clip's name but not its content is not followed\n        if crate::freehold_paths::is_refused(path) {\n            return Err(crate::doc_path::NotFollowed::Refused(crate::doc_path::Refused::Invalid));\n        }\n        match self.stored.read().unwrap_or_else(PoisonError::into_inner).get(path) {"
+
+[[replace]]
+files = ["crates/engine/src/media_pool.rs"]
+mode = "text"
+from = "        self.stored.write().unwrap_or_else(PoisonError::into_inner).remove(path);"
+to = "        self.stored.write().unwrap_or_else(PoisonError::into_inner).remove(path);\n        crate::freehold_paths::clear_refused(path);"
+
+# An exported preset file names its watermark by file name; an import looks for it beside the file.
+[[replace]]
+files = ["crates/engine/src/export_tools.rs"]
+mode = "text"
+from = "    s.services.write_file(path, &file_bytes(&list, &favs))"
+to = "    s.services.write_file(path, &file_bytes(&crate::freehold_paths::presets_for_file(&list), &favs))"
+
+[[replace]]
+files = ["crates/engine/src/export_tools.rs"]
+mode = "text"
+from = "        pr.builtin = false;"
+to = "        pr.builtin = false;\n        crate::freehold_paths::preset_from_file(&mut pr, path);"
+
+# The app's control channel is an agent: its opens ask nobody and teach the link cache nothing.
+[[replace]]
+files = ["crates/ui-egui/src/app/control.rs"]
+mode = "text"
+from = "            match control::handle(self, ctx, &req) {"
+to = "            match filmcraft_engine::freehold_paths::as_agent(|| control::handle(self, ctx, &req)) {"
+
+[[replace]]
+files = ["crates/ui-egui/src/panels/media_dialogs.rs"]
+mode = "text"
+from = "        \"media.linkMedia\" => {"
+to = "        \"media.linkMedia\" if filmcraft_engine::freehold_paths::agent_channel() => Some(app.session.execute(\"media.linkMedia\", json!({})).map_err(|e| e.to_string())),\n        \"media.linkMedia\" => {"
+
+# MCP is an agent process.
+[[replace]]
+files = ["apps/filmcraft-cli/src/main.rs"]
+mode = "text"
+from = "        \"mcp\" => cli_mcp(&a).await,"
+to = "        \"mcp\" => {\n            // Freehold: MCP is an agent channel; it never reads or writes this PC's link cache\n            filmcraft_engine::freehold_paths::set_agent_process(true);\n            cli_mcp(&a).await\n        }"
+
+# Upstream's stored-paths test: a share path is saved by name, so the reopened project looks for it beside itself.
+[[replace]]
+files = ["crates/engine/src/stored_paths_tests.rs"]
+mode = "text"
+from = "        assert!(st.error.contains(\"is not opened\"), \"{st:?}\");"
+to = "        // Freehold: saved by file name, so on reopen it is looked for beside the project instead\n        assert!(st.error.contains(\"is not opened\") || st.error.contains(\"os error 2\") || st.error.contains(\"No such file\"), \"{st:?}\");"
+
+[[replace]]
+files = ["crates/engine/src/stored_paths_tests.rs"]
+mode = "text"
+from = "    assert!(t.media_stamps.contains_key(\"b.mov\"));"
+to = "    assert!(t.media_stamps.contains_key(beside.to_string_lossy().as_ref()), \"Freehold: held absolute in memory\");"
+
+# Upstream's auto-relink test: a link is remembered on this PC, so the second round moves the files again.
+[[replace]]
+files = ["crates/engine/src/relink_tests.rs"]
+mode = "text"
+from = "    // again, this time searching a folder tree"
+to = "    // again, this time searching a folder tree (Freehold: this PC remembers the files just linked, so they\n    // move once more first)\n    drop(s); // its files close before their folder moves (Windows)\n    let dest = root.join(\"Archive\").join(\"2027\");\n    std::fs::create_dir_all(&dest).unwrap();\n    std::fs::rename(root.join(\"Archive\").join(\"2026\").join(\"Media\"), dest.join(\"Media\")).unwrap();"
+
+[[forbid]]
+files = ["crates/engine/src/commands.rs"]
+contains = "filmcraft_format::encode_with_view(&s.project"
+reason = "project files are written through crate::freehold_paths (no absolute paths in saved files)"
+
+[[forbid]]
+files = ["crates/engine/src/project_tools.rs"]
+contains = "filmcraft_format::encode(&"
+reason = "project files are written through crate::freehold_paths (no absolute paths in saved files)"
+
+[[forbid]]
+files = ["crates/engine/src/project_manager.rs"]
+contains = "filmcraft_format::encode(&"
+reason = "project files are written through crate::freehold_paths (no absolute paths in saved files)"
+
+# ==== Freehold Film -3: no absolute paths in saved files (end) ====
