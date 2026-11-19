@@ -25,72 +25,7 @@ allow = [
     "IJG",
 ]
 
-# symphonia is MPL-2.0, file-level copyleft, and upstream Deck links it (crates/media). The house decoders
-# take the formats they cover; symphonia stays for what they don't (ALAC, AIFF, CAF, MP1/MP2 and the WAV
-# codecs the house router leaves to it) and as their fallback. NOTICE says where its source is. A named exception: no other MPL crate gets in.
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-bundle-flac"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-bundle-mp3"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-codec-aac"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-codec-adpcm"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-codec-alac"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-codec-pcm"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-codec-vorbis"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-utils-xiph"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-core"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-format-caf"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-format-isomp4"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-format-mkv"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-format-ogg"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-format-riff"
-
-[[licenses.exceptions]]
-allow = ["MPL-2.0"]
-crate = "symphonia-metadata"
+# No MPL-2.0 exception: symphonia, the only MPL crate Freehold carried, left in -3 (remade_ffmpeg_rs#125).
 
 [licenses.private]
 ignore = true

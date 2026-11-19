@@ -25,19 +25,20 @@ version = "2.0.1"
 
 [[lock_pin]]
 name = "rusty_mp3"
-version = "1.0.5"
+version = "1.1.0"
 
 [[lock_pin]]
 name = "rusty_flac"
 version = "0.2.2"
 
+# rff 0.6.2 and rusty_mp3 1.1.0 are remade_ffmpeg_rs#125, the release that replaced symphonia (-3).
 [[lock_pin]]
 name = "rff-core"
-version = "0.4.3"
+version = "0.6.2"
 
 [[lock_pin]]
 name = "rff-codec-vorbis"
-version = "0.4.3"
+version = "0.6.2"
 
 # --- About ---
 
@@ -275,17 +276,17 @@ to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
 path = "deny.toml"
 template = "deny-soundcraft.toml"
 
-# MPL-2.0 asks that a recipient be told where the source is. Upstream's NOTICE doesn't name symphonia.
-[[append]]
-path = "NOTICE"
-text = """
+# symphonia (MPL-2.0) left in -3 (remade_ffmpeg_rs#125): no MPL exception, no NOTICE paragraph. A forbid
+# keeps it out of the dependency graph.
+[[forbid]]
+files = ["crates/audio-io/Cargo.toml"]
+contains = "symphonia"
+reason = "symphonia (MPL-2.0) was replaced by the Remade With Rust decoders in -3; it must not come back"
 
-symphonia (dependency)
-----------------------
-The symphonia crates, which decode the formats the Remade With Rust decoders don't cover, are licensed
-under the Mozilla Public License 2.0, unmodified. Their source is at https://github.com/pdeljanov/Symphonia
-and on crates.io. The licence is at https://mozilla.org/MPL/2.0/.
-"""
+[[forbid]]
+files = ["Cargo.toml"]
+contains = "symphonia = "
+reason = "symphonia (MPL-2.0) was replaced by the Remade With Rust decoders in -3; it must not come back"
 
 # =====================================================================================================
 # FH-21: nothing in a file runs on open. A session names its plugins (`clap:`, `vst3:`, `au:`), and
