@@ -58,6 +58,15 @@ ignore = [
     { id = "RUSTSEC-2026-0368", reason = "zip 7 through candle and filmcraft-tts (off-by-default features); extract never called" },
     { id = "RUSTSEC-2026-0369", reason = "zip 7 through candle and filmcraft-tts (off-by-default features); extract never called" },
     { id = "RUSTSEC-2026-0429", reason = "zip 7 through candle and filmcraft-tts (off-by-default features); extract never called" },
+    # Film -3: published after -2 (Cargo.lock's zip unchanged). zip 7 is not in either shipped program's graph
+    # (cargo tree -i: only zip 9.1, the updater's, which none of these affect); it comes with candle (whisper)
+    # and filmcraft-tts (neural-voices), both off by default.
+    { id = "RUSTSEC-2026-0545", reason = "zip 7 AES entries: through candle and filmcraft-tts (off-by-default features); no encrypted archive is opened" },
+    { id = "RUSTSEC-2026-0546", reason = "zip 7 extract symlinks: off-by-default features; extract never called (forbid guard)" },
+    { id = "RUSTSEC-2026-0547", reason = "zip 7 legacy decoders preallocate: off-by-default features; only model files the user asked for, hash-pinned" },
+    { id = "RUSTSEC-2026-0548", reason = "zip 7 ZipStreamReader: off-by-default features, not used" },
+    # chrono unmaintained (no flaw, no safe upgrade), through craft-update and rmcp; as Texture -2 and Material -1.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no known flaw and no safe upgrade; through craft-update and rmcp" },
     { id = "RUSTSEC-2026-0049", reason = "rustls-webpki 0.102 CRL matching: no CRLs are loaded; off-by-default model downloads" },
     { id = "RUSTSEC-2026-0098", reason = "rustls-webpki 0.102 name constraints: off-by-default model downloads, models hash-pinned" },
     { id = "RUSTSEC-2026-0099", reason = "rustls-webpki 0.102 name constraints: off-by-default model downloads, models hash-pinned" },
