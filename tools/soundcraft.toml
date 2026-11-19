@@ -31,14 +31,16 @@ version = "1.1.0"
 name = "rusty_flac"
 version = "0.2.2"
 
-# rff 0.6.2 and rusty_mp3 1.1.0 are remade_ffmpeg_rs#125, the release that replaced symphonia (-3).
+# rff 0.6.2 and rusty_mp3 1.1.0 are remade_ffmpeg_rs#125, the release that replaced symphonia (-3);
+# rff 0.6.3 (remade-ffmpeg 0.6.3) reads what -3 covered in house code (MPEG and FLAC in CAF, AIFF-C
+# spellings, EXTENSIBLE GUIDs) and frames a Layer I/II frame before a cut-off one (-4).
 [[lock_pin]]
 name = "rff-core"
-version = "0.6.2"
+version = "0.6.3"
 
 [[lock_pin]]
 name = "rff-codec-vorbis"
-version = "0.6.2"
+version = "0.6.3"
 
 # --- About ---
 
