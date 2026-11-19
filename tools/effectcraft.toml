@@ -1825,6 +1825,12 @@ version = "1.14.1"
 name = "clipboard-win"
 version = "5.4.3"
 
+# Effect -3: wasmi 2.0.0 (the plug-in sandbox's WebAssembly interpreter) and its crates were yanked
+# after -2 (cargo deny's yanked warning); 2.0.2 is the semver-compatible release.
+[[lock_update]]
+name = "wasmi"
+version = "2.0.2"
+
 # --- The log file's name and the Linux cache folders, which a person sees on disk; what the program
 # calls itself in its error messages. ---
 
