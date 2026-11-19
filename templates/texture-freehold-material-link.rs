@@ -36,11 +36,12 @@ fn seen_file() -> PathBuf {
     exe().with_file_name("freehold-texture-fake-material.seen")
 }
 
-/// A `.mcmat` as Freehold Material writes it: uniform maps, one float input `wear`.
-fn mcmat(roughness: f32) -> Vec<u8> {
+/// A `.mcmat` at manifest `version` (Freehold Material writes 2, MaterialCraft's older files 1, with the same
+/// schema): uniform maps, one float input `wear`.
+fn mcmat_v(version: u32, roughness: f32) -> Vec<u8> {
     let gray = |v: f32| mesh_map_png(4, 1, &[v; 16]).unwrap();
     let manifest = json!({
-        "format": "craft-material", "version": 1, "name": "Brick wall", "graph": "Brick_wall", "size": [4, 4],
+        "format": "craft-material", "version": version, "name": "Brick wall", "graph": "Brick_wall", "size": [4, 4],
         "maps": [
             {"usage": "baseColor", "file": "maps/baseColor.png", "colorSpace": "srgb"},
             {"usage": "roughness", "file": "maps/roughness.png", "colorSpace": "linear"}
@@ -56,6 +57,11 @@ fn mcmat(roughness: f32) -> Vec<u8> {
         ("maps/roughness.png", gray(roughness)),
         ("source.mcraft", b"package bytes".to_vec()),
     ])
+}
+
+/// A `.mcmat` as Freehold Material writes it (manifest version 2).
+fn mcmat(roughness: f32) -> Vec<u8> {
+    mcmat_v(2, roughness)
 }
 
 fn zip_of(files: &[(&str, Vec<u8>)]) -> Vec<u8> {
@@ -118,7 +124,8 @@ fn scenario_inner() {
     let _ = std::fs::remove_file(seen_file());
     let mut s = Session::new_project("link", primitives::sphere(1.0, 24, 12), "builtin:sphere", None, 128).unwrap();
     s.update();
-    let id = s.add_linked_material_bytes_at(&mcmat(0.25), Place::Selection).unwrap();
+    // A version-1 material loads; the cook below brings back version 2, as Freehold Material writes it.
+    let id = s.add_linked_material_bytes_at(&mcmat_v(1, 0.25), Place::Selection).unwrap();
     let first = map_name(&s, id);
     let cook = |s: &mut Session| execute(s, "material.link.cook", &json!({"layer": id.0}));
     let package = zip_of(&[("package.json", b"{}".to_vec())]);
@@ -176,4 +183,25 @@ fn the_material_program_is_freeholds_and_never_comes_from_path() {
         assert_eq!(texturecraft_engine::link_cmds::materialcraft_tool("freehold-material-cli", "MATERIALCRAFT_CLI"), next_to_us);
     }
     assert!(freehold::material_tool("freehold-material-cli", "FREEHOLD_TEXTURE_NO_SUCH_VARIABLE").is_absolute());
+}
+
+/// `material.load` reads `.mcmat` manifest versions 1 and 2 (Freehold Material writes 2) and refuses a newer one.
+#[test]
+fn material_load_reads_manifest_versions_1_and_2() {
+    let dir = std::env::temp_dir().join(format!("fh-texture-mcmat-versions-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut s = Session::new_project("versions", primitives::sphere(1.0, 24, 12), "builtin:sphere", None, 128).unwrap();
+    s.update();
+    for version in [1, 2, 3] {
+        let file = dir.join(format!("v{version}.mcmat"));
+        std::fs::write(&file, mcmat_v(version, 0.5)).unwrap();
+        let loaded = execute(&mut s, "material.load", &json!({"path": file.display().to_string()}));
+        if version <= 2 {
+            let id = LayerId(loaded.unwrap()["layer"].as_u64().unwrap());
+            assert!(!map_name(&s, id).is_empty(), "version {version} loads as a linked fill");
+        } else {
+            assert!(loaded.unwrap_err().to_string().contains("version 3"), "a newer version is refused");
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
