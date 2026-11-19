@@ -1488,3 +1488,39 @@ license = "Zlib"
 path = "LICENSE-ZLIB"
 license = "Zlib"
 checksum = "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352"
+
+# rff-codec-alac 0.6.2: declared Apache-2.0 (new in remade-ffmpeg 0.6.2, Sound and Deck -3)
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.2: 226c82e3cc49)
+[rff-codec-alac.clarify]
+license = "Apache-2.0"
+[[rff-codec-alac.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-codec-opus 0.3.16: declared Apache-2.0 (new in remade-ffmpeg 0.6.2, Sound and Deck -3)
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.3.16: 226c82e3cc49)
+[rff-codec-opus.clarify]
+license = "Apache-2.0"
+[[rff-codec-opus.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-aiff 0.6.2: declared Apache-2.0 (new in remade-ffmpeg 0.6.2, Sound and Deck -3)
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.2: 226c82e3cc49)
+[rff-format-aiff.clarify]
+license = "Apache-2.0"
+[[rff-format-aiff.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rff-format-caf 0.6.2: declared Apache-2.0 (new in remade-ffmpeg 0.6.2, Sound and Deck -3)
+#   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.6.2: 226c82e3cc49)
+[rff-format-caf.clarify]
+license = "Apache-2.0"
+[[rff-format-caf.clarify.git]]
+path = "LICENSE"
+license = "Apache-2.0"
+checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
