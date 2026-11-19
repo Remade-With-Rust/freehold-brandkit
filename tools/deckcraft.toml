@@ -31,14 +31,16 @@ version = "1.1.0"
 name = "rusty_flac"
 version = "0.2.2"
 
-# rff 0.6.2 and rusty_mp3 1.1.0 are remade_ffmpeg_rs#125, the release that replaced symphonia (-3).
+# rff 0.6.2 and rusty_mp3 1.1.0 are remade_ffmpeg_rs#125, the release that replaced symphonia (-3);
+# rff 0.6.3 (remade-ffmpeg 0.6.3) reads what -3 covered in house code (MPEG and FLAC in CAF, AIFF-C
+# spellings, EXTENSIBLE GUIDs) and frames a Layer I/II frame before a cut-off one (-4).
 [[lock_pin]]
 name = "rff-core"
-version = "0.6.2"
+version = "0.6.3"
 
 [[lock_pin]]
 name = "rff-codec-vorbis"
-version = "0.6.2"
+version = "0.6.3"
 
 # =====================================================================================================
 # Community links. One table (crates/engine/src/links.rs), shown in About, Backstage, the CLI and MCP.
@@ -363,6 +365,12 @@ reason = "symphonia (MPL-2.0) was replaced by the Remade With Rust decoders in -
 files = ["Cargo.toml"]
 contains = "symphonia = "
 reason = "symphonia (MPL-2.0) was replaced by the Remade With Rust decoders in -3; it must not come back"
+
+# quick-xml left in -4: PPTX XML is parsed by rusty_xml (the house rule: house crates over third-party).
+[[forbid]]
+files = ["crates/pptx/Cargo.toml", "Cargo.toml"]
+contains = "quick-xml"
+reason = "deckcraft-pptx parses XML with rusty_xml since -4; quick-xml must not come back"
 
 # FH-21, nothing in a file runs on open: Deck has no script, macro or plugin engine, and a file's
 # "Run program" action is never followed. This keeps it so.
