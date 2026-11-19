@@ -53,6 +53,9 @@ ignore = [
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; Linux D-Bus stack" },
     # paste is unmaintained, no flaw reported: a compile-time macro, through exr -> pulp (EXR reading and writing).
     { id = "RUSTSEC-2024-0436", reason = "paste unmaintained, compile time only; through exr (EXR)" },
+    # chrono is unmaintained (published 2026-11-18, after Texture -1), with no flaw reported and no safe upgrade.
+    # It comes in through craft-update and rmcp; Cargo.lock is unchanged since -1. As Freehold Material's.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; craft-update, rmcp" },
 ]
 
 # egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences, attributed as
