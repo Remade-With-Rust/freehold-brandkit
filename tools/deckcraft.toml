@@ -911,7 +911,7 @@ to = "# Written for this app (no third-party word list)"
 # fails if code ever starts extracting.
 [[write]]
 path = ".cargo/audit.toml"
-template = "audit-zip3.toml"
+template = "deck-audit.toml"
 
 [[forbid]]
 files = ["crates/**/*.rs", "apps/**/*.rs"]
