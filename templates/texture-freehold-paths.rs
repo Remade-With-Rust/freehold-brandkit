@@ -60,9 +60,12 @@ pub fn for_file(project: &Project, owner: Option<&str>) -> Project {
 pub fn project_file_for(s: &Session, owner: Option<&str>, remember: bool) -> texturecraft_formats::ProjectFile {
     let mut pf = s.project_file();
     pf.project.mesh_path = stored(owner, &s.doc.project.mesh_path);
+    #[cfg(not(target_arch = "wasm32"))]
     if remember && let Some(owner) = owner {
         remember_mesh(owner, &s.doc.project.mesh_path);
     }
+    #[cfg(target_arch = "wasm32")]
+    let _ = remember; // no link cache in the browser
     pf
 }
 
@@ -104,6 +107,7 @@ fn absolute_of(path: &str) -> PathBuf {
     }
 }
 
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 fn text(path: &Path) -> String {
     path.display().to_string()
 }
