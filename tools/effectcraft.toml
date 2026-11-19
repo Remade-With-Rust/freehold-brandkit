@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "a9b07b1a"
+base = "f91a751c19df3f3370bed600b836264fc06fb07f"
 
 # Measured versions in the house build. Upstream's v0.24.1 lockfile has serde_json 1.0.154, which
 # silently disables the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases than
@@ -38,9 +38,11 @@ version = "0.1.3"
 name = "rusty_gif"
 version = "0.1.2"
 
+# Effect -3: the movies' mono and stereo AAC encode on rusty_aac's streaming encoder; 2.1.1 has the
+# remade_ffmpeg_rs #129 fidelity fixes (the coordinator, 2026-11-19).
 [[lock_pin]]
 name = "rusty_aac"
-version = "2.0.1"
+version = "2.1.1"
 
 [[lock_pin]]
 name = "rusty_mp3"
@@ -64,11 +66,11 @@ version = "0.4.3"
 
 # =====================================================================================================
 # Where FilmCraft and craft-libs come from. FilmCraft: the tagged Freehold Film build
-# (freehold-film-v0.20.1-2 = f4810e21, on Film's house 93def604), so Film's brand rules come with it
+# (freehold-film-v0.20.1-3 = 25b7d850, on Film's house 19eb973e), so Film's brand rules come with it
 # and upstream's brand doesn't come back. craft-libs: every crate from a Freehold branch beside this
 # worktree.
 #
-# The house branch takes Film's house 93def604; the rule below rewrites that rev to the tag's commit.
+# The house branch takes Film's house 19eb973e; the rule below rewrites that rev to the tag's commit.
 # When Film moves again, change both revs (`from` = the house branch's, `to` = the new tag's) and the
 # forbid after them. A house rev isn't used here: it would bring FilmCraft's own names back into
 # exported files.
@@ -78,13 +80,13 @@ version = "0.4.3"
 files = ["Cargo.toml"]
 mode = "text"
 from = "# Remade With Rust: FilmCraft's house branch (Remade-With-Rust/freehold-film, house/remade-with-rust),"
-to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-2 = f4810e21),\n# Film's house branch with its Freehold brand layer,"
+to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-3 = 25b7d850),\n# Film's house branch with its Freehold brand layer,"
 
 [[replace]]
 files = ["Cargo.toml"]
 mode = "text"
-from = "rev = \"93def604de7c674713362732439b933c766fe189\" }"
-to = "rev = \"f4810e21a4c0ed2bc7dd1fe507da1917ec911252\" }"
+from = "rev = \"19eb973e76eb6c8565816c480e9614ae184fd260\" }"
+to = "rev = \"25b7d8500a0b94509accb0ba24e70544508c8562\" }"
 
 # The vendored hayro crates are patched in for crates.io's: take them from the Freehold branch too.
 [[replace]]
@@ -101,7 +103,7 @@ to = "hayro-jbig2 = { path = \"../craft-libs-e11f9d9/vendor/hayro-jbig2\", versi
 
 [[forbid]]
 files = ["Cargo.toml"]
-contains = "93def604de7c674713362732439b933c766fe189"
+contains = "19eb973e76eb6c8565816c480e9614ae184fd260"
 reason = "the Freehold build takes FilmCraft from the tagged Freehold Film build, whose brand rules came with it, not from the house branch"
 
 [[append]]
@@ -2032,3 +2034,282 @@ reason = "read-old: the root element of an XML project EffectCraft wrote (.ecpro
 [[binary_allow]]
 text = "Rec.709 Gamma 2.4 (EffectCraft)"
 reason = "read-old: the working-space name After Effects shows for the ICC profile EffectCraft's AEP exporter wrote, read only (AEP import maps it to Rec.709); Freehold writes \"Rec.709 Gamma 2.4 (Freehold Effect)\""
+
+# ==== Freehold Effect -3: no absolute paths in saved files (begin) ====
+# =====================================================================================================
+# No absolute paths in saved files, and a private link cache per PC (the user's rule, 2026-11-18;
+# Effect -3, PATH-AUDIT items 1-8). templates/effect-freehold-paths.rs (crate::freehold_paths): every
+# writer of a project file (Save, Save As, Save a Copy, the XML copy, Increment and Save, Collect Files,
+# Essential Graphics templates, Auto-Save copies beside the project) stores footage, sequence frames and
+# proxies relative inside the project's folder, else by file name; LUTs (Apply Color LUT, Color
+# Grading), OCIO File Transform files and shape data travel as their text; OCIO configs by the rule;
+# the Render Queue drops last_output, keeps outputs inside the project relative and others as their
+# file-name template; overflow folders outside the project move to this PC's link cache
+# (%APPDATA%\Freehold Effect\data\link-cache.json, Material's format, keyed by item). Opening finds
+# files silently (this PC's cache, beside the project, old local absolute paths with
+# reads_old("footage-path:absolute")); a person's open with missing footage asks once through Relink
+# Missing Footage (the folder's tree is searched for the rest; answers cached); agents (MCP; the app's
+# control channel; the app started with --control) never ask and teach the cache nothing, and MCP
+# never reads it. templates/effect-freehold-files.rs: effects never open a network path (the SMB fix).
+# Interop exports (AEP, timelines, Blender) stay as upstream (item 9).
+# =====================================================================================================
+
+[[write]]
+path = "crates/effects/src/freehold_files.rs"
+template = "effect-freehold-files.rs"
+
+[[write]]
+path = "crates/engine/src/freehold_paths.rs"
+template = "effect-freehold-paths.rs"
+
+[[write]]
+path = "crates/engine/tests/freehold_paths.rs"
+template = "effect-freehold-paths-tests.rs"
+
+[[write]]
+path = "crates/ui-egui/tests/it/freehold_paths_ui.rs"
+template = "effect-freehold-paths-ui-tests.rs"
+
+[[replace]]
+files = ["crates/effects/src/lib.rs"]
+mode = "text"
+from = "pub mod fidelity;"
+to = "pub mod fidelity;\npub mod freehold_files;"
+
+[[replace]]
+files = ["crates/effects/src/utility.rs"]
+mode = "text"
+from = "std::fs::read_to_string(src.trim()).ok().and_then(|t| parse_cube(&t))"
+to = "crate::freehold_files::read_text(src.trim()).and_then(|t| parse_cube(&t))"
+
+[[replace]]
+files = ["crates/effects/src/ocio/lut.rs"]
+mode = "text"
+from = "std::fs::read_to_string(src_t).ok().and_then(|t| parse_file(&t, ext))"
+to = "crate::freehold_files::read_text(src_t).and_then(|t| parse_file(&t, ext))"
+
+[[replace]]
+files = ["crates/effects/src/ocio_config.rs"]
+mode = "text"
+from = "std::fs::read_to_string(p).map_err(|e| format!(\"{t}: {e}\"))"
+to = "crate::freehold_files::read_text_io(p).map_err(|e| format!(\"{t}: {e}\"))"
+
+[[replace]]
+files = ["crates/effects/src/ocio_config.rs"]
+mode = "text"
+from = "        return p.exists().then(|| p.to_path_buf());"
+to = "        return crate::freehold_files::exists(p).then(|| p.to_path_buf());"
+
+[[replace]]
+files = ["crates/effects/src/ocio_config.rs"]
+mode = "text"
+from = "    dirs.into_iter().map(|d| d.join(src)).find(|c| c.exists())"
+to = "    dirs.into_iter().map(|d| d.join(src)).find(|c| crate::freehold_files::exists(c))"
+
+[[replace]]
+files = ["crates/effects/src/mocha_shape.rs"]
+mode = "text"
+from = "std::fs::read_to_string(s).ok().and_then(|t| parse_shapes(&t))"
+to = "crate::freehold_files::read_text(s).and_then(|t| parse_shapes(&t))"
+
+[[replace]]
+files = ["crates/engine/src/lib.rs"]
+mode = "text"
+from = "pub mod history;"
+to = "pub mod freehold_paths;\npub mod history;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "    let refused = crate::doc_path::resolve_footage(&mut proj, Some(path));"
+to = "    // Freehold: the files the project names, found silently and held absolute (crate::freehold_paths)\n    let opened = crate::freehold_paths::open_document(&mut proj, path, &*s.services);\n    let refused = crate::doc_path::resolve_footage(&mut proj, Some(path));"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "    s.restore_view(&effectcraft_project::saved_view(&text));"
+to = "    s.restore_view(&effectcraft_project::saved_view(&text));\n    // Freehold: a person who opened a project with missing footage is asked once (Relink Missing Footage)\n    crate::freehold_paths::ask_if_missing(s, &opened);"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "    Ok(json!({\"path\": path, \"savedBy\": saved_by, \"repaired\": repaired}))"
+to = "    Ok(json!({\"path\": path, \"savedBy\": saved_by, \"repaired\": repaired, \"missingFiles\": opened.json()}))"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "        crate::doc_path::resolve_footage(&mut proj, Some(&tpl));"
+to = "        crate::freehold_paths::open_document(&mut proj, &tpl, &*s.services);\n        crate::doc_path::resolve_footage(&mut proj, Some(&tpl));"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file.rs"]
+mode = "text"
+from = "    let json = s.project.to_file_json_with_view(&s.saved_view(), compact)?;"
+to = "    let json = crate::freehold_paths::file_json(&s.project, &s.saved_view(), compact, path)?;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/app_more.rs"]
+mode = "text"
+from = "    let xml = crate::xml_project::to_xml(&s.project.to_file_json_with_view(&s.saved_view(), false)?).map_err(EngineError::Other)?;"
+to = "    let xml = crate::xml_project::to_xml(&crate::freehold_paths::file_json(&s.project, &s.saved_view(), false, path)?).map_err(EngineError::Other)?;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/file_more.rs"]
+mode = "text"
+from = "    s.write_output_with(&protected, &out, proj.to_json().as_bytes())?;"
+to = "    // Freehold: proxies are collected too (or left out when their file can't be read), and every\n    // path is stored relative to the collected project\n    let (proxies, proxy_errors) = crate::freehold_paths::collect_proxies(s.services.as_ref(), &mut proj, &folder, &mut |dst, bytes| s.write_output_with(&protected, dst, bytes).map_err(|e| e.to_string()));\n    copied += proxies;\n    errors.extend(proxy_errors);\n    s.write_output_with(&protected, &out, crate::freehold_paths::for_file(&proj, Some(&out)).to_json().as_bytes())?;"
+
+[[replace]]
+files = ["crates/engine/src/cmd/essential.rs"]
+mode = "text"
+from = "    entries.insert(0, (\"project.free-effect\".into(), sub.to_json().into_bytes()));"
+to = "    // Freehold: footage the template doesn't carry is named by file name; LUTs travel as their text\n    entries.insert(0, (\"project.free-effect\".into(), crate::freehold_paths::for_file(&sub, None).to_json().into_bytes()));"
+
+[[replace]]
+files = ["crates/engine/src/cmd/essential.rs"]
+mode = "text"
+from = "    let target = if b_p(p, \"addToComp\") == Some(false) { None } else { comp_id(s, p).ok() };"
+to = "    // Freehold: footage the template names by file name is looked for beside it (never on another computer)\n    let _ = crate::freehold_paths::open_document(&mut sub, &path, &*s.services);\n    let target = if b_p(p, \"addToComp\") == Some(false) { None } else { comp_id(s, p).ok() };"
+
+[[replace]]
+files = ["crates/engine/src/cmd/import_project.rs"]
+mode = "text"
+from = "    let refused = crate::doc_path::resolve_footage(project, Some(path));"
+to = "    let _ = crate::freehold_paths::open_document(project, path, &*s.services);\n    let refused = crate::doc_path::resolve_footage(project, Some(path));"
+
+[[replace]]
+files = ["crates/engine/src/settings/session_settings.rs"]
+mode = "text"
+from = "let json = project.to_json_compact();"
+to = "let json = crate::freehold_paths::autosave_json(&project, &job.path, root.as_deref());"
+
+[[replace]]
+files = ["crates/engine/src/settings/session_settings.rs"]
+mode = "text"
+from = "let json = self.project.to_json_compact();"
+to = "let json = crate::freehold_paths::autosave_json(&self.project, &plan.path, root.as_deref());"
+
+[[replace]]
+files = ["crates/engine/src/cmd/relink.rs"]
+mode = "text"
+from = "    let dry_run = p.get(\"dryRun\").and_then(Value::as_bool).unwrap_or(false);"
+to = "    let dry_run = p.get(\"dryRun\").and_then(Value::as_bool).unwrap_or(false);\n    // Freehold: what a person relinks goes into this PC's link cache (an agent's relink teaches it nothing)\n    let person = !crate::freehold_paths::agent_channel();"
+
+[[replace]]
+files = ["crates/engine/src/cmd/relink.rs"]
+mode = "text"
+from = "                for (_, _, new) in &updates {"
+to = "                for (id, _, new) in &updates {\n                    if person {\n                        crate::freehold_paths::remember_footage(s.path.as_deref(), *id, new);\n                    }"
+
+[[replace]]
+files = ["crates/engine/src/cmd/animation.rs"]
+mode = "text"
+from = "    let fx_json: Vec<Value> = effects.iter().map(|(_, g)| serde_json::to_value(g).unwrap_or_default()).collect();"
+to = "    // Freehold: LUTs travel inside the preset as their text, other files by name\n    for (_, g) in &mut effects {\n        crate::freehold_paths::for_preset(g, &path);\n    }\n    let fx_json: Vec<Value> = effects.iter().map(|(_, g)| serde_json::to_value(g).unwrap_or_default()).collect();"
+
+[[replace]]
+files = ["crates/engine/src/cmd/animation.rs"]
+mode = "text"
+from = "            json!({\"path\": mp, \"value\": pr.value, \"keys\": pr.keys, \"expression\": pr.expr})"
+to = "            crate::freehold_paths::preset_prop(mp, &mut pr, &path);\n            json!({\"path\": mp, \"value\": pr.value, \"keys\": pr.keys, \"expression\": pr.expr})"
+
+[[replace]]
+files = ["crates/ui-egui/tests/it/main.rs"]
+mode = "text"
+from = "mod gpu_test;"
+to = "mod freehold_paths_ui;\nmod gpu_test;"
+
+[[replace]]
+files = ["apps/effectcraft-cli/src/main.rs"]
+mode = "text"
+from = "        \"mcp\" => {"
+to = "        \"mcp\" => {\n            // Freehold: MCP is an agent channel; it never reads or writes this PC's link cache\n            effectcraft_engine::freehold_paths::set_agent_process(true);"
+
+[[replace]]
+files = ["crates/ui-egui/src/app/frame.rs"]
+mode = "text"
+from = "            match control::handle(self, ctx, &req, now) {"
+to = "            // Freehold: the control channel is an agent: its opens ask nobody and teach the link cache nothing\n            match effectcraft_engine::freehold_paths::as_agent(|| control::handle(self, ctx, &req, now)) {"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = "        \"file.relinkFootage\" => (\"folder\", Ask::Folder),"
+to = "        \"file.relinkFootage\" if effectcraft_engine::freehold_paths::agent_channel() && params.get(\"folder\").is_none() => {\n            return Some(Err(\"pass `folder`: an agent is never shown a folder dialog\".into()));\n        }\n        \"file.relinkFootage\" => (\"folder\", Ask::Folder),"
+
+[[replace]]
+files = ["crates/ui-egui/src/menus/frontend.rs"]
+mode = "text"
+from = "        _ => return Err(format!(\"`{id}` is not a frontend command\")),"
+to = "        // Freehold: a person opened a project with missing footage: Relink Missing Footage asks for a folder\n        effectcraft_engine::freehold_paths::ASK => crate::menus::invoke(app, ctx, \"file.relinkFootage\", json!({}))?,\n        _ => return Err(format!(\"`{id}` is not a frontend command\")),"
+
+[[replace]]
+files = ["apps/effectcraft/src/main.rs"]
+mode = "text"
+from = "                if let Err(e) = session.execute(\"file.open\", json!({\"path\": p})) {"
+to = "                // Freehold: a project named on the command line asks like any open by a person, unless an\n                // agent drives the app (`--control`)\n                let open = |s: &mut effectcraft_engine::Session| s.execute(\"file.open\", json!({\"path\": p}));\n                let opened = if control_port.is_some() { effectcraft_engine::freehold_paths::as_agent(|| open(&mut session)) } else { open(&mut session) };\n                if let Err(e) = opened {"
+
+# Upstream's Import Project test: the project it imports was saved by Freehold, so the missing file is reported by name.
+[[replace]]
+files = ["crates/engine/src/tests/import_project.rs"]
+mode = "text"
+from = "    assert_eq!(r[\"missingMedia\"], json!([\"/offline/gone.mov\"]));"
+to = "    // Freehold: the imported project was saved with the file's name only (no absolute paths in saved files)\n    assert_eq!(r[\"missingMedia\"], json!([\"gone.mov\"]));"
+
+# Upstream's relative-footage test: an absolute path outside the project is saved by name, so it is held beside the project.
+[[replace]]
+files = ["crates/engine/src/footage/footage_check.rs"]
+mode = "text"
+from = "        let abs = crate::doc_path::resolve(\"/nonexistent/ec/abs.png\", path.to_str()).unwrap();"
+to = "        // Freehold: saved by file name, so it is looked for (and held in memory) beside the project\n        let abs = dir.join(\"abs.png\");"
+
+# Upstream's moved-with-its-project test: the old file it opens is written as upstream wrote it (absolute paths).
+[[replace]]
+files = ["crates/engine/src/footage/footage_check.rs"]
+mode = "text"
+from = "        let mut s = session_with(&[\"/Users/x/Job/shots/a.png\", \"/Users/x/elsewhere/b.png\"]);"
+to = "        let mut s = session_with(&[\"/Users/x/Job/shots/a.png\", \"/Users/x/elsewhere/b.png\"]);\n        // Freehold: Save stores file names now; a project saved on another machine by upstream (or an\n        // earlier Freehold build) holds the absolute paths, so that is the file this test writes\n        struct Upstream(String);\n        impl crate::Services for Upstream {\n            fn read_file(&self, p: &str) -> std::io::Result<Vec<u8>> {\n                std::fs::read(p)\n            }\n            fn write_file(&self, p: &str, _: &[u8]) -> std::io::Result<()> {\n                std::fs::write(p, &self.0)\n            }\n        }\n        s.services = std::sync::Arc::new(Upstream(s.project.to_file_json().unwrap()));"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/file.rs"]
+contains = "s.project.to_file_json_with_view(&s.saved_view(), compact)"
+reason = "project files are written through crate::freehold_paths (no absolute paths in saved files)"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/app_more.rs"]
+contains = "to_xml(&s.project.to_file_json_with_view("
+reason = "the XML copy is written through crate::freehold_paths (no absolute paths in saved files)"
+
+[[forbid]]
+files = ["crates/engine/src/cmd/file_more.rs"]
+contains = "proj.to_json().as_bytes()"
+reason = "Collect Files writes its project through crate::freehold_paths (relative to the collected project)"
+
+[[forbid]]
+files = ["crates/effects/src/utility.rs"]
+contains = "std::fs::read_to_string(src.trim())"
+reason = "a LUT path is read only through freehold_files (never a network path)"
+
+[[forbid]]
+files = ["crates/effects/src/ocio/lut.rs"]
+contains = "std::fs::read_to_string(src_t)"
+reason = "an OCIO file is read only through freehold_files (never a network path)"
+
+[[forbid]]
+files = ["crates/effects/src/ocio_config.rs"]
+contains = "std::fs::read_to_string(p)"
+reason = "an OCIO config is read only through freehold_files (never a network path)"
+
+[[forbid]]
+files = ["crates/effects/src/ocio_config.rs"]
+contains = "p.exists()"
+reason = "an OCIO search path is looked at only through freehold_files (never a network path)"
+
+[[forbid]]
+files = ["crates/effects/src/mocha_shape.rs"]
+contains = "std::fs::read_to_string(s)"
+reason = "shape data is read only through freehold_files (never a network path)"
+
+# ==== Freehold Effect -3: no absolute paths in saved files (end) ====
+

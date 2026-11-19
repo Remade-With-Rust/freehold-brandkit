@@ -59,6 +59,15 @@ ignore = [
     { id = "RUSTSEC-2026-0368", reason = "zip 7 through candle-core (SAM 2 weights read by entry name); extract never called" },
     { id = "RUSTSEC-2026-0369", reason = "zip 7 through candle-core (SAM 2 weights read by entry name); extract never called" },
     { id = "RUSTSEC-2026-0429", reason = "zip 7 through candle-core (SAM 2 weights read by entry name); extract never called" },
+    # Published after -2 (Effect -3, as Film -3 and Deck -3, with Effect's own reasons): candle-core
+    # takes zip 7 with default-features = false, so no AES and no legacy (Shrink/Reduce/Implode)
+    # decoder is compiled; it opens archives with ZipArchive only (never ZipStreamReader) and never
+    # extracts (the `.extract(` forbid). zip 9 (craft-update) isn't affected.
+    { id = "RUSTSEC-2026-0545", reason = "zip 7 AES entries: candle-core builds zip 7 without features, so AES isn't compiled" },
+    { id = "RUSTSEC-2026-0546", reason = "zip 7 extract symlinks: extract is never called (forbid guard)" },
+    { id = "RUSTSEC-2026-0547", reason = "zip 7 legacy Shrink/Reduce/Implode decoders: not compiled (zip 7 without features, stored entries only)" },
+    { id = "RUSTSEC-2026-0548", reason = "zip 7 ZipStreamReader: not used (candle-core opens ZipArchive)" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no known flaw and no safe upgrade; through craft-update and Effect's own crates (as Film, Texture, Material)" },
     # Unmaintained, no flaw reported, no successor release.
     { id = "RUSTSEC-2024-0436", reason = "paste unmaintained, compile time only; through gemm in candle (SAM 2)" },
     { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; Linux a11y stack via accesskit_unix" },
