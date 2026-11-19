@@ -12,6 +12,8 @@
 #   names the repository and the commit from the package's .cargo_vcs_info.json. Only for registry
 #   crates.
 #
+# - `file` entries: a licence text kept in this folder (licenses/), for the one crate version named.
+#
 # Match on `crate` (a name) or `repository` (a crate whose `repository` field is this, or whose git
 # source starts with it), optionally narrowed by `version`. `license` is the licence the text is;
 # for an `A OR B` crate, a text for either alternative covers it.
@@ -107,3 +109,56 @@ version = "0.11.0"
 url = "https://raw.githubusercontent.com/rustaudio/dasp/97c3bb9b2363c0b46ac1633858bf1054fd02a980/LICENSE-MIT"
 license = "MIT"
 sha256 = "b1d6df41ed3aa96806e74c729444d7c121d90e6660a6aed01d298e03fde475a0"
+
+# Dual-licensed crates with no licence text in their package or in their repository at the published
+# commit, shipped under Apache-2.0 with its full text (decided by Tim, 2026-11-18; listed in about.toml
+# under "Licence choices"). Apache-2.0 needs no per-author copyright line, so the standard text is
+# complete. licenses/Apache-2.0.txt is https://www.apache.org/licenses/LICENSE-2.0.txt.
+[[text]]
+crate = "cms"
+version = "0.2.3"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[text]]
+crate = "fmt-derive"
+version = "0.1.2"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[text]]
+crate = "fmt-derive-proc"
+version = "0.1.2"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[text]]
+crate = "rustls-cng"
+version = "0.7.1"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[text]]
+crate = "ffai-core"
+version = "0.9.0"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[text]]
+crate = "ffai-models"
+version = "0.7.0"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+[[text]]
+crate = "ffai-carmenta"
+version = "0.13.0"
+file = "licenses/Apache-2.0.txt"
+license = "Apache-2.0"
+sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"

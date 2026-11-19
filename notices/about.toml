@@ -37,6 +37,19 @@ workarounds = ["bitvec", "chrono", "clap", "prost", "ring", "rustls", "rustix", 
 # SHA-256 of the exact text. A clarification applies to every version of the crate; a version whose
 # file differs fails the check and falls back to cargo-about's own scan.
 
+# Licence choices without a clarification (Tim, 2026-11-18). These dual-licensed crates have no
+# licence text in their package or in their repository at the published commit, so there is no file
+# for a clarification to point at. They ship under Apache-2.0, with its full text: Apache-2.0 needs no
+# per-author copyright line, so the standard text is complete. The text is licenses/Apache-2.0.txt
+# (from apache.org), applied by the `file` entries in texts.toml, which make-notices.ps1 checks.
+#   cms 0.2.3 (Apache-2.0 OR MIT): used under Apache-2.0
+#   fmt-derive 0.1.2 (MIT OR Apache-2.0): used under Apache-2.0
+#   fmt-derive-proc 0.1.2 (MIT OR Apache-2.0): used under Apache-2.0
+#   rustls-cng 0.7.1 (MIT OR Apache-2.0): used under Apache-2.0
+#   ffai-core 0.9.0 (MIT OR Apache-2.0): used under Apache-2.0
+#   ffai-models 0.7.0 (MIT OR Apache-2.0): used under Apache-2.0
+#   ffai-carmenta 0.13.0 (MIT OR Apache-2.0): used under Apache-2.0
+
 # ab_glyph 0.2.32: declared Apache-2.0
 #   Apache-2.0: package file LICENSE
 [ab_glyph.clarify]
@@ -312,6 +325,16 @@ path = "LICENSE-APACHE"
 license = "Apache-2.0"
 checksum = "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
 
+# convert_case 0.4.0: declared MIT; published from commit 300d9eef9e8c with no licence file; the text is LICENSE from the first later commit that has it, f72ca63c9d57 (2020-05-25), copyright David Purdum, the crate's author (decided by Tim, 2026-11-18)
+#   MIT: LICENSE in the crate's repository at commit f72ca63c9d579fbab22e361c76e39d31d1e86a2e
+[convert_case.clarify]
+license = "MIT"
+override-git-commit = "f72ca63c9d579fbab22e361c76e39d31d1e86a2e"
+[[convert_case.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "797087750c4103075e96bb7a60202a040812f8679ae2f7263148a1cc0b298d28"
+
 # curve25519-dalek 4.1.3: declared BSD-3-Clause
 #   BSD-3-Clause: package file LICENSE
 [curve25519-dalek.clarify]
@@ -451,6 +474,26 @@ license = "BSD-3-Clause"
 path = "LICENSE.md"
 license = "BSD-3-Clause"
 checksum = "97e4d3aa7a9e8ac31979c16ca8bb2b628a9cb72c3362185ad2bf4ad77f43551f"
+
+# fax 0.2.6: declared MIT; published from commit 40b226eb97b3 with no licence file; the text is LICENSE from the first later commit that has it, 5d70a161e33b (2025-09-15), copyright The pdf-rs contributers (decided by Tim, 2026-11-18)
+#   MIT: LICENSE in the crate's repository at commit 5d70a161e33b62305f8bce7af3f7fbd011cfaf5d
+[fax.clarify]
+license = "MIT"
+override-git-commit = "5d70a161e33b62305f8bce7af3f7fbd011cfaf5d"
+[[fax.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "7101390b4c8edd752f4c0de47f35d61b44d9cf0ee8dd032115e25644e277cfff"
+
+# fax_derive 0.2.0: declared MIT; published from commit 40b226eb97b3 with no licence file; the text is LICENSE from the first later commit that has it, 5d70a161e33b (2025-09-15), copyright The pdf-rs contributers (decided by Tim, 2026-11-18)
+#   MIT: LICENSE in the crate's repository at commit 5d70a161e33b62305f8bce7af3f7fbd011cfaf5d
+[fax_derive.clarify]
+license = "MIT"
+override-git-commit = "5d70a161e33b62305f8bce7af3f7fbd011cfaf5d"
+[[fax_derive.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "7101390b4c8edd752f4c0de47f35d61b44d9cf0ee8dd032115e25644e277cfff"
 
 # gl_generator 0.14.0: declared Apache-2.0
 #   Apache-2.0: LICENSE in the crate's repository at the commit in its .cargo_vcs_info.json (0.14.0: ea503e8d5fb6)
@@ -985,6 +1028,16 @@ license = "Apache-2.0"
 path = "LICENSE"
 license = "Apache-2.0"
 checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+# simd_helpers 0.1.0: declared MIT; published from commit ca1a2f84aa38 with no licence file; the text is LICENSE from the first later commit that has it, 82040194cd05 (2019-12-06), copyright Luca Barbato, the crate's author (decided by Tim, 2026-11-18)
+#   MIT: LICENSE in the crate's repository at commit 82040194cd05affb060bf94d6f19f82a771d07fb
+[simd_helpers.clarify]
+license = "MIT"
+override-git-commit = "82040194cd05affb060bf94d6f19f82a771d07fb"
+[[simd_helpers.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "d69f24ad84ec2ade64c0b68bdb31b41170e997b158370342056918329cc9af1e"
 
 # small_btree 0.1.0: declared Unlicense OR MIT
 #   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.1.0: ad8739f5e0b5)

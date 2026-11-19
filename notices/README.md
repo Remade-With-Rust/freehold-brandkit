@@ -11,6 +11,7 @@ the file beside the exes, with `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE` and `AT
 | `make-notices.ps1` | The script. Self-contained: nothing in it is specific to one PC. |
 | `about.toml` | The cargo-about config, shared by all 17 tools: accepted licences and clarifications. |
 | `texts.toml` | Licence texts the script adds itself where a clarification can't work (see below). |
+| `licenses/` | Licence texts kept here for `texts.toml` `file` entries (the Apache-2.0 text from apache.org). |
 
 ## Running it
 
@@ -72,7 +73,7 @@ contributors).
 4. Anything still missing fails the run, listing each crate, where its package is, and the licence
    files it does have with their checksums, ready for a clarification.
 5. The file is written, then read back: every crate must be listed under a licence section that
-   has text, or the run fails.
+   has text, and every MPL-2.0 crate must have its source line, or the run fails.
 
 ### Fixing a failure
 
@@ -87,7 +88,13 @@ contributors).
   turn into a raw-file URL, such as one ending in `.git`; the run's warnings say so): add a `url`
   entry to `texts.toml` with the raw URL of the file at the commit in its `.cargo_vcs_info.json`.
 - **No licence text anywhere** (not in the package, not in the repository at the published commit):
-  that's a real gap. Don't paper over it: raise it, and update the crate or ask upstream.
+  that's a real gap, for Tim to decide. The two answers he has given (2026-11-18), both explicit and
+  commented where they are made:
+  - an `A OR Apache-2.0` crate ships under Apache-2.0 with its full text (`licenses/Apache-2.0.txt`, a
+    `file` entry in `texts.toml`, listed under "Licence choices" in `about.toml`): Apache-2.0 needs no
+    per-author copyright line, so the standard text is complete;
+  - an MIT crate takes the LICENSE its project added upstream after the release: a clarification with
+    `override-git-commit` pinned to the first commit that has it, the comment naming both.
 
 The comment above each clarification says which versions it was checked on and where the text
 comes from.
@@ -116,17 +123,24 @@ preference (for `A OR B` cargo-about uses the first listed). A new dependency un
 the list fails the run (`failed to satisfy license requirements`): check the licence is one we can
 ship under before adding it.
 
-## Known gaps (2026-11-18)
+## Source code lines (MPL-2.0)
 
-Crates with no licence text in their package or in their repository at the published commit. The
-tools that use them fail until each is resolved:
+MPL-2.0 requires telling users where the source of the covered files can be had. For every crate
+used under MPL-2.0 (symphonia, in Sound, CAD, Deck and Fig, until it is replaced) the notices get a
+`SOURCE CODE` section with a line per crate: its crates.io page and download, and its repository at
+the version's commit (from `.cargo_vcs_info.json`). The run fails if such a crate has no line.
+`$SourceOffer` at the top of the script lists the licences this applies to.
 
-| Crate | Licence | Used by | Note |
+## Crates without a licence text anywhere (2026-11-18)
+
+Resolved by Tim's decisions above, so they don't fail the run; worth fixing at the source:
+
+| Crate | Licence | Used by | Resolution |
 |---|---|---|---|
-| cms 0.2.3 | Apache-2.0 OR MIT | Grid, PDF, Docs, Design, Vector, Photo | RustCrypto/formats added `cms/LICENSE-*` after this release |
-| fmt-derive 0.1.2, fmt-derive-proc 0.1.2 | MIT OR Apache-2.0 | Grid, PDF, Docs, Design, Vector, Photo | no licence file upstream at all |
-| rustls-cng 0.7.1 | MIT OR Apache-2.0 | PDF | no licence file upstream at all |
-| ffai-core 0.9.0, ffai-models 0.7.0, ffai-carmenta 0.13.0 | MIT OR Apache-2.0 | PDF | our FFai crates are published without licence files |
-| fax 0.2.6, fax_derive 0.2.0 | MIT | Photo | pdf-rs/fax added `LICENSE` after this release |
-| convert_case 0.4.0 | MIT | Solid | added `LICENSE` after this release |
-| simd_helpers 0.1.0 | MIT | Light | added `LICENSE` after this release |
+| cms 0.2.3 | Apache-2.0 OR MIT | Grid, PDF, Docs, Design, Vector, Photo | Apache-2.0 text (RustCrypto added `cms/LICENSE-*` later) |
+| fmt-derive 0.1.2, fmt-derive-proc 0.1.2 | MIT OR Apache-2.0 | Grid, PDF, Docs, Design, Vector, Photo | Apache-2.0 text (no licence file upstream at all) |
+| rustls-cng 0.7.1 | MIT OR Apache-2.0 | PDF | Apache-2.0 text (no licence file upstream at all) |
+| ffai-core 0.9.0, ffai-models 0.7.0, ffai-carmenta 0.13.0 | MIT OR Apache-2.0 | PDF | Apache-2.0 text; our FFai crates should be republished with licence files |
+| fax 0.2.6, fax_derive 0.2.0 | MIT | Photo | pdf-rs/fax `LICENSE` at 5d70a161 (2025-09-15) |
+| convert_case 0.4.0 | MIT | Solid | rutrum/convert-case `LICENSE` at f72ca63c (2020-05-25) |
+| simd_helpers 0.1.0 | MIT | Light | lu-zero/simd_helpers `LICENSE` at 82040194 (2019-12-06) |
