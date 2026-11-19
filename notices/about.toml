@@ -1533,3 +1533,75 @@ license = "Apache-2.0"
 path = "LICENSE"
 license = "Apache-2.0"
 checksum = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
+
+# rusty_xml 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml.clarify]
+license = "MIT"
+[[rusty_xml.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-parser 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-parser.clarify]
+license = "MIT"
+[[rusty_xml-parser.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-sax 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-sax.clarify]
+license = "MIT"
+[[rusty_xml-sax.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-tree 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-tree.clarify]
+license = "MIT"
+[[rusty_xml-tree.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-reader 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-reader.clarify]
+license = "MIT"
+[[rusty_xml-reader.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-writer 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-writer.clarify]
+license = "MIT"
+[[rusty_xml-writer.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-xpath 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-xpath.clarify]
+license = "MIT"
+[[rusty_xml-xpath.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# rusty_xml-valid 0.10.2: declared MIT OR Apache-2.0 (new in Deck -4: PPTX XML, quick-xml replaced)
+#   MIT: LICENSE-MIT in the crate's repository at the commit in its .cargo_vcs_info.json (0.10.2: 7478b20b0db7)
+[rusty_xml-valid.clarify]
+license = "MIT"
+[[rusty_xml-valid.clarify.git]]
+path = "LICENSE-MIT"
+license = "MIT"
+checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
