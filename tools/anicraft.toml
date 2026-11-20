@@ -315,8 +315,8 @@ to = "    if crate::freehold::loading_allowed().is_err() {\n        return crate
 [[replace]]
 files = ["crates/engine/src/cmds_plugin.rs"]
 mode = "text"
-from = "    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in â€œ{id}â€ is installed (see plugin.list)\")))?;"
-to = "    if !crate::freehold::plugins_on() {\n        return Err(EngineError::State(crate::freehold::OFF.into()));\n    }\n    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in â€œ{id}â€ is installed (see plugin.list)\")))?;"
+from = "    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in “{id}” is installed (see plugin.list)\")))?;"
+to = "    if !crate::freehold::plugins_on() {\n        return Err(EngineError::State(crate::freehold::OFF.into()));\n    }\n    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in “{id}” is installed (see plugin.list)\")))?;"
 
 [[replace]]
 files = ["crates/engine/src/cmds_plugin.rs"]
@@ -328,8 +328,8 @@ to = "fn reload(s: &mut Session, p: &Value) -> Result<Value> {\n    crate::freeh
 [[replace]]
 files = ["crates/engine/src/player.rs"]
 mode = "text"
-from = "        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in â€œ{}â€ is installed\", script.id)) };"
-to = "        if !crate::freehold::plugins_on() {\n            return fail(crate::freehold::OFF.to_string());\n        }\n        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in â€œ{}â€ is installed\", script.id)) };"
+from = "        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in “{}” is installed\", script.id)) };"
+to = "        if !crate::freehold::plugins_on() {\n            return fail(crate::freehold::OFF.to_string());\n        }\n        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in “{}” is installed\", script.id)) };"
 
 # The count the test reads: every module instantiated to load runs its code.
 [[append]]
@@ -566,8 +566,8 @@ reason = "the old app's format name and extension, still read; and upstream's te
 [[replace]]
 files = ["crates/engine/src/cmds_file.rs"]
 mode = "text"
-from = "        None => s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": â€¦}\".into()))?,"
-to = "        None => crate::format::save_path_for(&s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": â€¦}\".into()))?),"
+from = "        None => s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": …}\".into()))?,"
+to = "        None => crate::format::save_path_for(&s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": …}\".into()))?),"
 
 # Files dropped on the window (v0.2.1): the new extension opens as a document, and the old one still does.
 [[replace]]
@@ -702,7 +702,7 @@ to = "new FreeholdAni.Player"
 
 [[replace]]
 files = ["packaging/macos/Info.plist.in"]
-from = "Copyright Â© 2026 ArtCraft Team and the {display} contributors. MIT OR Apache-2.0."
+from = "Copyright © 2026 ArtCraft Team and the {display} contributors. MIT OR Apache-2.0."
 to = "{copyright}"
 
 [[keep]]
