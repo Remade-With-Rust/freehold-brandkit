@@ -27,9 +27,10 @@ name = "rusty_jpeg"
 version = "0.4.7"
 
 # The house swaps, at the versions measured. -2: one remade-ffmpeg, 0.6.3 (Freehold Sound -4 and Deck -4's),
-# for the Ogg and MP3 readers and the video muxers alike; rusty_mp3 1.1.0 for Layers I-III (nanomp3 out);
-# rusty_aac 2.1.1 (Film -4's); rusty_vp9 0.3.0 (keyframe_interval); the rest at the newest releases, as
-# compared in the -2 note.
+# for the Ogg reader and the video muxers alike; rusty_mp3 1.1.0 for Layers I-III (nanomp3 out), given only
+# the frames minimp3's reader rule trusts (house `crates/audio/src/mp3.rs`; rff-format-mp3 isn't used: it
+# framed damaged frames that decode to noise); rusty_aac 2.1.1 (Film -4's); rusty_vp9 0.3.0
+# (keyframe_interval); the rest at the newest releases, as compared in the -2 note.
 [[lock_pin]]
 name = "rff-core"
 version = "0.6.3"
@@ -44,10 +45,6 @@ version = "0.6.3"
 
 [[lock_pin]]
 name = "rff-codec-vorbis"
-version = "0.6.3"
-
-[[lock_pin]]
-name = "rff-format-mp3"
 version = "0.6.3"
 
 [[lock_pin]]
