@@ -9,7 +9,14 @@
 //! - on open, a stored name is looked for beside the package (as upstream resolves relative names); one that
 //!   can't be found is asked for once in the desktop app (`file.locatePackage`, which agents can't run: every
 //!   `file.*` command is refused to them), then stored by the same rule on the next save;
-//! - old files with absolute paths still open (the absolute path is followed), and the next save strips it;
+//! - old files with absolute paths still open (the absolute path is followed, on this computer's drives only),
+//!   and the next save strips it;
+//! - a reference to another computer or a device (`\\host\share\x.sbs`, `\\?\UNC\...`, `\??\...`, `\\.\...`, a
+//!   `file://host/` URL) is never followed: it is read as its file name beside the package, then this PC's link
+//!   cache, then asked for, as a missing file is, so opening or cooking a received package never contacts another
+//!   computer (the release audit's R9: an SMB connection hands the server the user's Windows credential hash). The
+//!   check is craft-docpath's, with std's UNC, verbatim-UNC and device-namespace prefixes refused as well, and it
+//!   runs before every resolve, link-cache lookup, load and locate;
 //! - each PC keeps a private **link cache** in {data_folder}'s app-data folder (`link-cache.json`, never in a
 //!   document): document + stored name -> the absolute path where the file was found. Saves and the ask-once answer
 //!   fill it; on open, a name not found beside the document is looked up there first, so the author's own PC
@@ -27,6 +34,31 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 static CACHE_FILE: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+/// Whether a path a package names may be touched: a file on this computer by craft-docpath's check (not another
+/// computer, a device, `\??\`, a URL or an unusable name), and not a path std reads as UNC, verbatim UNC or a
+/// device namespace. Decided from the text alone: nothing on the disk or the network is touched.
+pub fn local(path: &str) -> bool {
+    use std::path::{Component, Prefix};
+    if craft_docpath::classify(path) != craft_docpath::PathKind::Local {
+        return false;
+    }
+    !matches!(
+        Path::new(path).components().next(),
+        Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::UNC(..) | Prefix::VerbatimUNC(..) | Prefix::DeviceNS(..))
+    )
+}
+
+/// A reference a package holds, as it may be followed: itself when it is [`local`], else its file name (looked for
+/// beside the package, then in this PC's link cache, then asked for), so it reads as a missing file.
+pub fn followable(reference: &str) -> std::borrow::Cow<'_, str> {
+    if local(reference) {
+        return std::borrow::Cow::Borrowed(reference);
+    }
+    let name = reference.trim_end_matches(['/', '\\']).rsplit(['/', '\\']).next().unwrap_or_default();
+    let name = if name.is_empty() || !local(name) { "missing.sbs" } else { name };
+    std::borrow::Cow::Owned(name.to_string())
+}
 
 /// Where this PC's link cache lives: {data_folder}'s app-data folder (tests point it elsewhere with
 /// [`set_link_cache_file`]).
@@ -85,10 +117,11 @@ pub fn apply_link_cache(package: &mut Package, document: &str) {
     }
     for instance in package.graphs.iter_mut().flat_map(|graph| graph.instances_mut()) {
         let path = &instance.package;
-        if path.is_empty() || path.contains("://") || Path::new(path).is_file() {
+        if path.is_empty() || path.contains("://") || !local(path) || Path::new(path).is_file() {
             continue;
         }
         if let Some(J::String(found)) = cache.get(&cache_key(document, &stored(Some(document), path)))
+            && local(found)
             && Path::new(found).is_file()
         {
             instance.package = crate::document_path::normalize(found);
@@ -121,7 +154,7 @@ pub fn remember_found(package: &Package, owner: Option<&str>) {
     let mut found = Vec::new();
     for instance in package.graphs.iter().flat_map(|graph| graph.instances()) {
         let path = &instance.package;
-        if !path.is_empty() && !path.contains("://") && Path::new(path).is_file() {
+        if !path.is_empty() && !path.contains("://") && local(path) && Path::new(path).is_file() {
             found.push((owner.to_string(), stored(Some(owner), path), crate::document_path::normalize(path)));
         }
     }
@@ -173,8 +206,11 @@ fn locate(s: &mut Session, p: &J) -> Result<J> {
     const CMD: &str = "file.locatePackage";
     let missing = strp(p, "missing").ok_or_else(|| bad(CMD, "`missing` is required"))?.to_string();
     let path = strp(p, "path").ok_or_else(|| bad(CMD, "`path` is required"))?;
+    if !local(path) {
+        return Err(bad(CMD, "a package on another computer or a device can't be linked: copy it to this computer first"));
+    }
     let target = crate::document_path::normalize(path);
-    if !Path::new(&target).is_file() {
+    if !local(&target) || !Path::new(&target).is_file() {
         return Err(bad(CMD, format!("{target} is not a file")));
     }
     let mut references = 0;

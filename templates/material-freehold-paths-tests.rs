@@ -199,3 +199,78 @@ fn a_portable_materials_source_names_no_host_path() {
     assert!(dependency_files(&xml).iter().any(|f| f == "noise.sbs"), "{xml}");
     let _ = std::fs::remove_dir_all(&d);
 }
+
+/// A received `.sbs` naming its library on another computer by `reference` (on a host that doesn't exist): the
+/// reference reads as a missing file by its name beside the package, no path the session holds names the host (so
+/// no file call could have been made with it: resolve, the link cache and load only ever take the session's
+/// paths), the same name beside the package then loads, and the network path can't be located either.
+fn a_network_reference_is_missing_and_never_followed(name: &str, reference: &str) {
+    let _one = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    let d = dir(name);
+    cache(&d.join("link-cache.json"));
+    let main = d.join("main.sbs");
+    std::fs::write(&main, main_package(&[(reference, "far")])).unwrap();
+    assert!(std::fs::read_to_string(&main).unwrap().contains(HOST), "the received file names the host");
+    let mut s = sample_session();
+    execute(&mut s, "file.open", &json!({"path": main.to_str().unwrap()})).unwrap();
+    let missing = missing_packages(&s);
+    assert_eq!(missing.len(), 1, "{missing:?}");
+    assert!(missing[0].ends_with("far.sbs") && !missing[0].contains(HOST), "read as a missing file beside the package: {missing:?}");
+    let held = format!("{:?} {:?} {:?}", s.pkg.graphs, s.pkg.dependencies.keys().collect::<Vec<_>>(), s.load_warnings);
+    assert!(!held.contains(HOST), "no path the session holds names the host");
+    assert!(!materialcraft_engine::freehold_paths::local(reference));
+    let r = execute(&mut s, "file.locatePackage", &json!({"missing": missing[0], "path": reference}));
+    assert!(r.is_err(), "a network path can't be located");
+    // The same name beside the package: found there.
+    library(&d.join("far.sbs"), "far");
+    let mut s = sample_session();
+    execute(&mut s, "file.open", &json!({"path": main.to_str().unwrap()})).unwrap();
+    assert!(missing_packages(&s).is_empty(), "found by its name beside the package");
+    set_link_cache_file(None);
+    let _ = std::fs::remove_dir_all(&d);
+}
+
+/// A host that doesn't exist, so an attempt to follow a reference couldn't succeed even by accident.
+const HOST: &str = "freehold-no-such-host";
+
+#[test]
+fn a_package_named_by_a_unc_path_is_missing_and_never_followed() {
+    a_network_reference_is_missing_and_never_followed("unc", &format!(r"\\{HOST}\share\far.sbs"));
+}
+
+#[test]
+fn a_package_named_by_a_verbatim_unc_path_is_missing_and_never_followed() {
+    a_network_reference_is_missing_and_never_followed("verbatim-unc", &format!(r"\\?\UNC\{HOST}\share\far.sbs"));
+}
+
+#[test]
+fn a_package_named_by_an_nt_object_path_is_missing_and_never_followed() {
+    a_network_reference_is_missing_and_never_followed("nt-unc", &format!(r"\??\UNC\{HOST}\share\far.sbs"));
+}
+
+/// The check behind those: other computers, devices and URLs are refused; this computer's drives (including the
+/// verbatim form canonicalize gives) and relative names are followed.
+#[test]
+fn only_paths_on_this_computer_are_followed() {
+    use materialcraft_engine::freehold_paths::{followable, local};
+    for refused in [
+        r"\\host\share\a.sbs",
+        "//host/share/a.sbs",
+        r"\\?\UNC\host\share\a.sbs",
+        r"\??\UNC\host\share\a.sbs",
+        r"\??\C:\a.sbs",
+        r"\\.\pipe\a",
+        r"\\.\C:\a.sbs",
+        r"\\?\GLOBALROOT\Device\a",
+        "file://host/share/a.sbs",
+        "https://host/a.sbs",
+    ] {
+        assert!(!local(refused), "{refused}");
+        assert_eq!(followable(refused).contains("host"), false, "{refused} -> {}", followable(refused));
+    }
+    for followed in [r"C:\Users\a\b.sbs", r"\\?\C:\Users\a\b.sbs", "libs/noise.sbs", "noise.sbs", "/home/a/b.sbs"] {
+        assert!(local(followed), "{followed}");
+        assert_eq!(followable(followed), followed);
+    }
+    assert_eq!(followable(r"\\host\share\libs\far.sbs"), "far.sbs");
+}

@@ -35,9 +35,27 @@ version = "2.2.7"
 name = "rusty_alloc-api"
 version = "2.2.7"
 
+# -2: rusty_jpeg 0.4.8 (rusty_tiff 0.1.0's JPEG-in-TIFF needs it; the JPEG compare was re-run) and the house
+# crates the -2 swaps were measured with.
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.8"
+
+[[lock_pin]]
+name = "rusty_dds"
+version = "0.10.0"
+
+[[lock_pin]]
+name = "rusty_image"
+version = "0.1.0"
+
+[[lock_pin]]
+name = "rusty_tiff"
+version = "0.1.0"
+
+[[lock_pin]]
+name = "rusty_xml"
+version = "0.10.2"
 
 [[keep]]
 path = ".coderabbit.yaml"
@@ -157,6 +175,7 @@ craft-dialogs = { path = "../craft-libs-6e03f65/crates/dialogs" }
 craft-keymap = { path = "../craft-libs-6e03f65/crates/keymap" }
 craft-quit = { path = "../craft-libs-6e03f65/crates/quit" }
 craft-menu = { path = "../craft-libs-6e03f65/crates/menu" }
+craft-docpath = { path = "../craft-libs-6e03f65/crates/docpath" }
 """
 
 [[write]]
@@ -724,11 +743,39 @@ template = "material-freehold-paths-tests.rs"
 path = "crates/ui-egui/src/freehold_locate.rs"
 template = "material-freehold-locate.rs"
 
+# -2: the ask-once dialog also asks when a person starts the app with a document (a double-click), as Freehold
+# Texture -2 does; agents never ask (the control channel is also refused file.locatePackage); tests below.
+[[write]]
+path = "crates/ui-egui/src/freehold_locate.test.rs"
+template = "material-freehold-locate-tests.rs"
+
 [[replace]]
 files = ["crates/ui-egui/src/lib.rs"]
 mode = "text"
 from = "mod annotation;"
-to = "mod annotation;\n/// Freehold: a package an opened document can't find is asked for once (the desktop's file dialogs).\n#[cfg(not(target_arch = \"wasm32\"))]\nmod freehold_locate;"
+to = "mod annotation;\n/// Freehold: a package an opened document can't find is asked for once (the desktop's file dialogs).\n#[cfg(not(target_arch = \"wasm32\"))]\npub mod freehold_locate;"
+
+# The app started with a document (main.rs opens it before the window exists): a person's launch asks on the
+# first frames; a scripted one (--control, MATERIALCRAFT_NO_PREFS) never does.
+[[replace]]
+files = ["apps/materialcraft/src/main.rs"]
+mode = "text"
+from = "    let startup_update_check = checks_for_updates_at_start(control, persistence_path.is_some());"
+to = "    let startup_update_check = checks_for_updates_at_start(control, persistence_path.is_some());\n    // Freehold: a person who started the app with a document (a double-click) is asked once for the packages it\n    // can't find; agents and scripted runs never are.\n    if let (true, Some(path)) = (materialcraft_ui_egui::freehold_locate::asks_at_launch(control, persistence_path.is_some()), session.path.as_deref()) {\n        materialcraft_ui_egui::freehold_locate::ask_at_launch(path);\n    }"
+
+[[replace]]
+files = ["crates/ui-egui/src/material_craft_app.rs"]
+mode = "text"
+from = "        control::poll(self, ctx);\n        web_files::poll(self);"
+to = "        control::poll(self, ctx);\n        #[cfg(not(target_arch = \"wasm32\"))]\n        crate::freehold_locate::launch(self);\n        web_files::poll(self);"
+
+# An agent can't point a document's reference at a file on this computer (Freehold Texture -2's rule for its mesh
+# file); the MCP automation policy already refuses every file.* command.
+[[replace]]
+files = ["crates/ui-egui/src/control.rs"]
+mode = "text"
+from = "        \"command.run\" => {\n            let Some(id) = p.get(\"id\").and_then(Value::as_str) else { return err(\"`id` is required\") };"
+to = "        \"command.run\" => {\n            let Some(id) = p.get(\"id\").and_then(Value::as_str) else { return err(\"`id` is required\") };\n            if id == \"file.locatePackage\" {\n                return err(\"an agent can't point a document at a file on this computer\");\n            }"
 
 [[replace]]
 files = ["crates/ui-egui/src/native_dialogs.rs"]
@@ -754,6 +801,30 @@ files = ["crates/engine/src/document_path.rs"]
 mode = "text"
 from = "pub(crate) fn relative(owner: &str, source: &str) -> String {"
 to = "#[allow(dead_code)] // Freehold: saves store host paths with freehold_paths::stored\npub(crate) fn relative(owner: &str, source: &str) -> String {"
+
+# -2, the release audit's R9: a received package's reference to another computer or a device (`\\host\share`,
+# `\\?\UNC\`, `\??\`, `\\.\`, `file://host/`) is never followed. freehold_paths::local (craft-docpath's check plus
+# std's UNC, verbatim-UNC and device-namespace prefixes) runs before resolve (canonicalize), the link-cache lookup
+# (is_file), load (read) and file.locatePackage; a refused reference reads as its file name beside the package, so
+# it shows as missing and is asked for once. Old absolute paths keep opening on this computer's drives. Tests:
+# freehold_paths (the three network forms, and the check itself).
+[[replace]]
+files = ["crates/engine/Cargo.toml"]
+mode = "text"
+from = "materialcraft-geom = { workspace = true }\n"
+to = "materialcraft-geom = { workspace = true }\n# Freehold: whether a path a package names is on this computer (craft-libs, MIT OR Apache-2.0)\ncraft-docpath = { git = \"https://github.com/storytold/craft-libs\", rev = \"6e03f65bf45181db77ba6229716e6624db9eb25b\" }\n"
+
+[[replace]]
+files = ["crates/engine/src/document_path.rs"]
+mode = "text"
+from = "    let path = std::path::Path::new(reference);\n    if path.is_absolute() {\n        return normalize(reference);\n    }"
+to = "    // Freehold: a reference to another computer or a device is read as its file name beside the package.\n    let reference = &*crate::freehold_paths::followable(reference);\n    let path = std::path::Path::new(reference);\n    if path.is_absolute() {\n        return normalize(reference);\n    }"
+
+[[replace]]
+files = ["crates/engine/src/linked_files.rs"]
+mode = "text"
+from = "                let bytes = std::fs::read(&path).map_err(|error| error.to_string())?;"
+to = "                // Freehold: nothing off this computer is read; such a reference shows as a missing file.\n                if !crate::freehold_paths::local(&path) {\n                    return Err(std::io::Error::from(std::io::ErrorKind::NotFound).to_string());\n                }\n                let bytes = std::fs::read(&path).map_err(|error| error.to_string())?;"
 
 # This PC's link cache (the user's refinement, 2026-11-18): on open, a referenced package that isn't beside the
 # document is looked up in Freehold Material's app-data `link-cache.json` before it counts as missing.
