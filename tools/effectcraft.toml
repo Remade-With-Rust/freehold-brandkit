@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "f91a751c19df3f3370bed600b836264fc06fb07f"
+base = "bdbe27e06b908bebe20eb1411d8c25d4aca3b7ed"
 
 # Measured versions in the house build. Upstream's v0.24.1 lockfile has serde_json 1.0.154, which
 # silently disables the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases than
@@ -60,17 +60,26 @@ version = "0.5.1"
 name = "rusty-opus"
 version = "1.1.1"
 
+# Effect -4: Film -4's Ogg demux (rff-core, rff-format, rff-format-ogg 0.6.3), through filmcraft-codecs.
 [[lock_pin]]
 name = "rff-format-ogg"
-version = "0.4.3"
+version = "0.6.3"
+
+[[lock_pin]]
+name = "rff-format"
+version = "0.6.3"
+
+[[lock_pin]]
+name = "rff-core"
+version = "0.6.3"
 
 # =====================================================================================================
 # Where FilmCraft and craft-libs come from. FilmCraft: the tagged Freehold Film build
-# (freehold-film-v0.20.1-3 = 25b7d850, on Film's house 19eb973e), so Film's brand rules come with it
+# (freehold-film-v0.20.1-4 = 68835f1b, on Film's house c1169709), so Film's brand rules come with it
 # and upstream's brand doesn't come back. craft-libs: every crate from a Freehold branch beside this
 # worktree.
 #
-# The house branch takes Film's house 19eb973e; the rule below rewrites that rev to the tag's commit.
+# The house branch takes Film's house c1169709; the rule below rewrites that rev to the tag's commit.
 # When Film moves again, change both revs (`from` = the house branch's, `to` = the new tag's) and the
 # forbid after them. A house rev isn't used here: it would bring FilmCraft's own names back into
 # exported files.
@@ -80,13 +89,13 @@ version = "0.4.3"
 files = ["Cargo.toml"]
 mode = "text"
 from = "# Remade With Rust: FilmCraft's house branch (Remade-With-Rust/freehold-film, house/remade-with-rust),"
-to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-3 = 25b7d850),\n# Film's house branch with its Freehold brand layer,"
+to = "# Freehold: the tagged Freehold Film build (Remade-With-Rust/freehold-film, freehold-film-v0.20.1-4 = 68835f1b),\n# Film's house branch with its Freehold brand layer,"
 
 [[replace]]
 files = ["Cargo.toml"]
 mode = "text"
-from = "rev = \"19eb973e76eb6c8565816c480e9614ae184fd260\" }"
-to = "rev = \"25b7d8500a0b94509accb0ba24e70544508c8562\" }"
+from = "rev = \"c116970999fddc16d8ff7e5704bf35dc5266a5a2\" }"
+to = "rev = \"68835f1b74de7aba1cfda6b253537ef5e2140283\" }"
 
 # The vendored hayro crates are patched in for crates.io's: take them from the Freehold branch too.
 [[replace]]
@@ -103,7 +112,7 @@ to = "hayro-jbig2 = { path = \"../craft-libs-e11f9d9/vendor/hayro-jbig2\", versi
 
 [[forbid]]
 files = ["Cargo.toml"]
-contains = "19eb973e76eb6c8565816c480e9614ae184fd260"
+contains = "c116970999fddc16d8ff7e5704bf35dc5266a5a2"
 reason = "the Freehold build takes FilmCraft from the tagged Freehold Film build, whose brand rules came with it, not from the house branch"
 
 [[append]]
@@ -2319,3 +2328,73 @@ reason = "shape data is read only through freehold_files (never a network path)"
 
 # ==== Freehold Effect -3: no absolute paths in saved files (end) ====
 
+
+# ==== Freehold Effect -4: NT paths and file URLs to another computer (begin) ====
+# =====================================================================================================
+# The release audit's X9: -3's freehold_files::local asked std::path::absolute, which makes
+# `C:\??\UNC\host\share\x` of `\??\UNC\host\share\x` (std sees no prefix), so the path counted as a drive
+# path, while the open handed the raw text to Windows, which passes `\??\` to the kernel: the SMB server
+# was reached after all. Now `freehold_files::remote` reads the text first (craft-docpath's classify plus
+# the prefixes it reads differently: any `\??\`, `\\?\` other than a drive, `\\`, `//`), and local()
+# and freehold_paths::network() both go through it. Every NT path is refused, even `\??\C:\...`.
+# The audit's catalog item: the Plug-in Library's file_url_path took `file:////host/share/x` for the
+# UNC path `//host/share/x`; a file URL whose path is remote is refused, and the catalog and module
+# reads go through freehold_files (never a network path). Tests: templates/effect-freehold-paths-tests.rs
+# (the Effect -4 part) and templates/effect-freehold-library-tests.rs.
+# =====================================================================================================
+
+[[replace]]
+files = ["crates/effects/Cargo.toml"]
+mode = "text"
+from = "effectcraft-geom = { workspace = true }"
+to = "craft-docpath = { workspace = true }\neffectcraft-geom = { workspace = true }"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "    String::from_utf8(out).ok().map(PathBuf::from)"
+to = "    // Freehold: never a file on another computer or a device (`file:////host/share`, verbatim UNC, NT paths)\n    String::from_utf8(out).ok().filter(|p| !crate::effects::freehold_files::remote(p)).map(PathBuf::from).filter(|p| crate::effects::freehold_files::local(p))"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "            let len = std::fs::metadata(p).map_err(|e| format!(\"cannot read {}: {e}\", p.display()))?.len();"
+to = "            let len = crate::effects::freehold_files::metadata(p).map_err(|e| format!(\"cannot read {}: {e}\", p.display()))?.len();"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "            std::fs::read(p).map_err(|e| format!(\"cannot read {}: {e}\", p.display()))"
+to = "            crate::effects::freehold_files::read(p).map_err(|e| format!(\"cannot read {}: {e}\", p.display()))"
+
+[[replace]]
+files = ["crates/engine/src/system/library.rs"]
+mode = "text"
+from = "// ---------------------------------------------------------------- fetching"
+to = "#[cfg(test)]\n#[path = \"freehold_library_tests.rs\"]\nmod freehold_library_tests;\n\n// ---------------------------------------------------------------- fetching"
+
+[[write]]
+path = "crates/engine/src/system/freehold_library_tests.rs"
+template = "effect-freehold-library-tests.rs"
+
+[[forbid]]
+files = ["crates/engine/src/system/library.rs"]
+contains = "String::from_utf8(out).ok().map(PathBuf::from)"
+reason = "a catalog's file URL is checked for another computer (file:////host/share) before it becomes a path"
+
+[[forbid]]
+files = ["crates/engine/src/system/library.rs"]
+contains = "std::fs::metadata(p)"
+reason = "the Plug-in Library reads a local catalog and its modules only through freehold_files (never a network path)"
+
+[[forbid]]
+files = ["crates/engine/src/system/library.rs"]
+contains = "std::fs::read(p)"
+reason = "the Plug-in Library reads a local catalog and its modules only through freehold_files (never a network path)"
+
+[[forbid]]
+files = ["crates/engine/src/freehold_paths.rs"]
+contains = "s.starts_with(\"\\\\\\\\\")"
+reason = "freehold_paths::network goes through freehold_files::remote (NT paths and every spelling of another computer), not -3's prefix check"
+
+# ==== Freehold Effect -4: NT paths and file URLs to another computer (end) ====

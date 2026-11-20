@@ -94,15 +94,12 @@ fn rooted(source: &str) -> bool {
     p.is_absolute() || p.has_root() || has_drive(source) || source.starts_with(['/', '\\'])
 }
 
-/// A path to another computer (`\\host\share`, `//host/share`, `\\?\UNC\…`) or a device path.
+/// A path to another computer (`\\host\share`, `//host/share`, `\\?\UNC\…`, `file://host/…`), an
+/// NT path (`\??\…`) or a device path, by its text on any OS: the effects' own check
+/// ([`freehold_files::remote`]), so saved paths and effects agree. A verbatim drive path
+/// (`\\?\C:\…`) is this computer's.
 pub fn network(source: &str) -> bool {
-    let s = source.replace('/', "\\");
-    // a verbatim drive path (`\\?\C:\…`) is this computer's
-    if let Some(rest) = s.strip_prefix("\\\\?\\") {
-        let b = rest.as_bytes();
-        return !(b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':');
-    }
-    s.starts_with("\\\\")
+    freehold_files::remote(source)
 }
 
 /// A path's last part, whichever separator it was written with (an old project may come from another OS).

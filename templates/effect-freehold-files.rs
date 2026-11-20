@@ -4,8 +4,8 @@
 //! Upstream read whatever path the parameter held, so a received project naming
 //! `\\host\share\look.cube` made the app contact that SMB server when it rendered, which can hand
 //! the server the person's Windows credential hash. Now a network path (`\\host\share\…`,
-//! `\\?\UNC\…`, `//host/…` on Windows, a device path) is never opened, looked for or listed,
-//! whoever set it; a mapped drive letter counts as this computer's. Projects carry the `.cube`
+//! `\\?\UNC\…`, `//host/…` on Windows, an NT path `\??\…`, a device path) is never opened, looked
+//! for or listed, whoever set it; a mapped drive letter counts as this computer's. Projects carry the `.cube`
 //! text itself (the engine embeds it when it saves), so a shared project needs no LUT file.
 //! Written by brandkit.
 
@@ -16,13 +16,44 @@ use std::sync::atomic::{AtomicBool, Ordering};
 static RECORD: AtomicBool = AtomicBool::new(false);
 static SEEN: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+/// Whether the text `raw` names a file on another computer or a device, read the same way on every
+/// OS (an old project may come from Windows), `/` and `\` alike: `\\host\share`, `//host/share`,
+/// `\\?\UNC\…`, `\\.\…`, `\\?\GLOBALROOT\…`, any NT path (`\??\…`, `/??/…`, even `\??\C:\…`:
+/// Windows hands it to the kernel unchanged, so `\??\UNC\host\share` reaches the network),
+/// `file://host/…`, and a reserved device name (`NUL`, `COM1`). A verbatim drive path (`\\?\C:\…`)
+/// is this computer's. craft-docpath's check on the text, plus the prefixes it reads differently
+/// (`\\host\share\..\x` is `Invalid` there, and a network path here). No file system call is made.
+pub fn remote(raw: &str) -> bool {
+    [raw, raw.trim()].into_iter().any(remote_text)
+}
+
+fn remote_text(s: &str) -> bool {
+    if let Some(rest) = s.strip_prefix(r"\\?\") {
+        // `\\?\C:\…` (only `\` there: Windows doesn't normalise a verbatim path)
+        let b = rest.as_bytes();
+        return !(b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\');
+    }
+    let flat = s.replace('/', "\\");
+    flat.starts_with(r"\\") || flat == r"\??" || flat.starts_with(r"\??\") || matches!(craft_docpath::classify(s), craft_docpath::PathKind::Network | craft_docpath::PathKind::Device)
+}
+
 /// Whether `path` is on this computer: on Windows a drive path (a relative one is taken from the
-/// working directory), never `\\host\share`, `\\?\UNC\…` or a device path. Elsewhere every path
-/// is (a network share is a local mount there). No file system call is made.
+/// working directory) or a verbatim drive path (`\\?\C:\…`), never `\\host\share`, `\\?\UNC\…`,
+/// `\??\…` or a device path ([`remote`]), checked on the text before std reads it and again on the
+/// absolute path std makes of it. Elsewhere every path is (a network share is a local mount
+/// there). No file system call is made.
 pub fn local(path: &Path) -> bool {
     #[cfg(windows)]
     {
         use std::path::{Component, Prefix};
+        let raw = path.to_string_lossy();
+        // the text std opens: `\??\UNC\host\share\x` has no std prefix, so std::path::absolute
+        // makes `C:\??\UNC\…` of it (a drive path), while the open hands the raw text to Windows
+        if remote(&raw) || [&*raw, raw.trim()].into_iter().any(|s| craft_docpath::classify(s) != craft_docpath::PathKind::Local) {
+            return false;
+        }
+        // and std's own reading: a relative or rooted path lands on the working directory's drive,
+        // which may be a share
         let abs = std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf());
         matches!(abs.components().next(), Some(Component::Prefix(p)) if matches!(p.kind(), Prefix::Disk(_) | Prefix::VerbatimDisk(_)))
     }
@@ -51,7 +82,7 @@ pub fn read_text_io(p: &Path) -> std::io::Result<String> {
         return Err(std::io::Error::new(std::io::ErrorKind::NotFound, "no file named"));
     }
     if !local(p) {
-        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "a file on another computer is never opened"));
+        return Err(refused());
     }
     note(p);
     std::fs::read_to_string(p)
@@ -65,6 +96,30 @@ pub fn exists(path: &Path) -> bool {
     }
     note(path);
     path.exists()
+}
+
+fn refused() -> std::io::Error {
+    std::io::Error::new(std::io::ErrorKind::PermissionDenied, "a file on another computer is never opened")
+}
+
+/// The metadata of the file at `p` when it is on this computer ([`local`]); a network path is never
+/// looked at (the Plug-in Library's local catalog and the modules it names).
+pub fn metadata(p: &Path) -> std::io::Result<std::fs::Metadata> {
+    if !local(p) {
+        return Err(refused());
+    }
+    note(p);
+    std::fs::metadata(p)
+}
+
+/// The bytes of the file at `p` when it is on this computer ([`local`]); a network path is never
+/// opened (the Plug-in Library's local catalog and the modules it names).
+pub fn read(p: &Path) -> std::io::Result<Vec<u8>> {
+    if !local(p) {
+        return Err(refused());
+    }
+    note(p);
+    std::fs::read(p)
 }
 
 /// Tests: from now on (`true`), every path an effect opens or looks for is recorded; `false` stops.

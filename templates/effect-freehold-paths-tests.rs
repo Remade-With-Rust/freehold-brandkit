@@ -561,3 +561,176 @@ fn an_animation_preset_carries_its_lut_as_text() {
     assert!(text.contains("LUT_3D_SIZE 2"), "the LUT travels as text");
     assert!(!text.to_lowercase().contains(&d.to_string_lossy().to_lowercase().replace('\\', "\\\\")), "no host folder");
 }
+
+// ---- Effect -4: NT paths (`\??\`) and the other spellings of another computer (the release audit's X9)
+//
+// -3's `freehold_files::local` asked std where a path leads: `std::path::absolute` makes
+// `C:\??\UNC\host\share\x.cube` of `\??\UNC\host\share\x.cube` (std sees no prefix), a drive path, so
+// the path counted as this computer's; the open then handed the raw text to Windows, which passes
+// `\??\` to the kernel unchanged, and `\??\UNC\host\share` reached the SMB server. Each test below
+// checks `local()` for its paths before anything reads one, so on -3's code it fails before any file
+// call.
+
+/// The spellings of another computer and of devices that must never be opened.
+const FAR: &[&str] = &[
+    r"\??\UNC\192.0.2.1\share\x.cube",
+    "/??/UNC/192.0.2.1/share/x.cube",
+    r"\??/UNC/192.0.2.1/share/x.cube",
+    r"\??\GLOBALROOT\Device\Mup\192.0.2.1\share\x.cube",
+    r"\\?\UNC\192.0.2.1\share\x.cube",
+    "//?/UNC/192.0.2.1/share/x.cube",
+    r"\\?\GLOBALROOT\Device\Mup\192.0.2.1\share\x.cube",
+    r"\\.\UNC\192.0.2.1\share\x.cube",
+    "//./UNC/192.0.2.1/share/x.cube",
+    r"\\.\pipe\192.0.2.1",
+    r"\\192.0.2.1\share\x.cube",
+    "//192.0.2.1/share/x.cube",
+    r"\/192.0.2.1/share/x.cube",
+    r"\\192.0.2.1\share\..\x.cube",
+    "  \\??\\UNC\\192.0.2.1\\share\\x.cube",
+    "\t//192.0.2.1/share/x.cube",
+];
+
+/// Nothing the recorder saw is one of `far` or names that host or an NT path.
+fn assert_never_opened(seen: &[String], far: &[&str]) {
+    for s in seen {
+        assert!(!far.iter().any(|f| f.trim() == s.trim()) && !s.contains("192.0.2.1") && !s.contains("??"), "opened or looked for {s}");
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn an_nt_unc_path_is_never_opened_by_an_effect() {
+    let _t = turn();
+    use effectcraft_engine::effects::freehold_files as ff;
+    let far = r"\??\UNC\192.0.2.1\share\x.cube";
+    assert!(!ff::local(Path::new(far)), "local() took {far} for this computer's");
+    assert!(ff::remote(far));
+    ff::take_seen();
+    ff::record(true);
+    assert!(ff::read_text(far).is_none());
+    assert_eq!(ff::read_text_io(Path::new(far)).unwrap_err().kind(), std::io::ErrorKind::PermissionDenied);
+    assert!(!ff::exists(Path::new(far)));
+    assert!(effectcraft_engine::effects::load_lut(far).is_none());
+    assert!(effectcraft_engine::effects::ocio_config::load_config(r"\??\UNC\192.0.2.1\share\config.ocio").is_err());
+    let cfg = "ocio_profile_version: 2\nsearch_path: \\??\\UNC\\192.0.2.1\\share\\luts\nroles:\n  default: a\ncolorspaces:\n  - !<ColorSpace>\n    name: a\n    from_scene_reference: !<FileTransform> {src: far.cube}\n";
+    let _ = effectcraft_engine::effects::ocio_config::load_config(cfg);
+    let seen = ff::take_seen();
+    ff::record(false);
+    assert_never_opened(&seen, &[far]);
+}
+
+#[cfg(windows)]
+#[test]
+fn every_nt_path_is_refused_even_one_naming_a_drive() {
+    // `\??\C:\…` is this computer's file, but the simplest safe rule refuses every NT path: a project
+    // has no reason to hold one, and `\??\` names the kernel's object namespace, not a file
+    let _t = turn();
+    use effectcraft_engine::effects::freehold_files as ff;
+    let d = dir("nt-drive");
+    let cube = d.join("look.cube");
+    std::fs::write(&cube, identity_cube()).unwrap();
+    let nt = format!(r"\??\{}", ps(&cube));
+    let nt_slash = nt.replace('\\', "/");
+    let globalroot = r"\??\GLOBALROOT\Device\Mup\192.0.2.1\share\x.cube";
+    for p in [nt.as_str(), nt_slash.as_str(), globalroot] {
+        assert!(!ff::local(Path::new(p)), "local() took {p} for this computer's");
+    }
+    ff::take_seen();
+    ff::record(true);
+    for p in [nt.as_str(), nt_slash.as_str(), globalroot] {
+        assert!(ff::read_text(p).is_none() && !ff::exists(Path::new(p)) && effectcraft_engine::effects::load_lut(p).is_none(), "{p}");
+        assert!(ff::read(Path::new(p)).is_err() && ff::metadata(Path::new(p)).is_err(), "{p}");
+    }
+    // the same file by its drive path reads, and the recorder sees it (so the check above counts)
+    assert!(effectcraft_engine::effects::load_lut(&ps(&cube)).is_some());
+    let seen = ff::take_seen();
+    ff::record(false);
+    assert_never_opened(&seen.iter().filter(|s| Path::new(s.as_str()) != cube).cloned().collect::<Vec<_>>(), &[nt.as_str(), nt_slash.as_str(), globalroot]);
+    assert!(seen.iter().any(|s| Path::new(s.as_str()) == cube), "{seen:?}");
+}
+
+#[cfg(windows)]
+#[test]
+fn verbatim_unc_device_and_forward_slash_spellings_are_never_opened() {
+    let _t = turn();
+    use effectcraft_engine::effects::freehold_files as ff;
+    for p in FAR {
+        assert!(!ff::local(Path::new(p)), "local() took {p:?} for this computer's");
+    }
+    let d = dir("spellings");
+    let cube = d.join("look.cube");
+    std::fs::write(&cube, identity_cube()).unwrap();
+    let verbatim = format!(r"\\?\{}", ps(&cube));
+    ff::take_seen();
+    ff::record(true);
+    for p in FAR {
+        assert!(ff::read_text(p).is_none(), "{p:?}");
+        assert!(ff::read_text_io(Path::new(p)).is_err() && !ff::exists(Path::new(p)), "{p:?}");
+        assert!(ff::read(Path::new(p)).is_err() && ff::metadata(Path::new(p)).is_err(), "{p:?}");
+        assert!(effectcraft_engine::effects::load_lut(p).is_none(), "{p:?}");
+    }
+    // a verbatim drive path (`\\?\C:\…`) is this computer's: it reads, and is recorded
+    assert!(ff::local(Path::new(&verbatim)) && effectcraft_engine::effects::load_lut(&verbatim).is_some(), "{verbatim}");
+    let seen = ff::take_seen();
+    ff::record(false);
+    assert_never_opened(&seen.iter().filter(|s| s.as_str() != verbatim).cloned().collect::<Vec<_>>(), FAR);
+    assert!(seen.contains(&verbatim), "{seen:?}");
+}
+
+#[test]
+fn saved_path_handling_calls_every_spelling_another_computer() {
+    // freehold_paths::network (old absolute paths, the link cache, outputs and overflow folders) reads
+    // the text on every OS, as the effects do
+    for p in FAR.iter().copied().chain([
+        r"\??\C:\x.cube",
+        r"\??",
+        "file://192.0.2.1/share/x.cube",
+        "file:////192.0.2.1/share/x.cube",
+        "file:///%5C%5C192.0.2.1%5Cshare%5Cx.cube",
+        r"\\?\C:",
+        "//?/C:/x.cube",
+        "NUL",
+    ]) {
+        assert!(fp::network(p), "network({p:?})");
+    }
+    for p in [r"C:\x.cube", "C:/x.cube", r"\\?\C:\x.cube", "Looks/x.cube", "x.cube", r"\Looks\x.cube", "/home/someone/x.cube", "file:///C:/x.cube", "https://example.com/x.cube"] {
+        assert!(!fp::network(p), "network({p:?})");
+    }
+}
+
+#[test]
+fn an_old_project_naming_nt_paths_opens_them_missing_and_holds_nothing_on_that_host() {
+    let _t = turn();
+    use effectcraft_engine::effects::freehold_files as ff;
+    let d = dir("old-nt");
+    fp::set_link_cache_file(Some(d.join("cache.json")));
+    let mut s = session();
+    let n = add(&mut s, "nt", still(r"\??\UNC\192.0.2.1\share\far.png"));
+    let f = add(&mut s, "slash", still("/??/UNC/192.0.2.1/share/fwd.png"));
+    effects_project(&mut s, r"\??\UNC\192.0.2.1\share\x.cube", "/??/UNC/192.0.2.1/share/y.cube", r"\\?\UNC\192.0.2.1\share\z.cube", r"\??\UNC\192.0.2.1\share\config.ocio", r"\??\UNC\192.0.2.1\share\s.json");
+    // the file as upstream wrote it (the paths as they were set)
+    let project = d.join("Job").join("old.free-effect");
+    std::fs::create_dir_all(project.parent().unwrap()).unwrap();
+    std::fs::write(&project, s.project.to_file_json().unwrap()).unwrap();
+    let rec = Arc::new(Recording::default());
+    let mut o = Session { services: rec.clone(), importer: Some(Arc::new(Probe)), ..Default::default() };
+    ff::take_seen();
+    ff::record(true);
+    let r = run(&mut o, "file.open", json!({"path": ps(&project)}));
+    assert!(footage(&o, n).missing && footage(&o, f).missing, "{r}");
+    let held = o.project.to_file_json().unwrap();
+    assert!(!held.contains("192.0.2.1"), "nothing on that host is held in memory: {held}");
+    run(&mut o, "footage.check", json!({"wait": true}));
+    let png = d.join("frame.png");
+    run(&mut o, "comp.saveFrameAs", json!({"path": ps(&png)}));
+    let seen: Vec<String> = ff::take_seen().into_iter().chain(rec.seen()).collect();
+    ff::record(false);
+    for p in &seen {
+        assert!(!p.contains("192.0.2.1") && !p.contains("??"), "asked about {p}");
+    }
+    run(&mut o, "file.saveAs", json!({"path": ps(&project)}));
+    let text = String::from_utf8(std::fs::read(&project).unwrap()).unwrap();
+    assert!(!text.contains("192.0.2.1") && text.contains("\"far.png\"") && text.contains("\"fwd.png\""), "{text}");
+    fp::set_link_cache_file(None);
+}
