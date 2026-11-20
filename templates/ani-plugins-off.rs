@@ -62,11 +62,14 @@ fn plug_ins_load_and_run_only_once_a_person_turns_them_on() {
     assert!(s.execute("plugin.run", &json!({"id": "org.test.box"})).is_err());
     assert_eq!((loads(), shapes(&s)), (0, before));
 
-    // From an agent channel, even with plug-ins on: install copies only, reload is refused.
+    // From an agent channel, even with plug-ins on: install copies into quarantine only (release
+    // audit A6; freehold_plugin_quarantine.rs follows it to approval), reload is refused.
     freehold::set_plugins_on(true);
     freehold::set_agent_channel(true);
     let v = s.execute("plugin.install", &json!({"path": wasm.display().to_string(), "confirm": true})).unwrap();
     assert_eq!(v["loaded"], false, "{v}");
+    assert_eq!(v["quarantined"], true, "{v}");
+    assert!(freehold::quarantine_dir(&folder).join("box.wasm.quarantined").is_file());
     assert!(s.execute("plugin.reload", &json!({})).unwrap_err().to_string().contains("agent"));
     assert_eq!(loads(), 0, "an agent loads nothing");
     freehold::set_agent_channel(false);

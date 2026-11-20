@@ -11,7 +11,14 @@
 //! plug-ins don't run in Test Movie, and `plugin.install` only checks the file and copies it into the
 //! plug-ins folder, where it waits, off. Commands that come from an agent channel (MCP, the JSON-lines
 //! `serve` loop) never load a plug-in either way: an agent may install one (that is how the MCP
-//! connector installs plug-ins), and it runs only after a person turns plug-ins on.
+//! connector installs plug-ins), and it goes into quarantine.
+//!
+//! Quarantine (release audit A6): an agent's install is copied to `<plug-ins folder>/quarantine/`
+//! as `<name>.wasm.quarantined`, which no folder load picks up (it reads only `*.wasm` directly in
+//! the folder), so it never loads, at this start or the next, whether plug-ins are on or off. The
+//! person approves it in the Plug-ins window ([`approve`] moves it into the folder) or deletes it
+//! ([`discard`]). Neither is a command, so no agent channel can reach them. A person's own install
+//! (the Plug-ins window, or the command line run by hand) goes straight to the folder, as before.
 //!
 //! The library starts with the switch on, so upstream's own plug-in tests run unchanged; both
 //! programs call [`start_with_plugins_off`] first thing.
@@ -83,16 +90,80 @@ pub fn install_without_loading(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(EngineError::State(format!("{OFF}; and there is no plug-ins folder to install it into")));
     };
     let name = path.file_stem().map(|n| n.to_string_lossy().into_owned()).filter(|n| !n.trim().is_empty()).ok_or_else(|| EngineError::Param("the plug-in file has no name".into()))?;
-    let dest = folder.join(format!("{name}.wasm"));
+    // An agent's install goes into quarantine, never into the folder plug-ins load from.
+    let agent = agent_channel();
+    let (dir, dest) = if agent { (quarantine_dir(&folder), quarantined_file(&folder, &name)) } else { (folder.clone(), folder.join(format!("{name}.wasm"))) };
     if dest.exists() && !opt_bool(p, "confirm")?.unwrap_or(false) {
-        return Err(EngineError::State(format!("{} is already installed: pass {{\"confirm\": true}} to replace it", dest.display())));
+        let what = if agent { "already waiting for approval" } else { "already installed" };
+        return Err(EngineError::State(format!("{} is {what}: pass {{\"confirm\": true}} to replace it", dest.display())));
     }
-    std::fs::create_dir_all(&folder).map_err(|e| EngineError::State(format!("{}: {e}", folder.display())))?;
-    let tmp = folder.join(format!(".{name}.wasm.part"));
+    std::fs::create_dir_all(&dir).map_err(|e| EngineError::State(format!("{}: {e}", dir.display())))?;
+    let tmp = dir.join(format!(".{name}.wasm.part"));
     std::fs::write(&tmp, &bytes).map_err(|e| EngineError::State(format!("{}: {e}", tmp.display())))?;
     std::fs::rename(&tmp, &dest).map_err(|e| EngineError::State(format!("{}: {e}", dest.display())))?;
-    let why = if plugins_on() { NOT_FROM_AN_AGENT } else { OFF };
-    Ok(json!({"installed": Value::Null, "loaded": false, "copied_to": dest.display().to_string(), "note": format!("installed, not loaded: {why}")}))
+    let why = if agent { AWAITS_APPROVAL } else { OFF };
+    Ok(json!({"installed": Value::Null, "loaded": false, "quarantined": agent, "copied_to": dest.display().to_string(), "note": format!("installed, not loaded: {why}")}))
+}
+
+/// Why an agent's install doesn't load.
+pub const AWAITS_APPROVAL: &str = "an agent installed it, so it waits in quarantine and never loads until a person approves it in the Plug-ins window";
+
+/// Where an agent's installs wait: `<plug-ins folder>/quarantine`.
+pub fn quarantine_dir(folder: &Path) -> PathBuf {
+    folder.join("quarantine")
+}
+
+/// The quarantined copy of the plug-in `name` (no folder load reads this extension).
+fn quarantined_file(folder: &Path, name: &str) -> PathBuf {
+    quarantine_dir(folder).join(format!("{name}.wasm.quarantined"))
+}
+
+/// A plug-in an agent installed, waiting for a person's approval.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Waiting {
+    pub name: String,
+    pub bytes: u64,
+}
+
+/// The plug-ins waiting in quarantine, by name. Only the folder is listed: no module is read.
+pub fn quarantined(folder: &Path) -> Vec<Waiting> {
+    let Ok(rd) = std::fs::read_dir(quarantine_dir(folder)) else { return Vec::new() };
+    let mut out: Vec<Waiting> = rd
+        .filter_map(|e| e.ok())
+        .filter_map(|e| {
+            let file = e.file_name().to_string_lossy().into_owned();
+            let name = file.strip_suffix(".wasm.quarantined")?.to_string();
+            let meta = e.metadata().ok().filter(std::fs::Metadata::is_file)?;
+            (!name.is_empty() && !name.starts_with('.')).then_some(Waiting { name, bytes: meta.len() })
+        })
+        .collect();
+    out.sort_by(|a, b| a.name.cmp(&b.name));
+    out
+}
+
+/// A name from [`quarantined`]: one plain file name.
+fn waiting_name(folder: &Path, name: &str) -> std::io::Result<PathBuf> {
+    let plain = !name.is_empty() && !name.contains(['/', '\\', ':', '\0']) && name != "." && name != "..";
+    let src = quarantined_file(folder, name);
+    if !plain || !src.is_file() {
+        return Err(std::io::Error::new(std::io::ErrorKind::NotFound, format!("no plug-in named {name} is waiting for approval")));
+    }
+    Ok(src)
+}
+
+/// A person approved the waiting plug-in `name` in the Plug-ins window: it moves into the plug-ins
+/// folder as `<name>.wasm` (replacing a file of that name), where it loads like any installed
+/// plug-in once plug-ins are on. Called only by that window; no command reaches it.
+pub fn approve(folder: &Path, name: &str) -> std::io::Result<PathBuf> {
+    let src = waiting_name(folder, name)?;
+    let dest = folder.join(format!("{name}.wasm"));
+    std::fs::rename(&src, &dest)?;
+    Ok(dest)
+}
+
+/// A person deleted the waiting plug-in `name` in the Plug-ins window.
+pub fn discard(folder: &Path, name: &str) -> std::io::Result<()> {
+    std::fs::remove_file(waiting_name(folder, name)?)
 }
 
 /// Whether this build still reads the old app's `name` (the format name `anicraft`, the extension

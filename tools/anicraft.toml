@@ -26,15 +26,29 @@ version = "2.2.7"
 name = "rusty_jpeg"
 version = "0.4.7"
 
-# The house swaps, at the versions measured (Freehold Film -2 and Effect -2's pins; the video crates at
-# the versions the house export was tested with).
+# The house swaps, at the versions measured. -2: one remade-ffmpeg, 0.6.3 (Freehold Sound -4 and Deck -4's),
+# for the Ogg and MP3 readers and the video muxers alike; rusty_mp3 1.1.0 for Layers I-III (nanomp3 out);
+# rusty_aac 2.1.1 (Film -4's); rusty_vp9 0.3.0 (keyframe_interval); the rest at the newest releases, as
+# compared in the -2 note.
 [[lock_pin]]
 name = "rff-core"
-version = "0.4.3"
+version = "0.6.3"
+
+[[lock_pin]]
+name = "rff-format"
+version = "0.6.3"
 
 [[lock_pin]]
 name = "rff-format-ogg"
-version = "0.4.3"
+version = "0.6.3"
+
+[[lock_pin]]
+name = "rff-codec-vorbis"
+version = "0.6.3"
+
+[[lock_pin]]
+name = "rff-format-mp3"
+version = "0.6.3"
 
 [[lock_pin]]
 name = "rusty_png"
@@ -46,35 +60,41 @@ version = "0.1.2"
 
 [[lock_pin]]
 name = "rusty_mp3"
-version = "1.0.5"
+version = "1.1.0"
 
 [[lock_pin]]
 name = "rusty_vorbis"
-version = "0.1.2"
+version = "0.1.3"
 
 [[lock_pin]]
 name = "rusty_aac"
-version = "2.0.1"
+version = "2.1.1"
 
 [[lock_pin]]
 name = "rusty-opus"
-version = "1.1.1"
+version = "1.2.0"
 
 [[lock_pin]]
 name = "rusty_h264"
-version = "0.17.2"
+version = "0.17.3"
 
 [[lock_pin]]
 name = "rusty_vp9"
-version = "0.2.1"
+version = "0.3.0"
 
 [[lock_pin]]
 name = "rff-format-mp4"
-version = "0.5.0"
+version = "0.6.3"
 
 [[lock_pin]]
 name = "rff-format-mkv"
-version = "0.5.0"
+version = "0.6.3"
+
+# -2: nanomp3 is gone (rusty_mp3 1.1 decodes Layers I and II); it doesn't come back.
+[[forbid]]
+files = ["crates/audio/Cargo.toml", "Cargo.toml"]
+contains = "nanomp3"
+reason = "MPEG audio Layers I-III are decoded by rusty_mp3 (house -2)"
 
 # craft-update (the only craft-libs crate Ani links) from a Freehold branch beside this worktree.
 # v0.2.1 pins craft-libs 6ac2a6a; crates/update and the workspace manifest are byte-identical from
@@ -295,8 +315,8 @@ to = "    if crate::freehold::loading_allowed().is_err() {\n        return crate
 [[replace]]
 files = ["crates/engine/src/cmds_plugin.rs"]
 mode = "text"
-from = "    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in “{id}” is installed (see plugin.list)\")))?;"
-to = "    if !crate::freehold::plugins_on() {\n        return Err(EngineError::State(crate::freehold::OFF.into()));\n    }\n    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in “{id}” is installed (see plugin.list)\")))?;"
+from = "    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in â€œ{id}â€ is installed (see plugin.list)\")))?;"
+to = "    if !crate::freehold::plugins_on() {\n        return Err(EngineError::State(crate::freehold::OFF.into()));\n    }\n    let plugin = s.plugins.get(id).ok_or_else(|| EngineError::State(format!(\"no plug-in â€œ{id}â€ is installed (see plugin.list)\")))?;"
 
 [[replace]]
 files = ["crates/engine/src/cmds_plugin.rs"]
@@ -308,8 +328,8 @@ to = "fn reload(s: &mut Session, p: &Value) -> Result<Value> {\n    crate::freeh
 [[replace]]
 files = ["crates/engine/src/player.rs"]
 mode = "text"
-from = "        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in “{}” is installed\", script.id)) };"
-to = "        if !crate::freehold::plugins_on() {\n            return fail(crate::freehold::OFF.to_string());\n        }\n        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in “{}” is installed\", script.id)) };"
+from = "        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in â€œ{}â€ is installed\", script.id)) };"
+to = "        if !crate::freehold::plugins_on() {\n            return fail(crate::freehold::OFF.to_string());\n        }\n        let Some(p) = self.plugins.get(&script.id) else { return fail(format!(\"Frame script: no plug-in â€œ{}â€ is installed\", script.id)) };"
 
 # The count the test reads: every module instantiated to load runs its code.
 [[append]]
@@ -336,6 +356,21 @@ to = "pub use runtime::{ABI_VERSION, FREEHOLD_LOADS, IMPORT_MODULE, Limits, Plug
 [[write]]
 path = "crates/engine/tests/freehold_plugins.rs"
 template = "ani-plugins-off.rs"
+
+# Release audit A6 (-2): an agent's install used to wait in the plug-ins folder itself, so it ran at the
+# next start once a person had ever turned plug-ins on. It now goes into quarantine
+# (`<plug-ins folder>/quarantine/<name>.wasm.quarantined`, which no folder load reads) and loads only
+# after the person approves it in the Plug-ins window (freehold::approve, called by that window alone;
+# no command reaches it). templates/ani-plugins-quarantine.rs follows an agent's install through the
+# next start, approval and deletion, counting module loads.
+[[write]]
+path = "crates/engine/tests/freehold_plugin_quarantine.rs"
+template = "ani-plugins-quarantine.rs"
+
+[[forbid]]
+files = ["crates/engine/src/**/*.rs", "crates/cli/src/**/*.rs"]
+contains = "freehold::approve("
+reason = "only the Plug-ins window approves a quarantined plug-in: no command or agent channel reaches it"
 
 # --- The desktop app: the person's choice, kept in its own file beside the preferences. ---
 
@@ -403,6 +438,72 @@ mode = "text"
 from = "        Some((\"plugin.reload\", _)) => app.invoke(\"plugin.reload\"),"
 to = "        Some((\"turn_on\", _)) => load_at_start(app),\n        Some((\"plugin.reload\", _)) => app.invoke(\"plugin.reload\"),"
 
+# Release audit A6 (-2): the Plug-ins window lists what an agent installed, waiting in quarantine, with
+# Approve and Delete. Only this window calls freehold::approve and freehold::discard.
+[[replace]]
+files = ["src/plugins_ui.rs"]
+mode = "text"
+from = "        let mut allowed = freehold_plugins_allowed();"
+to = "        freehold_quarantine_list(app, ui, &mut action);\n        let mut allowed = freehold_plugins_allowed();"
+
+[[replace]]
+files = ["src/plugins_ui.rs"]
+mode = "text"
+from = "        Some((\"plugin.remove\", id)) => app.request(\"plugin.remove\", json!({\"id\": id})),"
+to = "        Some((\"plugin.remove\", id)) => app.request(\"plugin.remove\", json!({\"id\": id})),\n        Some((\"freehold.approve\", name)) => freehold_approve(app, &name),\n        Some((\"freehold.discard\", name)) => freehold_discard(app, &name),"
+
+[[append]]
+path = "src/plugins_ui.rs"
+text = """
+/// Freehold (release audit A6): plug-ins an agent installed (over MCP or `serve`) wait in quarantine
+/// and never run until the person approves them here, even with plug-ins allowed.
+fn freehold_quarantine_list(app: &App, ui: &mut egui::Ui, action: &mut Option<(&'static str, String)>) {
+    let Some(folder) = app.s.plugins.folder() else { return };
+    let waiting = anicraft_engine::freehold::quarantined(folder);
+    if waiting.is_empty() {
+        return;
+    }
+    ui.label(text(Type::Body, tr!("Waiting for your approval")).strong());
+    ui.label(text(Type::Caption, tr!("An agent installed these. They don't run, even with plug-ins allowed, until you approve them.")));
+    for w in &waiting {
+        ui.horizontal(|ui| {
+            ui.label(text(Type::Body, w.name.clone()));
+            // i18n-exempt: a size (data)
+            ui.label(text(Type::Data, format!("{} KB", w.bytes.div_ceil(1024))));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(tr!("Delete")).clicked() {
+                    *action = Some(("freehold.discard", w.name.clone()));
+                }
+                if ui.button(tr!("Approve")).on_hover_text(tr!("Moves it into the plug-ins folder, replacing a plug-in file of the same name")).clicked() {
+                    *action = Some(("freehold.approve", w.name.clone()));
+                }
+            });
+        });
+    }
+    ui.separator();
+}
+
+fn freehold_approve(app: &mut App, name: &str) {
+    let Some(folder) = app.s.plugins.folder().map(std::path::Path::to_path_buf) else { return };
+    match anicraft_engine::freehold::approve(&folder, name) {
+        Ok(_) if anicraft_engine::freehold::plugins_on() => {
+            load_at_start(app);
+            app.status_ok(tr!("Approved {name}", name = name));
+        }
+        Ok(_) => app.status_ok(tr!("Approved {name}: it runs once you allow plug-ins to run", name = name)),
+        Err(e) => app.status_err(tr!("Plug-ins: {error}", error = e)),
+    }
+}
+
+fn freehold_discard(app: &mut App, name: &str) {
+    let Some(folder) = app.s.plugins.folder().map(std::path::Path::to_path_buf) else { return };
+    match anicraft_engine::freehold::discard(&folder, name) {
+        Ok(()) => app.status_ok(tr!("Deleted {name}", name = name)),
+        Err(e) => app.status_err(tr!("Plug-ins: {error}", error = e)),
+    }
+}
+"""
+
 # --- The command line: on only with a folder the person names; agent channels never load. ---
 
 [[replace]]
@@ -465,8 +566,8 @@ reason = "the old app's format name and extension, still read; and upstream's te
 [[replace]]
 files = ["crates/engine/src/cmds_file.rs"]
 mode = "text"
-from = "        None => s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": …}\".into()))?,"
-to = "        None => crate::format::save_path_for(&s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": …}\".into()))?),"
+from = "        None => s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": â€¦}\".into()))?,"
+to = "        None => crate::format::save_path_for(&s.path.clone().ok_or_else(|| EngineError::Param(\"no file name yet: pass {\\\"path\\\": â€¦}\".into()))?),"
 
 # Files dropped on the window (v0.2.1): the new extension opens as a document, and the old one still does.
 [[replace]]
@@ -536,7 +637,7 @@ template = "ani-freehold-names.rs"
 files = ["deny.toml"]
 mode = "text"
 from = "yanked = \"warn\""
-to = "yanked = \"warn\"\nignore = [\n    # zvariant, zbus_names, zvariant_derive: the D-Bus stack behind accesskit_unix (Linux accessibility).\n    { id = \"RUSTSEC-2026-0370\", reason = \"zvariant unmaintained; Linux D-Bus stack\" },\n    { id = \"RUSTSEC-2026-0371\", reason = \"zbus_names unmaintained; Linux D-Bus stack\" },\n    { id = \"RUSTSEC-2026-0372\", reason = \"zvariant_derive unmaintained; Linux D-Bus stack\" },\n    # paste: compile-time macro, only through boa (a dev-dependency of anicraft-render's tests, never shipped).\n    { id = \"RUSTSEC-2024-0436\", reason = \"paste unmaintained, compile time only; test-only boa\" },\n    # ttf-parser: through fontdb (the system font list); no flaw reported.\n    { id = \"RUSTSEC-2026-0192\", reason = \"ttf-parser unmaintained, no flaw; through fontdb\" },\n]"
+to = "yanked = \"warn\"\nignore = [\n    # zvariant, zbus_names, zvariant_derive: the D-Bus stack behind accesskit_unix (Linux accessibility).\n    { id = \"RUSTSEC-2026-0370\", reason = \"zvariant unmaintained; Linux D-Bus stack\" },\n    { id = \"RUSTSEC-2026-0371\", reason = \"zbus_names unmaintained; Linux D-Bus stack\" },\n    { id = \"RUSTSEC-2026-0372\", reason = \"zvariant_derive unmaintained; Linux D-Bus stack\" },\n    # paste: compile-time macro, only through boa (a dev-dependency of anicraft-render's tests, never shipped).\n    { id = \"RUSTSEC-2024-0436\", reason = \"paste unmaintained, compile time only; test-only boa\" },\n    # ttf-parser: through fontdb (the system font list); no flaw reported.\n    { id = \"RUSTSEC-2026-0192\", reason = \"ttf-parser unmaintained, no flaw; through fontdb\" },\n    # chrono (published after -1): through craft-update only; no flaw reported and no safe upgrade.\n    { id = \"RUSTSEC-2026-0543\", reason = \"chrono unmaintained, no known flaw and no safe upgrade; through craft-update\" },\n]"
 
 [[lock_update]]
 name = "async-executor"
@@ -601,7 +702,7 @@ to = "new FreeholdAni.Player"
 
 [[replace]]
 files = ["packaging/macos/Info.plist.in"]
-from = "Copyright © 2026 ArtCraft Team and the {display} contributors. MIT OR Apache-2.0."
+from = "Copyright Â© 2026 ArtCraft Team and the {display} contributors. MIT OR Apache-2.0."
 to = "{copyright}"
 
 [[keep]]
@@ -656,6 +757,11 @@ path = "crates/engine/tests/freehold_plugins.rs"
 contains = "r#\"(module"
 reason = "the test plug-in imports the ABI module `anicraft`, which plug-ins are compiled against"
 
+[[keep]]
+path = "crates/engine/tests/freehold_plugin_quarantine.rs"
+contains = "r#\"(module"
+reason = "the test plug-in imports the ABI module `anicraft`, which plug-ins are compiled against"
+
 # The exported HTML page names its canvas after the program (with the movie data, above); the player
 # finds it there. Pages the old app exported keep working: each carries its own player.
 [[replace]]
@@ -684,6 +790,14 @@ files = ["crates/engine/src/confirm.rs"]
 mode = "text"
 from = "            let (m, dest) = s.plugins.install_overwrites(path)?;"
 to = "            crate::freehold::loading_allowed().ok()?;\n            let (m, dest) = s.plugins.install_overwrites(path)?;"
+
+# -2: wasmi 2.0.0, the plug-in runtime, is yanked. 2.0.1 and 2.0.2 (semver-compatible) fix use-after-frees
+# (memory.grow on an aliased memory 0; resuming a fuel-exhausted resumable call on another Store), a
+# call_indirect signature-check bypass, a resource-limiter bypass, a stack overflow on some modules and
+# several miscompilations (wasmi's CHANGELOG). Ani's plug-ins use fuel and resumable host calls.
+[[lock_update]]
+name = "wasmi"
+version = "2.0.2"
 
 # FH-21: rustix 1.1.5 is unsound (RUSTSEC-2026-0486); 1.1.6 is semver-compatible (as Film).
 [[lock_update]]
