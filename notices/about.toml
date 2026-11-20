@@ -1605,3 +1605,14 @@ license = "MIT"
 path = "LICENSE-MIT"
 license = "MIT"
 checksum = "58abaeef252740cf7a46e25236a96046dcede8392991b2524f8108dd726869dc"
+
+# bcdec_rs 0.2.1: declared MIT, packaged without its text (new in Material -2: under rusty_dds 0.10.0)
+#   MIT: LICENSE at the root of its repository (ScanMountGoat/image_dds; the crate is its bcdec_rs folder) at the
+#   commit in its .cargo_vcs_info.json (0.2.1: 5e1ef829f8c4). bcdec_rs ports iOrange/bcdec, which is offered under
+#   MIT or the Unlicense: taken under the Unlicense, it asks for no notice.
+[bcdec_rs.clarify]
+license = "MIT"
+[[bcdec_rs.clarify.git]]
+path = "LICENSE"
+license = "MIT"
+checksum = "0194fa871df6d82a26d58f3b6e035bed033afdc413e2a6ac0ae2f15b7becbb20"
