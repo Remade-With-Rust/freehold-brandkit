@@ -13,7 +13,7 @@ publish = false
 globset = { version = "0.4", default-features = false }
 # `span-locations` gives each token's byte range, so a replacement edits only the literal.
 proc-macro2 = { version = "1", default-features = false, features = ["span-locations"] }
-rusty_alloc-api = "=2.2.7"
+rusty_alloc-api = "2.6.0"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 toml_edit = "0.22"
