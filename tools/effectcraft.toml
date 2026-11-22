@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "bdbe27e06b908bebe20eb1411d8c25d4aca3b7ed"
+base = "b961243ee716ea0415eacdaa069550d99324a6e2"
 
 # Measured versions in the house build. Upstream's v0.24.1 lockfile has serde_json 1.0.154, which
 # silently disables the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases than
