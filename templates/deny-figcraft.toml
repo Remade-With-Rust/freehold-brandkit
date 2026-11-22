@@ -80,6 +80,14 @@ ignore = [
     { id = "RUSTSEC-2026-0368", reason = "zip extract only, never called" },
     { id = "RUSTSEC-2026-0369", reason = "zip extract only, never called" },
     { id = "RUSTSEC-2026-0429", reason = "zip extract only, never called" },
+    # Published after -1 (found by -2's check): -0545 is in zip's AES decryption, which Fig's zip is built
+    # without (features: deflate only); -0548 is in ZipStreamReader / read_zipfile_from_stream, which Fig
+    # never uses. Both are guarded by `forbid` rules in tools/figcraft.toml.
+    { id = "RUSTSEC-2026-0545", reason = "zip AES only; Fig's zip has no aes-crypto feature" },
+    { id = "RUSTSEC-2026-0548", reason = "zip ZipStreamReader only; never used" },
+    # chrono is unmaintained (RUSTSEC-2026-0543, published after -1): no flaw reported and no maintained
+    # release to move to. It comes through craft-update and figcraft-collab, as in Deck, Sound and Material.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; craft-update, figcraft-collab" },
     # rustybuzz and ttf-parser shape text for PDF export inside krilla (vendored in craft-libs). Unmaintained,
     # no flaw reported; moving krilla off them is craft-libs work.
     { id = "RUSTSEC-2026-0206", reason = "rustybuzz unmaintained, no flaw; krilla's PDF text shaping" },

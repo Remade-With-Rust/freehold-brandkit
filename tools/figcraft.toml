@@ -1075,12 +1075,34 @@ to = "        // Freehold: upstream's tests ran with its built-in server in Pref
 # if code ever starts extracting.
 [[write]]
 path = ".cargo/audit.toml"
-template = "audit-zip3.toml"
+template = "audit-figcraft.toml"
 
 [[forbid]]
 files = ["crates/**/*.rs", "apps/**/*.rs"]
 contains = ".extract("
 reason = "the zip advisories ignored in .cargo/audit.toml and deny.toml apply once anything extracts an archive"
+
+# RUSTSEC-2026-0548 (ignored in .cargo/audit.toml and deny.toml) is in zip's streaming reader.
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "ZipStreamReader"
+reason = "RUSTSEC-2026-0548 (ignored) applies once anything reads a zip through ZipStreamReader"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "read_zipfile_from_stream"
+reason = "RUSTSEC-2026-0548 (ignored) applies once anything reads a zip from a stream"
+
+# RUSTSEC-2026-0545 (ignored) is in zip's AES decryption: Fig's zip is built with deflate only.
+[[forbid]]
+files = ["Cargo.toml", "crates/*/Cargo.toml", "apps/*/Cargo.toml"]
+contains = "aes-crypto"
+reason = "RUSTSEC-2026-0545 (ignored) applies once zip is built with AES decryption"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "_decrypt("
+reason = "RUSTSEC-2026-0545 (ignored) applies once anything opens an encrypted zip entry"
 
 # async-executor 1.14.0 was yanked; 1.14.1 is semver-compatible.
 [[lock_update]]
