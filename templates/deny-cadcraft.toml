@@ -66,6 +66,10 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; Linux a11y stack via accesskit_unix" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; Linux a11y stack via accesskit_unix" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; Linux a11y stack via accesskit_unix" },
+    # chrono is unmaintained (RUSTSEC-2026-0543, published after -1): no flaw reported and no maintained
+    # release to move to. It comes through craft-update and the app's own date handling, as in Fig,
+    # Deck, Sound and Material.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; craft-update, cadcraft" },
 ]
 
 # egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences on the AGENTS.md
