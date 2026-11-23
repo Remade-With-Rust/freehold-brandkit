@@ -55,6 +55,9 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained; Linux D-Bus stack (keyring, accesskit_unix)" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained; Linux D-Bus stack (keyring, accesskit_unix)" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained; Linux D-Bus stack (keyring, accesskit_unix)" },
+    # chrono is unmaintained (RUSTSEC-2026-0543, published after -1): no flaw reported and no maintained
+    # release to move to. As Fig, CAD, Deck, Sound and Material.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw" },
 ]
 
 # egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences, attributed by egui.
