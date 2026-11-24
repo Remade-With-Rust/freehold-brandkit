@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "c116970999fddc16d8ff7e5704bf35dc5266a5a2"
+base = "f64e718e9946de6a6fa89aaa1e6eacfefb3eabff"
 
 # Measured versions in the house build. Upstream's v0.20.1 lockfile moved serde_json to 1.0.154,
 # which silently disabled the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases
@@ -34,10 +34,11 @@ version = "0.3.2"
 name = "rusty_webp"
 version = "0.1.3"
 
-# Film -4: rusty_aac 2.1.1 (remade_ffmpeg_rs#129) and the Ogg demuxers' rff family at 0.6.3.
+# Film -5: rusty_aac 2.1.6 (5.1 export on rusty_aac, remade_ffmpeg_rs#129; decoder fix #208). Film -4: the
+# Ogg demuxers' rff family at 0.6.3.
 [[lock_pin]]
 name = "rusty_aac"
-version = "2.1.1"
+version = "2.1.6"
 
 [[lock_pin]]
 name = "rusty_mp3"
