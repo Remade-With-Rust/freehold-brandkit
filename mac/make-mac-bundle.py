@@ -122,7 +122,7 @@ if a.tool == "lightcraft":  # fonts aren't embedded by default (FH-9), as in bui
 REMAP = """
 # Freehold Mac bundle: keep build paths out of the programs.
 FREEHOLD_SRC="$(cd "$ROOT/.." && pwd)"
-export RUSTFLAGS="--remap-path-prefix=$FREEHOLD_SRC=/freehold --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$CARGO_TARGET_DIR=/target${RUSTFLAGS:+ $RUSTFLAGS}"
+export RUSTFLAGS="--remap-path-prefix=$FREEHOLD_SRC=/freehold --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup --remap-path-prefix=$CARGO_TARGET_DIR=/target${RUSTFLAGS:+ $RUSTFLAGS}"
 export CFLAGS="-ffile-prefix-map=$HOME=/home${CFLAGS:+ $CFLAGS}" CXXFLAGS="-ffile-prefix-map=$HOME=/home${CXXFLAGS:+ $CXXFLAGS}"
 """
 if a.tool == "wordcraft":
