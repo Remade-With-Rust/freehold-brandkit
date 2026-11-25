@@ -127,6 +127,24 @@ export CFLAGS="-ffile-prefix-map=$HOME=/home${CFLAGS:+ $CFLAGS}" CXXFLAGS="-ffil
 """
 if a.tool in ("lightcraft", "solidcraft"):  # debug = "line-tables-only": the macOS linker records object file paths, which remaps miss
     REMAP += "export CARGO_PROFILE_RELEASE_STRIP=debuginfo\n"
+# Effect takes Film's crates from the private freehold-film; the bundle carries that commit as a local mirror.
+lock = open(os.path.join(src, a.tool, "Cargo.lock"), encoding="utf-8").read()
+film = set(re.findall(r"github\.com/Remade-With-Rust/freehold-film\?rev=([0-9a-f]{40})#", lock))
+if "Remade-With-Rust/freehold-" in lock:
+    if len(film) != 1 or set(re.findall(r"Remade-With-Rust/(freehold-[a-z]+)", lock)) != {"freehold-film"}:
+        sys.exit(f"{a.tool}: expected one freehold-film commit in Cargo.lock: {film}")
+    rev = film.pop()
+    mirror = os.path.join(src, "freehold-film.git")
+    tmp = "refs/heads/mac-bundle"
+    git("filmcraft", "init", "-q", "--bare", os.path.abspath(mirror))
+    git("filmcraft", "push", "-q", os.path.abspath(mirror), f"{rev}:{tmp}")
+    for args in (["symbolic-ref", "HEAD", tmp], ["config", "uploadpack.allowAnySHA1InWant", "true"], ["fsck", "--connectivity-only"]):
+        subprocess.run(["git", "-C", mirror, *args], check=True, capture_output=True)
+    shutil.rmtree(os.path.join(mirror, "hooks"), ignore_errors=True)
+    heads["freehold-film.git"] = rev
+    REMAP += """export CARGO_NET_GIT_FETCH_WITH_CLI=true GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0="url.$FREEHOLD_SRC/freehold-film.git.insteadOf" GIT_CONFIG_VALUE_0="https://github.com/Remade-With-Rust/freehold-film"
+"""
 if a.tool == "wordcraft":
     REMAP += 'export CRAFT_I18N_DIR="$FREEHOLD_SRC/craft-i18n"\n'
 sub(r'^(\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)/\.\./(?:env|common)\.sh"\n)', lambda x: x[1] + REMAP, "env.sh line")
