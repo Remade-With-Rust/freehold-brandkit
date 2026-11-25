@@ -166,7 +166,7 @@ for f in THIRD-PARTY-NOTICES.txt LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$ROOT
 sub(r'^plutil -lint "\$APP/Contents/Info\.plist"[^\n]*\n', lambda x: x[0] + LICENCES, "plist line")
 sub(r'^( *)copy_docs "\$CLI_DIR"\n', lambda x: x[0] + x[1] + 'cp "$ROOT/THIRD-PARTY-NOTICES.txt" "$CLI_DIR/"\n', "CLI docs line")
 bins = set()
-for p, _, fs in os.walk(os.path.join(src, a.tool, "apps")):
+for p, _, fs in os.walk(os.path.join(src, a.tool)):
     if "Cargo.toml" in fs:
         bins |= set(re.findall(r'\[\[bin\]\]\s+name = "([^"]+)"', open(os.path.join(p, "Cargo.toml"), encoding="utf-8").read()))
 for b in re.findall(r'"\$WORK/bin/([A-Za-z0-9-]+)"', s):
