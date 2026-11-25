@@ -162,3 +162,215 @@ version = "0.13.0"
 file = "licenses/Apache-2.0.txt"
 license = "Apache-2.0"
 sha256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+# macOS: objc2 crates of the 0.2/0.5 generation (MIT). Their packages have no licence file; the
+# repository has LICENSE.txt at the commit in each package's .cargo_vcs_info.json. Entries by version
+# because a clarification applies to every version, and the later ones have a different file.
+[[text]]
+crate = "block2"
+version = "0.5.1"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+[[text]]
+crate = "objc-sys"
+version = "0.3.5"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+[[text]]
+crate = "objc2"
+version = "0.5.3"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/5237cbf081d04ef75a1f6a207b4018e7c1ae7438/LICENSE.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+[[text]]
+crate = "objc2-app-kit"
+version = "0.2.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+[[text]]
+crate = "objc2-foundation"
+version = "0.2.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/e282618be4c3a3b9542957e0c8540e9588472ce8/LICENSE.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+[[text]]
+crate = "objc2"
+version = "0.5.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/4fc083f1c6d6784577e38b0ee8dbd344481e2fd2/LICENSE.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+# macOS: newer objc2 crates (MIT, some Zlib OR Apache-2.0 OR MIT). No licence text in the package or
+# in the repository at the published commit (its LICENSE.md only links to texts). The project added
+# LICENSE-MIT.txt in ee9a7ada (2026-03-18, "Include license text in the repository"); Tim decided on
+# 2026-11-25 that these ship with it, used under MIT.
+[[text]]
+crate = "block2"
+version = "0.6.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "dispatch2"
+version = "0.3.1"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2"
+version = "0.6.5"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-app-kit"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-foundation"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-graphics"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-encode"
+version = "4.1.0"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-foundation"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-metal"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-quartz-core"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+# The same gap, in the same project, for the crates the other tools add.
+[[text]]
+crate = "objc2"
+version = "0.6.4"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-audio-toolbox"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-audio"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-audio-types"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-media"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-text"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-core-video"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-io-kit"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+[[text]]
+crate = "objc2-video-toolbox"
+version = "0.3.2"
+url = "https://raw.githubusercontent.com/madsmtm/objc2/ee9a7ada2131f5944b8750428e265c15632f2a19/LICENSE-MIT.txt"
+license = "MIT"
+sha256 = "f6a2e783669a0dd7a2c3b8a4f76db40ae49033e66e1bdc30f3aa25fe5577b070"
+
+# macOS: dispatch 0.2.0 (MIT, Steven Sheldon) has no licence text in its package or its repository,
+# then or now (SSheldon/rust-dispatch#18). Tim decided on 2026-11-25 that it ships with the standard
+# MIT text under the author's copyright line. WE supply this text: it is not the author's own file. It
+# is objc2's LICENSE.txt at 4fc083f1, which carries the same author's copyright line.
+[[text]]
+crate = "dispatch"
+version = "0.2.0"
+file = "licenses/dispatch-0.2.0-MIT.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+# accesskit_macos 0.26.3, vendored in Solid (vendor/accesskit_macos) without a licence file: the
+# repository's LICENSE-MIT at the commit in its .cargo_vcs_info.json (c88605b96d04).
+[[text]]
+crate = "accesskit_macos"
+version = "0.26.3"
+file = "licenses/accesskit-MIT.txt"
+license = "MIT"
+sha256 = "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+
+# macOS: block 0.1.6 (MIT, Steven Sheldon): as dispatch 0.2.0 above. No licence text in its package or
+# its repository; Tim decided on 2026-11-25. WE supply this text: it is not the author's own file.
+[[text]]
+crate = "block"
+version = "0.1.6"
+file = "licenses/dispatch-0.2.0-MIT.txt"
+license = "MIT"
+sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"

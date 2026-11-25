@@ -95,6 +95,9 @@ contributors).
     per-author copyright line, so the standard text is complete;
   - an MIT crate takes the LICENSE its project added upstream after the release: a clarification with
     `override-git-commit` pinned to the first commit that has it, the comment naming both.
+  Two more on 2026-11-25, for macOS crates: the newer objc2 crates take the MIT text their project
+  added later (a pinned `url` entry per version), and dispatch 0.2.0 and block 0.1.6 take the standard MIT text
+  under their author's copyright line, marked in `texts.toml` as supplied by us.
 
 The comment above each clarification says which versions it was checked on and where the text
 comes from.
