@@ -25,7 +25,7 @@ a = ap.parse_args()
 
 
 def git(tree, *args, text=True):
-    r = subprocess.run(["git", "-c", "safe.directory=*", "-c", "core.autocrlf=false", "-C", os.path.join(TREES, tree), *args],
+    r = subprocess.run(["git", "-c", "safe.directory=*", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "-C", os.path.join(TREES, tree), *args],
                        capture_output=True)
     if r.returncode:
         sys.exit(f"git {args} in {tree}: {r.stderr.decode(errors='replace')}")
@@ -125,6 +125,8 @@ FREEHOLD_SRC="$(cd "$ROOT/.." && pwd)"
 export RUSTFLAGS="--remap-path-prefix=$FREEHOLD_SRC=/freehold --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup --remap-path-prefix=$CARGO_TARGET_DIR=/target${RUSTFLAGS:+ $RUSTFLAGS}"
 export CFLAGS="-ffile-prefix-map=$HOME=/home${CFLAGS:+ $CFLAGS}" CXXFLAGS="-ffile-prefix-map=$HOME=/home${CXXFLAGS:+ $CXXFLAGS}"
 """
+if a.tool in ("lightcraft", "solidcraft"):  # debug = "line-tables-only": the macOS linker records object file paths, which remaps miss
+    REMAP += "export CARGO_PROFILE_RELEASE_STRIP=debuginfo\n"
 if a.tool == "wordcraft":
     REMAP += 'export CRAFT_I18N_DIR="$FREEHOLD_SRC/craft-i18n"\n'
 sub(r'^(\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)/\.\./(?:env|common)\.sh"\n)', lambda x: x[1] + REMAP, "env.sh line")
