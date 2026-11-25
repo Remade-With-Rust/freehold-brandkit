@@ -146,6 +146,7 @@ s, n = re.subn(r'^( *)\(cd "\$ROOT" && cargo build --release --locked ((?:-p \S+
 if a.tool == "figcraft":  # its package list is in env.sh, with crate names where lipo needs the programs
     sub(r'^( *)\(cd "\$ROOT" && cargo build --release --locked "\$\{CARGO_PKGS\[@\]\}" "\$\{args\[@\]\}"\)\n',
         lambda x: "".join(f'{x[1]}(cd "$ROOT" && cargo build --release --locked -p {q} "${{args[@]}}")\n' for q in ("figcraft", "figcraft-cli")), "cargo line")
+    sub(r'^ls -lh "\$DIST"/figcraft\*[^\n]*\n', 'ls -lh "$DIST"/freehold-fig*\n', "Fig final listing")
     sub(r'^for bin in "\$\{BINS\[@\]\}"; do\n', "for bin in freehold-fig freehold-fig-cli; do\n", "lipo loop")
 elif n == 0:
     sys.exit(f"{a.tool}: cargo build line not split: " + str([l.strip() for l in s.splitlines() if "cargo build" in l]))
