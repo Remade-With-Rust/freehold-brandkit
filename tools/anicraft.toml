@@ -794,9 +794,11 @@ to = "            crate::freehold::loading_allowed().ok()?;\n            let (m,
 # (memory.grow on an aliased memory 0; resuming a fuel-exhausted resumable call on another Store), a
 # call_indirect signature-check bypass, a resource-limiter bypass, a stack overflow on some modules and
 # several miscompilations (wasmi's CHANGELOG). Ani's plug-ins use fuel and resumable host calls.
+# -3: 2.0.2 is yanked too (2026-11-24); 2.0.3 fixes memory-unsafe execution of v128.store8_lane and
+# v128.store16_lane (simd without memory64, wasmi #2126). wasmi_core, _ir and _collections move with it.
 [[lock_update]]
 name = "wasmi"
-version = "2.0.2"
+version = "2.0.3"
 
 # FH-21: rustix 1.1.5 is unsound (RUSTSEC-2026-0486); 1.1.6 is semver-compatible (as Film).
 [[lock_update]]
