@@ -16,7 +16,7 @@ version = "2.2.7"
 
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.14"
 
 # Discord and the website: the item goes, in every language.
 [[drop_lines]]
