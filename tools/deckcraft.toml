@@ -17,11 +17,11 @@ version = "2.2.7"
 
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.14"
 
 [[lock_pin]]
 name = "rusty_aac"
-version = "2.0.1"
+version = "2.3.0"
 
 [[lock_pin]]
 name = "rusty_mp3"
@@ -34,13 +34,15 @@ version = "0.2.2"
 # rff 0.6.2 and rusty_mp3 1.1.0 are remade_ffmpeg_rs#125, the release that replaced symphonia (-3);
 # rff 0.6.3 (remade-ffmpeg 0.6.3) reads what -3 covered in house code (MPEG and FLAC in CAF, AIFF-C
 # spellings, EXTENSIBLE GUIDs) and frames a Layer I/II frame before a cut-off one (-4).
+# House-crate migration (2026-11-25): rusty_jpeg 0.4.14 (damaged JPEGs still go to zune-jpeg),
+# rusty_aac 2.3.0, rff 0.9.1 (rusty_vorbis 0.1.5 comes with rff-codec-vorbis 0.9.1).
 [[lock_pin]]
 name = "rff-core"
-version = "0.6.3"
+version = "0.9.1"
 
 [[lock_pin]]
 name = "rff-codec-vorbis"
-version = "0.6.3"
+version = "0.9.1"
 
 # =====================================================================================================
 # Community links. One table (crates/engine/src/links.rs), shown in About, Backstage, the CLI and MCP.
