@@ -18,6 +18,11 @@ version = "2.2.7"
 name = "rusty_alloc-api"
 version = "2.2.7"
 
+# House-crate migration (2026-11-25): rusty_jpeg replaces jpeg-decoder and zune-jpeg (house commits).
+[[lock_pin]]
+name = "rusty_jpeg"
+version = "0.4.14"
+
 # A comment in a source file names the PhotoCraft pull request the code was adapted from.
 [[keep]]
 path = "apps/lightcraft/src/window_gpu.rs"
@@ -1175,13 +1180,13 @@ version = "5.4.3"
 path = ".cargo/audit.toml"
 template = "light-audit.toml"
 
-# jpeg-encoder (export) is "(MIT OR Apache-2.0) AND IJG": the IJG licence asks for this line.
+# jpeg-encoder (export) and rusty_jpeg (decoding) are "(MIT OR Apache-2.0) AND IJG": the IJG licence asks for this line.
 [[append]]
 path = "NOTICE"
 text = """
 
 This software is based in part on the work of the Independent JPEG Group (through the jpeg-encoder crate,
-used for JPEG export).
+used for JPEG export, and the rusty_jpeg crate, used for JPEG decoding).
 """
 # Upstream's tests of the log rotation read the numbered logs by name.
 [[replace]]
