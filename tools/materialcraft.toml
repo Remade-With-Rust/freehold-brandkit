@@ -37,9 +37,20 @@ version = "2.2.7"
 
 # -2: rusty_jpeg 0.4.8 (rusty_tiff 0.1.0's JPEG-in-TIFF needs it; the JPEG compare was re-run) and the house
 # crates the -2 swaps were measured with.
+# -3 (house-crate migration, 2026-11-25): rusty_jpeg 0.4.14 (strict: damaged files still go to
+# zune-jpeg) and rusty_svgtree 0.2.0 in place of resvg/usvg (it brings rusty_raster and needs
+# rusty_xml 0.10.6).
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.8"
+version = "0.4.14"
+
+[[lock_pin]]
+name = "rusty_svgtree"
+version = "0.2.0"
+
+[[lock_pin]]
+name = "rusty_raster"
+version = "0.1.7"
 
 [[lock_pin]]
 name = "rusty_dds"
@@ -55,7 +66,7 @@ version = "0.1.0"
 
 [[lock_pin]]
 name = "rusty_xml"
-version = "0.10.2"
+version = "0.10.6"
 
 [[keep]]
 path = ".coderabbit.yaml"
