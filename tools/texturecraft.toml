@@ -22,9 +22,11 @@ version = "2.2.7"
 name = "rusty_alloc-api"
 version = "2.2.7"
 
+# -3 (house-crate migration, 2026-11-25): rusty_jpeg 0.4.14, strict, so damaged files still go to
+# zune-jpeg (house 4962c4b5).
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.14"
 
 [[lock_pin]]
 name = "rusty_png"
