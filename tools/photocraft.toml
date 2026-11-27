@@ -8,7 +8,7 @@ remove_paths = [".coderabbit.yaml", "sonar-project.properties", "Dockerfile", "c
 base = "house/remade-with-rust"
 
 # Measured versions in the house build. Upstream's v0.23.1 lockfile moved serde_json to 1.0.154, which
-# silently disabled the rusty_json_turbo patch, and rusty_alloc to 2.5.0; cargo picks rusty_jpeg 0.4.8
+# silently disabled the rusty_json_turbo patch, and rusty_alloc to 2.5.0; cargo picks a newer rusty_jpeg
 # and rusty_zstd 0.4.2 when left alone.
 [[lock_pin]]
 name = "serde_json"
@@ -24,7 +24,31 @@ version = "2.2.7"
 
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.14"
+
+[[lock_pin]]
+name = "rff-format-heif"
+version = "0.9.2"
+
+[[lock_pin]]
+name = "rff-format"
+version = "0.9.2"
+
+[[lock_pin]]
+name = "rff-core"
+version = "0.9.2"
+
+[[lock_pin]]
+name = "rusty_h265"
+version = "0.7.3"
+
+[[lock_pin]]
+name = "rusty_h265-accel"
+version = "0.7.3"
+
+[[lock_pin]]
+name = "rusty_exr"
+version = "0.2.0"
 
 [[lock_pin]]
 name = "rusty_zstd"
@@ -195,7 +219,6 @@ craft-print = { path = "../craft-libs-6e03f65/crates/print" }
 craft-heif = { path = "../craft-libs-6e03f65/crates/heif" }
 craft-pdf = { path = "../craft-libs-6e03f65/crates/pdf" }
 craft-docpath = { path = "../craft-libs-6e03f65/crates/docpath" }
-craft-jpeg = { path = "../craft-libs-6e03f65/crates/jpeg" }
 craft-i18n = { path = "../craft-libs-6e03f65/crates/i18n" }
 craft-update = { path = "../craft-libs-6e03f65/crates/update" }
 craft-fonts-build = { path = "../craft-libs-6e03f65/crates/fonts-build" }
@@ -955,6 +978,15 @@ version = "5.4.3"
 [[lock_update]]
 name = "yoke-derive"
 version = "0.8.4"
+
+[[lock_update]]
+name = "wasmi"
+version = "2.0.3"
+
+# RUSTSEC-2026-0592 (stack overflow in Url::origin() on nested blob: URLs).
+[[lock_update]]
+name = "url"
+version = "2.5.9"
 
 # The shared updater hand patch (FH-14) checks only the release MATA names and opens no connection, so
 # its check takes no HTTP client (Light's port, cherry-picked onto craft-libs-6e03f65). Photo's caller
