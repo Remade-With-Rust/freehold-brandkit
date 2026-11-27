@@ -955,6 +955,12 @@ to = "Manifest::new(format!(\"{gui_bin} {}\", env!(\"CARGO_PKG_VERSION\")), docu
 name = "rmcp"
 version = "3.8.0"
 
+# Updating rmcp lets rmcp-macros float to its newest release (3.12.0 appeared on 2026-11-26, hours
+# before the house-crate round). Hold it at 3.10.0, what round -1 shipped and the offline cache holds.
+[[lock_update]]
+name = "rmcp-macros"
+version = "3.10.0"
+
 # RUSTSEC-2026-0486 (rustix): the app's exact pin moves to 1.1.6 (rule at the end), which moves the lock.
 
 # RUSTSEC-2026-0382 and -0383 (TLS certificate checks, through the updater's HTTP client).
