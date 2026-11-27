@@ -20,9 +20,21 @@ version = "2.2.7"
 name = "rusty_alloc-api"
 version = "2.2.7"
 
+# House-crate migration (2026-11-25): rusty_jpeg 0.4.14 (damaged files routed by its warnings as 0.4.7
+# routed them: vectorcraft_picture::jpeg_damage).
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.14"
+
+# House-crate migration: Group 3 TIFFs (its CCITT decoder).
+[[lock_pin]]
+name = "rusty_tiff"
+version = "0.1.9"
+
+# House-crate migration: JPEG 2000 files.
+[[lock_pin]]
+name = "rusty_jpx"
+version = "0.1.1"
 
 [[lock_pin]]
 name = "rusty_zstd"
