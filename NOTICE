@@ -1,0 +1,10 @@
+freehold-brandkit
+Copyright (c) 2026 the Remade-With-Rust contributors.
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE).
+
+freehold-brandkit generates the Freehold brand layer for the ArtCraft creative tools by the ArtCraft
+Team (github.com/storytold, MIT OR Apache-2.0) and for SolidCraft (MIT OR Apache-2.0). Its templates
+and tools/*.toml rules quote fragments of those projects' source, which remain under their licences
+and copyright notices. The ArtCraft name, wordmark and logos are trademarks of the ArtCraft Team and
+are not part of the Freehold builds.
