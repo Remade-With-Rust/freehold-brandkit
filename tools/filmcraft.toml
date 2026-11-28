@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "f64e718e9946de6a6fa89aaa1e6eacfefb3eabff"
+base = "d86361f05f0d24812730a2372e5fd6f3bf5804f8"
 
 # Measured versions in the house build. Upstream's v0.20.1 lockfile moved serde_json to 1.0.154,
 # which silently disabled the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases
@@ -24,7 +24,7 @@ version = "2.2.7"
 
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.7"
+version = "0.4.14"
 
 [[lock_pin]]
 name = "rusty_png"
@@ -35,10 +35,11 @@ name = "rusty_webp"
 version = "0.1.3"
 
 # Film -5: rusty_aac 2.1.6 (5.1 export on rusty_aac, remade_ffmpeg_rs#129; decoder fix #208). Film -4: the
-# Ogg demuxers' rff family at 0.6.3.
+# Ogg demuxers' rff family at 0.6.3. House-crate migration (2026-11-25): rusty_aac 2.3.0, the rff
+# family 0.9.1, rusty_jpeg 0.4.14.
 [[lock_pin]]
 name = "rusty_aac"
-version = "2.1.6"
+version = "2.3.0"
 
 [[lock_pin]]
 name = "rusty_mp3"
@@ -50,15 +51,15 @@ version = "0.1.2"
 
 [[lock_pin]]
 name = "rff-format-ogg"
-version = "0.6.3"
+version = "0.9.1"
 
 [[lock_pin]]
 name = "rff-format"
-version = "0.6.3"
+version = "0.9.1"
 
 [[lock_pin]]
 name = "rff-core"
-version = "0.6.3"
+version = "0.9.1"
 
 # Film -2: FLAC encode and decode on rusty_flac 0.5.1, rusty-opus 1.1.1, rusty_gif as measured (the
 # GIF still path through read_into_buffer).
@@ -1184,6 +1185,12 @@ reason = "the zip advisories ignored in deny.toml and .cargo/audit.toml apply on
 [[lock_update]]
 name = "rmcp"
 version = "3.8.0"
+
+# Updating rmcp lets rmcp-macros float to its newest release (Photo's loop met a same-day 3.12.0).
+# Hold it at 3.11.0, what Film -5 shipped and the offline cache holds.
+[[lock_update]]
+name = "rmcp-macros"
+version = "3.11.0"
 
 [[lock_update]]
 name = "rustls-webpki@0.103.15"
