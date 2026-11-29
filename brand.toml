@@ -1,7 +1,7 @@
 # The Freehold brand, in one place. One edit here replaces a value everywhere, on the next `apply`.
 #
 # EVERY VALUE BELOW IS A PROPOSAL OR PLACEHOLDER UNTIL TIM CONFIRMS IT. A build can't ship while
-# this list has anything in it. Source: E:/coding/artcraft/FREEHOLD-REBRAND.md, "Inputs Tim must supply".
+# this list has anything in it.
 placeholders = [
   "names and ids in [tools.*] (proposed in the checklist, unconfirmed)",
   "app icons (upstream's MIT OR Apache-2.0 icons stay until Freehold's exist)",
