@@ -5,7 +5,7 @@
 remove_paths = ["SECURITY.md", "CONTRIBUTING.md", ".coderabbit.yaml", ".mcp.json", "crates/ui-egui/tests/flatpak_updates.rs"]
 
 [repo]
-base = "d86361f05f0d24812730a2372e5fd6f3bf5804f8"
+base = "39915a648c4b8230b571201da1f4514e1ce4678a"
 
 # Measured versions in the house build. Upstream's v0.20.1 lockfile moved serde_json to 1.0.154,
 # which silently disabled the rusty_json_turbo patch, and cargo picks newer rusty_* and rff releases
@@ -16,64 +16,75 @@ version = "1.0.151"
 
 [[lock_pin]]
 name = "rusty_alloc"
-version = "2.2.7"
+version = "2.6.0"
 
 [[lock_pin]]
 name = "rusty_alloc-api"
-version = "2.2.7"
+version = "2.6.0"
 
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.14"
+version = "0.5.2"
 
 [[lock_pin]]
 name = "rusty_png"
-version = "0.3.2"
+version = "0.3.3"
 
 [[lock_pin]]
 name = "rusty_webp"
-version = "0.1.3"
+version = "0.2.3"
 
 # Film -5: rusty_aac 2.1.6 (5.1 export on rusty_aac, remade_ffmpeg_rs#129; decoder fix #208). Film -4: the
 # Ogg demuxers' rff family at 0.6.3. House-crate migration (2026-11-25): rusty_aac 2.3.0, the rff
-# family 0.9.1, rusty_jpeg 0.4.14.
+# family 0.9.1, rusty_jpeg 0.4.14. Consolidated round (2026-11-29): every house crate at its latest
+# (rusty_jpeg 0.5.2 with zune-jpeg out of Film's code, rusty_png 0.3.3, rusty_gif 0.1.3, rusty_webp
+# 0.2.3, rusty_mp3 1.2.2, rusty_flac 0.5.2, rusty_vorbis 0.1.5, rusty-opus 1.2.1, rff 0.9.8,
+# rusty_alloc 2.6.0), and rusty_zlib 0.1.4 from its git tag for zlib-rs and rusty_zlib.
 [[lock_pin]]
 name = "rusty_aac"
 version = "2.3.0"
 
 [[lock_pin]]
+name = "rusty_zlib"
+version = "0.1.4"
+
+[[lock_pin]]
+name = "zlib-rs"
+version = "0.6.9"
+
+[[lock_pin]]
 name = "rusty_mp3"
-version = "1.0.5"
+version = "1.2.2"
 
 [[lock_pin]]
 name = "rusty_vorbis"
-version = "0.1.2"
+version = "0.1.5"
 
 [[lock_pin]]
 name = "rff-format-ogg"
-version = "0.9.1"
+version = "0.9.8"
 
 [[lock_pin]]
 name = "rff-format"
-version = "0.9.1"
+version = "0.9.8"
 
 [[lock_pin]]
 name = "rff-core"
-version = "0.9.1"
+version = "0.9.8"
 
 # Film -2: FLAC encode and decode on rusty_flac 0.5.1, rusty-opus 1.1.1, rusty_gif as measured (the
 # GIF still path through read_into_buffer).
 [[lock_pin]]
 name = "rusty_flac"
-version = "0.5.1"
+version = "0.5.2"
 
 [[lock_pin]]
 name = "rusty-opus"
-version = "1.1.1"
+version = "1.2.1"
 
 [[lock_pin]]
 name = "rusty_gif"
-version = "0.1.2"
+version = "0.1.3"
 
 # =====================================================================================================
 # Not shipped, or not ours: kept as they are.

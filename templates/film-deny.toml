@@ -36,13 +36,15 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 # Immutable revisions pinned in Cargo.toml: the shared craft libraries (the Freehold branch is
-# patched in by path), the reviewed egui and winit forks, and rusty_json_turbo (Remade With Rust),
-# the serde_json fork patched in for the whole graph.
+# patched in by path), the reviewed egui and winit forks, rusty_json_turbo (Remade With Rust), the
+# serde_json fork patched in for the whole graph, and rusty_zlib (Remade With Rust) at its release
+# tag, patched in for zlib-rs and rusty_zlib (Tim's standing exception, 2026-11-29).
 allow-git = [
     "https://github.com/storytold/craft-libs",
     "https://github.com/storytold/egui",
     "https://github.com/storytold/winit",
     "https://github.com/Remade-With-Rust/rusty_json_turbo",
+    "https://github.com/Remade-With-Rust/rusty_zlib",
 ]
 
 [advisories]
