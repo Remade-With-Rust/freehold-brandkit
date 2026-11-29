@@ -14,31 +14,69 @@ version = "1.0.151"
 
 [[lock_pin]]
 name = "rusty_alloc"
-version = "2.2.7"
+version = "2.6.0"
 
 [[lock_pin]]
 name = "rusty_alloc-api"
-version = "2.2.7"
+version = "2.6.0"
 
-# House-crate migration (2026-11-25): rusty_jpeg 0.4.14 (damaged files routed by its warnings as 0.4.7
-# routed them: vectorcraft_picture::jpeg_damage).
+# Consolidated round (2026-11-29): every house crate at its latest release.
+# rusty_jpeg 0.5.2: recovers every damaged JPEG zune-jpeg opened; the zune-jpeg fallback is gone.
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.14"
+version = "0.5.2"
 
-# House-crate migration: Group 3 TIFFs (its CCITT decoder).
+[[lock_pin]]
+name = "rusty_png"
+version = "0.3.3"
+
+[[lock_pin]]
+name = "rusty_gif"
+version = "0.1.3"
+
+[[lock_pin]]
+name = "rusty_webp"
+version = "0.2.3"
+
+# Group 3 TIFFs and EPS CCITTFaxDecode, lenient (the hayro-ccitt fallback is gone).
 [[lock_pin]]
 name = "rusty_tiff"
-version = "0.1.9"
+version = "0.1.13"
 
-# House-crate migration: JPEG 2000 files.
+# JPEG 2000 with allow_truncated (the hayro-jpeg2000 fallback is gone).
 [[lock_pin]]
 name = "rusty_jpx"
-version = "0.1.1"
+version = "0.1.2"
 
 [[lock_pin]]
 name = "rusty_zstd"
-version = "0.4.1"
+version = "0.5.1"
+
+# HEIC: rff-format-heif in place of heic-rs. The rff crates are held so a lock_update can't float them.
+[[lock_pin]]
+name = "rff-format-heif"
+version = "0.9.8"
+
+[[lock_pin]]
+name = "rff-format"
+version = "0.9.8"
+
+[[lock_pin]]
+name = "rff-core"
+version = "0.9.8"
+
+[[lock_pin]]
+name = "rusty_h265"
+version = "0.8.0"
+
+# rusty_zlib (git tag v0.1.4, patched in for zlib-rs and rusty_zlib).
+[[lock_pin]]
+name = "rusty_zlib"
+version = "0.1.4"
+
+[[lock_pin]]
+name = "zlib-rs"
+version = "0.6.9"
 
 # =====================================================================================================
 # Not shipped, or not ours: kept as they are.

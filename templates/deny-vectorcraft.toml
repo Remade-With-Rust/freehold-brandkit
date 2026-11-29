@@ -47,6 +47,8 @@ allow-git = [
     "https://github.com/storytold/craft-libs",
     # The Windows print spooler (File > Print), pinned by revision through craft-print.
     "https://github.com/storytold/winprint.rs",
+    # rusty_zlib (Remade With Rust), patched in for zlib-rs and rusty_zlib at tag v0.1.4.
+    "https://github.com/Remade-With-Rust/rusty_zlib",
 ]
 
 [advisories]
@@ -66,6 +68,10 @@ ignore = [
     # proc-macro-error is a compile-time helper (a proc macro; no code of it runs in the programs),
     # reached through winprint's fmt-derive (File > Print on Windows, craft-print). Unmaintained, no flaw.
     { id = "RUSTSEC-2024-0370", reason = "proc-macro-error unmaintained, compile time only; through winprint's fmt-derive" },
+    # chrono is unmaintained (RUSTSEC-2026-0543, published after round -1): no flaw reported and no
+    # maintained release to move to. Vector gets it through craft-update and the engine's own date
+    # handling, as in Fig, Deck, Sound, Material and CAD.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; craft-update, vectorcraft-engine" },
 ]
 
 # egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences on the AGENTS.md
