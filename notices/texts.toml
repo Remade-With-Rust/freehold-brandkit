@@ -391,3 +391,14 @@ version = "0.1.6"
 file = "licenses/dispatch-0.2.0-MIT.txt"
 license = "MIT"
 sha256 = "e353f37b12aefbb9f9b29490e837cfee05d9bda70804b3562839a3285c1df1e5"
+
+# rusty_h265-accel 0.8.0 (Apache-2.0; Vector's HEIC decoder through rff-format-heif) has no licence file
+# in its package. Its .cargo_vcs_info.json names commit c91b1b18 of Remade-With-Rust/rusty_h265, where
+# the sibling crate rusty_h265 carries the Apache-2.0 text (the same bytes as rusty_h265 0.8.0's
+# packaged LICENSE). Vector, consolidated round 2026-11-29.
+[[text]]
+crate = "rusty_h265-accel"
+version = "0.8.0"
+url = "https://raw.githubusercontent.com/Remade-With-Rust/rusty_h265/c91b1b18ed997e9266206a3b7c0909a90eb3f5cf/crates/rusty_h265/LICENSE"
+license = "Apache-2.0"
+sha256 = "615853bfaaac274883e826894fa8ac2c441e6ff7d23733822b2992b8ea5bfd1a"
