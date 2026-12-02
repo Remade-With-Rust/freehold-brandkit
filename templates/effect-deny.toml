@@ -46,6 +46,8 @@ allow-git = [
     "https://github.com/storytold/egui",
     "https://github.com/storytold/winit",
     "https://github.com/Remade-With-Rust/rusty_json_turbo",
+    # rusty_zlib (Remade With Rust), patched in for zlib-rs and rusty_zlib at tag v0.1.4.
+    "https://github.com/Remade-With-Rust/rusty_zlib",
 ]
 
 [advisories]
