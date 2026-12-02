@@ -9,29 +9,48 @@ version = "1.0.151"
 
 [[lock_pin]]
 name = "rusty_alloc"
-version = "2.2.7"
+version = "2.6.0"
 
 [[lock_pin]]
 name = "rusty_alloc-api"
-version = "2.2.7"
+version = "2.6.0"
 
-# House-crate migration (2026-11-25): rusty_jpeg 0.4.14 (damaged files routed by its warnings as 0.4.7
-# routed them: picture::jpeg_damage).
+# Consolidated round (2026-11-29): every house crate at its latest release.
+# rusty_jpeg 0.5.2: recovers every damaged JPEG zune-jpeg opened; the zune-jpeg fallback is gone, and
+# arithmetic-coded JPEGs open (PDF export embeds them decoded, losslessly).
 [[lock_pin]]
 name = "rusty_jpeg"
-version = "0.4.14"
+version = "0.5.2"
 
 [[lock_pin]]
 name = "rusty_png"
-version = "0.3.2"
+version = "0.3.3"
 
 [[lock_pin]]
 name = "rusty_gif"
-version = "0.1.2"
+version = "0.1.3"
 
 [[lock_pin]]
 name = "rusty_webp"
-version = "0.1.3"
+version = "0.2.3"
+
+# The SVG screen raster (resvg out of Design's own code).
+[[lock_pin]]
+name = "rusty_svgtree"
+version = "0.3.1"
+
+[[lock_pin]]
+name = "rusty_raster"
+version = "0.1.7"
+
+# rusty_zlib (git tag v0.1.4, patched in for zlib-rs and rusty_zlib).
+[[lock_pin]]
+name = "rusty_zlib"
+version = "0.1.4"
+
+[[lock_pin]]
+name = "zlib-rs"
+version = "0.6.9"
 
 # Upstream's notes on where its own assets came from, and comments in a packaging script: not shipped.
 [[keep]]
@@ -603,18 +622,40 @@ to = "rusty_alloc-api = { workspace = true, features = [\"secure\"] }"
 path = "deny.toml"
 template = "deny-designcraft.toml"
 
-# FH-21: cargo audit must pass. zip 3's four advisories are all in extract, which nothing here calls (the
-# format crates read entries into memory). Ignored in .cargo/audit.toml and deny.toml, and the guard fails
-# if code ever starts extracting.
+# FH-21: cargo audit must pass. zip 3's four extract advisories are all in extract, which nothing here calls
+# (the format crates read entries into memory); -0545 (AES) and -0548 (streaming reader) are in code Design's
+# zip doesn't build or call. Ignored in .cargo/audit.toml and deny.toml, and the guards fail if that changes.
 [[write]]
 path = ".cargo/audit.toml"
-template = "audit-zip3.toml"
+template = "audit-designcraft.toml"
 
 # The crates and files that use zip (Design's own `Story::extract` is another thing).
 [[forbid]]
 files = ["crates/epub/**/*.rs", "crates/format/**/*.rs", "crates/idml/**/*.rs", "crates/pptx/**/*.rs", "crates/textimport/**/*.rs", "crates/engine/src/cmd/export/formats.rs", "crates/engine/src/cmd/file_info.rs", "crates/engine/src/cmd/interchange.rs", "crates/engine/src/cmd/links.rs", "crates/engine/src/cmd/media.rs", "crates/engine/src/cmd/place_text.rs", "crates/engine/src/cmd/text/edit.rs", "crates/ui-egui/src/app/files.rs", "crates/ui-egui/src/panels/typography.rs", "apps/**/*.rs"]
 contains = ".extract("
 reason = "the zip advisories ignored in .cargo/audit.toml and deny.toml apply once anything extracts an archive"
+
+# RUSTSEC-2026-0548 (ignored in .cargo/audit.toml and deny.toml) is in zip's streaming reader.
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "ZipStreamReader"
+reason = "RUSTSEC-2026-0548 (ignored) applies once anything reads a zip through ZipStreamReader"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "read_zipfile_from_stream"
+reason = "RUSTSEC-2026-0548 (ignored) applies once anything reads a zip from a stream"
+
+# RUSTSEC-2026-0545 (ignored) is in zip's AES decryption: Design's zip is built with deflate only.
+[[forbid]]
+files = ["Cargo.toml", "crates/*/Cargo.toml", "apps/*/Cargo.toml"]
+contains = "aes-crypto"
+reason = "RUSTSEC-2026-0545 (ignored) applies once zip is built with AES decryption"
+
+[[forbid]]
+files = ["crates/**/*.rs", "apps/**/*.rs"]
+contains = "_decrypt("
+reason = "RUSTSEC-2026-0545 (ignored) applies once anything opens an encrypted zip entry"
 
 # =====================================================================================================
 # FH-21, nothing in a file runs on open. Design's only automation is its command scripts, which run when a

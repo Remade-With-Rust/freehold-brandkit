@@ -47,6 +47,8 @@ allow-git = [
     "https://github.com/storytold/indd-utils",
     # The Windows print spooler (File > Print), pinned by revision through craft-print.
     "https://github.com/storytold/winprint.rs",
+    # rusty_zlib (Remade With Rust), patched in for zlib-rs and rusty_zlib at tag v0.1.4.
+    "https://github.com/Remade-With-Rust/rusty_zlib",
 ]
 
 [advisories]
@@ -65,6 +67,14 @@ ignore = [
     { id = "RUSTSEC-2026-0368", reason = "zip extract only, never called" },
     { id = "RUSTSEC-2026-0369", reason = "zip extract only, never called" },
     { id = "RUSTSEC-2026-0429", reason = "zip extract only, never called" },
+    # Published after -1 (found by -2's check): -0545 is in zip's AES decryption, which Design's zip is
+    # built without (features: deflate only); -0548 is in ZipStreamReader / read_zipfile_from_stream, which
+    # Design never uses (fixed only in zip 9). Both are guarded by `forbid` rules in tools/designcraft.toml.
+    { id = "RUSTSEC-2026-0545", reason = "zip AES only; Design's zip has no aes-crypto feature" },
+    { id = "RUSTSEC-2026-0548", reason = "zip ZipStreamReader only; never used" },
+    # chrono is unmaintained (RUSTSEC-2026-0543, published after -1): no flaw reported and no maintained
+    # release to move to. It comes through craft-update and designcraft-doc, as in Fig, Deck, Sound and Material.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; craft-update, designcraft-doc" },
     # rustybuzz and ttf-parser shape text for PDF export inside krilla (vendored in craft-libs). Unmaintained,
     # no flaw reported; moving krilla off them is craft-libs work.
     { id = "RUSTSEC-2026-0206", reason = "rustybuzz unmaintained, no flaw; krilla's PDF text shaping" },
