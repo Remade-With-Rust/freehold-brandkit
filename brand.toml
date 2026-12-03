@@ -4,7 +4,6 @@
 # this list has anything in it.
 placeholders = [
   "names and ids in [tools.*] (proposed in the checklist, unconfirmed)",
-  "app icons (upstream's MIT OR Apache-2.0 icons stay until Freehold's exist)",
   "wordmark and mark (none shipped; the tools have no logo in the meantime)",
   "suite.company and suite.copyright",
   "suite.help_url, suite.privacy_url, suite.report_url",

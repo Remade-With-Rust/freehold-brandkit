@@ -72,6 +72,9 @@ pub struct Rules {
     pub write: Vec<WriteFile>,
     #[serde(default)]
     pub append: Vec<Append>,
+    /// Folders of files (binary too) laid over the tree after the text rules: Freehold's icons.
+    #[serde(default)]
+    pub copy: Vec<CopyDir>,
     /// Commands to run after the rules, for a file the repo generates itself.
     #[serde(default)]
     pub generate: Vec<Vec<String>>,
@@ -158,6 +161,15 @@ pub struct WriteFile {
     pub path: String,
     /// A file in `templates/`, with `{display}`-style values filled in.
     pub template: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopyDir {
+    /// A folder in the kit; `{tool}` is the repo name (`icons/{tool}`). Missing is an error.
+    pub from: String,
+    /// Where its contents land in the repo, relative to the root ("." for the root itself).
+    pub to: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -291,6 +303,7 @@ impl Rules {
         self.toml_drop.extend(other.toml_drop);
         self.write.extend(other.write);
         self.append.extend(other.append);
+        self.copy.extend(other.copy);
         self.generate.extend(other.generate);
         self.lock_pin.extend(other.lock_pin);
         self.lock_update.extend(other.lock_update);

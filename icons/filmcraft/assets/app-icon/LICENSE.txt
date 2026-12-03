@@ -1,0 +1,9 @@
+Freehold app icons
+
+Copyright (c) 2026 The Freehold authors
+
+Licensed under either of the MIT licence or the Apache License, Version 2.0, at your option, the
+same terms as the source code of this repository (see LICENSE-MIT and LICENSE-APACHE at the
+repository root).
+
+These icons replace the creature artwork the upstream project shipped.

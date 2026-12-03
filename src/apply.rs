@@ -96,7 +96,33 @@ pub fn apply(kit: &Kit, tool: &Tool) -> Result<Report, String> {
     }
 
     report.files_changed = tree.flush()?;
+
+    for rule in &tool.rules.copy {
+        let from = kit.home.join(tool.fill(&rule.from).replace("{tool}", &tool.name));
+        if !from.is_dir() {
+            return Err(format!("copy: {} is not a folder", from.display()));
+        }
+        let to = root.join(tool.fill(&rule.to));
+        report.files_changed += copy_dir(&from, &to)?;
+    }
     Ok(report)
+}
+
+/// Every file under `from` to the same place under `to`, overwriting; returns how many.
+fn copy_dir(from: &Path, to: &Path) -> Result<usize, String> {
+    let mut n = 0;
+    for entry in std::fs::read_dir(from).map_err(|e| format!("{}: {e}", from.display()))? {
+        let entry = entry.map_err(|e| format!("{}: {e}", from.display()))?;
+        let (src, dst) = (entry.path(), to.join(entry.file_name()));
+        if src.is_dir() {
+            n += copy_dir(&src, &dst)?;
+        } else {
+            std::fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
+            std::fs::copy(&src, &dst).map_err(|e| format!("{} -> {}: {e}", src.display(), dst.display()))?;
+            n += 1;
+        }
+    }
+    Ok(n)
 }
 
 /// What one rule did. Separate from `Report` because `brandkit rules` shows every rule, not a total.
